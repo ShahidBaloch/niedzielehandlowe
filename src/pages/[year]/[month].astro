@@ -3,8 +3,9 @@ import Base from '../../layouts/Base.astro';
 import MonthCalendar from '../../components/MonthCalendar.astro';
 import Legend from '../../components/Legend.astro';
 import Faq from '../../components/Faq.astro';
+import { monthContext } from '../../lib/content';
 import {
-  YEARS, MONTHS, sundaysOfMonth, holidays, shortDays, formatPL, formatLongPL, monthUrl, yearUrl, nextTradingSunday, iso, joinPL,
+  YEARS, MONTHS, sundaysOfMonth, holidays, shortDays, formatPL, formatLongPL, monthUrl, yearUrl, nextTradingSunday, iso, joinPL, tradingSundays,
 } from '../../lib/trading';
 
 export function getStaticPaths() {
@@ -29,9 +30,17 @@ const days = joinPL(trading.map((s) => String(Number(s.date.slice(8)))));
 const dates = `${days} ${M.gen}`;
 const summary = trading.length
   ? `Tak. ${trading.length > 1 ? 'Niedziele handlowe' : 'Niedziela handlowa'} w ${M.loc} ${y}: ${dates}.`
-  : `Nie. W ${M.loc} ${y} nie ma niedzieli handlowej. Najbliższa niedziela handlowa to ${formatPL(nextAfterMonth.date)}.`;
+  : `Nie. W ${M.loc} ${y} nie ma niedzieli handlowej. Najbliższe niedzielne zakupy: ${formatPL(nextAfterMonth.date)}.`;
+
+const kw = `Niedziela handlowa ${M.name} ${y}`;
+const context = monthContext(y, m);
+const monthEnd = iso(next.y, next.m, 1);
+const following = [...tradingSundays(y), ...tradingSundays(y + 1)].filter((t) => t.date >= monthEnd).slice(0, 3);
 
 const faq = [
+  { q: `${kw} – kiedy wypada?`, a: trading.length
+      ? `${kw} wypada ${trading.length > 1 ? 'w niedziele' : 'w niedzielę'} ${dates} ${y}. ${trading.map((t) => `${formatPL(t.date, false)}: ${t.reason}`).join('; ')}.`
+      : `W ${M.loc} ${y} nie ma niedzieli z otwartymi sklepami. Najbliższy taki termin po tym miesiącu to ${formatLongPL(nextAfterMonth.date)}.` },
   { q: `Czy w ${M.loc} ${y} jest niedziela handlowa?`, a: summary },
   ...sundays.map((s) => ({
     q: `Czy ${formatPL(s.date, false)} ${y} jest niedziela handlowa?`,
@@ -47,11 +56,14 @@ const title = trading.length
 ---
 <Base
   title={title}
-  description={`${summary} Zobacz wszystkie niedziele ${M.gen} ${y} z odpowiedzią TAK/NIE, święta i kalendarz.`}
+  description={trading.length
+    ? `${kw}: ${dates}. Sprawdź wszystkie niedziele ${M.gen} ${y}, święta i godziny otwarcia sklepów.`
+    : `${kw}: brak niedzieli handlowej. Najbliższa: ${formatPL(nextAfterMonth.date)}. Sprawdź święta i otwarte sklepy.`}
   crumbs={[{ name: `Niedziele handlowe ${y}`, url: yearUrl(y) }, { name: `${M.cap} ${y}`, url: monthUrl(y, m) }]}
   faq={faq}
 >
-  <h1>Niedziela handlowa – {M.name} {y}</h1>
+  <h1>{kw}</h1>
+  <p class="lead">Sprawdź, czy w {M.loc} {y} sklepy są otwarte w niedzielę. Poniżej znajdziesz wszystkie niedziele {M.gen} z odpowiedzią TAK/NIE, święta, kalendarz i praktyczne wskazówki dotyczące zakupów.</p>
 
   <section class={`answer ${trading.length ? 'yes' : 'no'}`}>
     <p class="q">Czy w {M.loc} {y} jest niedziela handlowa?</p>
@@ -59,7 +71,7 @@ const title = trading.length
     <p class="detail">
       {trading.length
         ? <>Sklepy są otwarte w {trading.length > 1 ? "niedziele" : "niedzielę"} <strong>{dates} {y}</strong>.</>
-        : <>W tym miesiącu wszystkie niedziele są niehandlowe. Najbliższa niedziela handlowa: <strong>{formatLongPL(nextAfterMonth.date)}</strong>.</>}
+        : <>W tym miesiącu wszystkie niedziele są niehandlowe. Sklepy będą otwarte dopiero w niedzielę <strong>{formatLongPL(nextAfterMonth.date)}</strong>.</>}
     </p>
   </section>
 
@@ -77,6 +89,9 @@ const title = trading.length
     </tbody>
   </table>
 
+  <h2>{kw} – co warto wiedzieć</h2>
+  {context.map((html) => <p set:html={html} />)}
+
   <h2>Kalendarz – {M.name} {y}</h2>
   <Legend />
   <div class="months"><MonthCalendar year={y} month={m} link={false} /></div>
@@ -91,10 +106,30 @@ const title = trading.length
     </>
   )}
 
+  <h2>Godziny otwarcia sklepów w {M.loc} {y}</h2>
+  {trading.length > 0 ? (
+    <p>
+      W {trading.length > 1 ? 'niedziele handlowe' : 'niedzielę handlową'} ({dates}) otwarte są praktycznie wszystkie sklepy – dyskonty,
+      supermarkety, galerie handlowe i markety budowlane. Duże sieci pracują wtedy zwykle krócej niż w dni robocze, a dokładne
+      godziny ustala każdy sklep. Przed wyjściem sprawdź konkretną placówkę w wyszukiwarce sklepów sieci, np.
+      <a href="/sklepy/biedronka">Biedronka</a>, <a href="/sklepy/lidl">Lidl</a> czy <a href="/sklepy/kaufland">Kaufland</a>.
+    </p>
+  ) : (
+    <p>
+      Ponieważ w {M.loc} {y} wszystkie niedziele są niehandlowe, w niedzielę duże sieci – m.in. <a href="/sklepy/biedronka">Biedronka</a>,
+      <a href="/sklepy/lidl">Lidl</a> i <a href="/sklepy/kaufland">Kaufland</a> – są zamknięte. Zakupy zrobisz w sobotę albo w placówkach
+      objętych wyjątkami ustawowymi.
+    </p>
+  )}
   <p>
-    W niedziele niehandlowe otwarte są m.in. sklepy prowadzone osobiście przez właściciela, stacje paliw i apteki –
-    zobacz <a href="/sklepy-otwarte-w-niedziele">jakie sklepy są otwarte w niedzielę</a>.
+    W niedziele niehandlowe otwarte są m.in. sklepy prowadzone osobiście przez właściciela (np. większość sklepów <a href="/sklepy/zabka">Żabka</a>),
+    stacje paliw, apteki, piekarnie i kwiaciarnie – zobacz <a href="/sklepy-otwarte-w-niedziele">jakie sklepy są otwarte w niedzielę</a>.
   </p>
+
+  <h2>Kolejne niedziele handlowe</h2>
+  <ul>
+    {following.map((t) => <li><a href={monthUrl(Number(t.date.slice(0, 4)), Number(t.date.slice(5, 7)))}><strong>{formatLongPL(t.date)}</strong></a> – {t.reason}</li>)}
+  </ul>
 
   <Faq items={faq} />
 

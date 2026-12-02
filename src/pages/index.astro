@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import LiveStatus from '../components/LiveStatus.tsx';
 import DateChips from '../components/DateChips.astro';
 import Faq from '../components/Faq.astro';
+import UpcomingSundays from '../components/UpcomingSundays.astro';
 import { todayInPoland, tradingSundays, nextTradingSunday, formatPL, yearUrl, monthUrl } from '../lib/trading';
 
 const today = todayInPoland();
@@ -26,8 +27,8 @@ const faq = [
 ];
 ---
 <Base
-  title={`Czy dziś jest niedziela handlowa? Sprawdź – niedziele handlowe ${year}`}
-  description={`Czy dzisiaj jest niedziela handlowa? Sprawdź odpowiedź na żywo. Najbliższa niedziela handlowa: ${formatPL(nxt.date)}. Pełna lista niedziel handlowych ${year}, kalendarz i otwarte sklepy.`}
+  title={`Czy dziś jest niedziela handlowa? Niedziele handlowe ${year}`}
+  description={`Czy dziś jest niedziela handlowa? Odpowiedź na żywo, najbliższa data (${formatPL(nxt.date)}), lista na ${year} r. i sklepy otwarte w niedzielę.`}
   faq={faq}
 >
   <h1>Czy dziś jest niedziela handlowa?</h1>
@@ -46,6 +47,10 @@ const faq = [
     </>
   )}
 
+  <h2>Najbliższe niedziele – czy sklepy będą otwarte?</h2>
+  <p>Tabela pokazuje kolejne sześć niedziel. Zielone oznaczają, że duże sklepy będą otwarte, czerwone – że obowiązuje zakaz handlu.</p>
+  <UpcomingSundays count={6} from={today} />
+
   <h2>Sprawdź szybko</h2>
   <div class="grid">
     <a class="card" href="/czy-jutro-jest-niedziela-handlowa"><h3>Czy jutro jest niedziela handlowa?</h3><p class="muted">Sprawdź, zanim zaplanujesz zakupy na weekend.</p></a>
@@ -55,6 +60,17 @@ const faq = [
     <a class="card" href="/kalendarz"><h3>Kalendarz niedziel handlowych</h3><p class="muted">Cały rok na jednej stronie.</p></a>
     <a class="card" href="/zakaz-handlu-w-niedziele"><h3>Zakaz handlu w niedziele</h3><p class="muted">Przepisy, wyjątki i kary w prostych słowach.</p></a>
   </div>
+
+  <h2>Co to jest niedziela handlowa?</h2>
+  <p>
+    To niedziela, w którą sklepy mogą działać bez ograniczeń – tak jak w zwykły dzień roboczy. W pozostałe niedziele obowiązuje
+    ustawowy zakaz handlu: duże sieci, supermarkety, dyskonty i sklepy w galeriach są zamknięte, a otwarte pozostają tylko placówki
+    objęte wyjątkami, np. stacje paliw, apteki, piekarnie czy sklepy, w których za ladą stoi sam właściciel.
+  </p>
+  <p>
+    Dla klientów oznacza to, że większe zakupy trzeba zaplanować na sobotę lub na jedną z kilku niedziel w roku, kiedy handel jest
+    dozwolony. Dlatego co tydzień tysiące osób sprawdza, czy w najbliższy weekend sklepy będą czynne.
+  </p>
 
   <h2>Jak ustalane są niedziele handlowe?</h2>
   <p>
@@ -70,6 +86,23 @@ const faq = [
     Jeżeli ostatnia niedziela miesiąca wypada w święto (np. w Wielkanoc), handlowa staje się niedziela wcześniejsza.
     Od 2025 roku Wigilia (24 grudnia) jest dniem wolnym od pracy, a sklepy są w tym dniu zamknięte.
   </p>
+
+  <h2>Historia zakazu handlu w Polsce</h2>
+  <p>Ograniczenie handlu w niedziele wprowadzano stopniowo:</p>
+  <ul>
+    <li><strong>marzec 2018</strong> – ustawa wchodzi w życie; handlowa jest pierwsza i ostatnia niedziela każdego miesiąca,</li>
+    <li><strong>2019</strong> – sklepy otwarte już tylko w ostatnią niedzielę miesiąca (oraz w niedziele przedświąteczne),</li>
+    <li><strong>od 2020</strong> – obowiązuje obecny model: kilka ściśle określonych niedziel w roku,</li>
+    <li><strong>od 2025</strong> – Wigilia staje się dniem wolnym od pracy, a w grudniu są trzy niedziele z zakupami zamiast dwóch.</li>
+  </ul>
+
+  <h2>Jak zaplanować zakupy w weekend?</h2>
+  <ul>
+    <li><strong>Sprawdź w czwartek lub w piątek</strong>, czy najbliższa niedziela jest handlowa – unikniesz zamkniętych drzwi.</li>
+    <li><strong>Większe zakupy zrób w sobotę</strong>, najlepiej rano. Popołudniami przed niedzielami niehandlowymi w sklepach bywa tłoczno.</li>
+    <li><strong>Przed świętami planuj wcześniej</strong> – w Wielką Sobotę sklepy działają tylko do 14:00, a od 2025 r. w Wigilię są zamknięte.</li>
+    <li><strong>W razie potrzeby</strong> skorzystaj ze sklepu osiedlowego prowadzonego przez właściciela, stacji paliw lub zakupów online.</li>
+  </ul>
 
   <Faq items={faq} />
 </Base>

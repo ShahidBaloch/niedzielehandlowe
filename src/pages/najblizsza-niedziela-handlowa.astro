@@ -2,31 +2,64 @@
 import Base from '../layouts/Base.astro';
 import LiveStatus from '../components/LiveStatus.tsx';
 import DateChips from '../components/DateChips.astro';
+import UpcomingSundays from '../components/UpcomingSundays.astro';
 import Faq from '../components/Faq.astro';
-import { todayInPoland, nextTradingSunday, tradingSundays, formatPL, formatLongPL, yearUrl } from '../lib/trading';
+import { todayInPoland, nextTradingSunday, tradingSundays, formatPL, formatLongPL, yearUrl, daysBetween, monthUrl } from '../lib/trading';
 
 const today = todayInPoland();
 const year = Number(today.slice(0, 4));
 const nxt = nextTradingSunday(today);
-const following = tradingSundays(year).concat(tradingSundays(year + 1)).filter((t) => t.date > nxt.date).slice(0, 3);
+const n = daysBetween(today, nxt.date);
+const following = tradingSundays(year).concat(tradingSundays(year + 1)).filter((t) => t.date > nxt.date).slice(0, 4);
 const faq = [
   { q: 'Kiedy jest najbliższa niedziela handlowa?', a: `Najbliższa niedziela handlowa to ${formatLongPL(nxt.date)} (${nxt.reason}).` },
-  { q: 'Kiedy będzie następna niedziela handlowa po najbliższej?', a: `Kolejne niedziele handlowe: ${following.map((t) => formatPL(t.date)).join(', ')}.` },
-  { q: 'Kiedy wypada niedziela handlowa?', a: 'Niedziela handlowa wypada w ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Bożym Narodzeniem.' },
+  { q: 'Kiedy będzie następna niedziela z otwartymi sklepami?', a: `Kolejne terminy: ${following.map((t) => formatPL(t.date)).join(', ')}.` },
+  { q: 'Kiedy wypada niedziela handlowa?', a: 'W ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Bożym Narodzeniem.' },
+  { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny. Duże sieci pracują zwykle krócej niż w dni robocze – dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
 ];
 ---
 <Base
   title={`Najbliższa niedziela handlowa – ${formatPL(nxt.date)}`}
-  description={`Kiedy jest najbliższa niedziela handlowa? ${formatLongPL(nxt.date)}. Sprawdź odliczanie dni i kolejne niedziele handlowe ${year}.`}
+  description={`Najbliższa niedziela handlowa: ${formatLongPL(nxt.date)}. Odliczanie dni, kolejne terminy w ${year} i ${year + 1} r. oraz godziny otwarcia sklepów.`}
   crumbs={[{ name: 'Najbliższa niedziela handlowa', url: '/najblizsza-niedziela-handlowa' }]}
   faq={faq}
 >
-  <h1>Kiedy jest najbliższa niedziela handlowa?</h1>
+  <h1>Najbliższa niedziela handlowa</h1>
   <LiveStatus client:load mode="next" buildDate={today} />
-  <h2>Kolejne niedziele handlowe</h2>
+  <p>
+    Kolejna niedziela z otwartymi sklepami wypada <strong>{formatLongPL(nxt.date)}</strong> – {n === 0 ? 'to dziś' : n === 1 ? 'już jutro' : `za ${n} dni`}.
+    Powodem jest {nxt.reason}. Licznik powyżej odświeża się automatycznie według czasu polskiego.
+    Szczegóły tego miesiąca znajdziesz na stronie <a href={monthUrl(Number(nxt.date.slice(0, 4)), Number(nxt.date.slice(5, 7)))}>{formatPL(nxt.date).split(' ').slice(1).join(' ')}</a>.
+  </p>
+
+  <h2>Kolejne terminy po {formatPL(nxt.date, false)}</h2>
   <ul>{following.map((t) => <li><strong>{formatLongPL(t.date)}</strong> – {t.reason}</li>)}</ul>
+
+  <h2>Najbliższe niedziele tydzień po tygodniu</h2>
+  <UpcomingSundays count={8} from={today} />
+
+  <h2>Dlaczego sklepy są otwarte właśnie wtedy?</h2>
+  <p>
+    Terminy wynikają bezpośrednio z ustawy o ograniczeniu handlu w niedziele i święta. Handel jest dozwolony w ostatnią niedzielę
+    stycznia (zimowe wyprzedaże), kwietnia, czerwca (początek wakacji) i sierpnia (zakupy przed rokiem szkolnym), a także w niedzielę
+    przed Wielkanocą i w trzy niedziele przed Bożym Narodzeniem. Jeśli ostatnia niedziela miesiąca wypada w święto, sklepy są
+    otwarte tydzień wcześniej.
+  </p>
+  <p>
+    Między sierpniem a grudniem jest najdłuższa przerwa – przez wrzesień, październik i listopad wszystkie niedziele są
+    niehandlowe. Najkrótsze odstępy są w grudniu, gdy sklepy działają w trzy kolejne niedziele.
+  </p>
+
+  <h2>Jak przygotować się do niedzieli z zakupami?</h2>
+  <ul>
+    <li><strong>Sprawdź godziny otwarcia</strong> – w niedzielę duże sieci zwykle zamykają wcześniej niż w tygodniu.</li>
+    <li><strong>Przyjdź rano</strong> – zwłaszcza w grudniu, gdy sklepy są najbardziej zatłoczone.</li>
+    <li><strong>Zrób listę zakupów</strong> – kolejna okazja do niedzielnych zakupów może być dopiero za kilka tygodni lub miesięcy.</li>
+    <li><strong>Zaplanuj parking</strong> – przy galeriach i hipermarketach miejsca kończą się już przed południem.</li>
+  </ul>
+
   <h2>Wszystkie niedziele handlowe {year}</h2>
   <DateChips year={year} />
-  <p><a href={yearUrl(year)}>Niedziele handlowe {year} – szczegóły</a> · <a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a></p>
+  <p><a href={yearUrl(year)}>Niedziele handlowe {year} – szczegóły</a> · <a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a> · <a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></p>
   <Faq items={faq} />
 </Base>

@@ -1,0 +1,25 @@
+---
+import { addDays, weekday, isTradingSunday, holidayOn, formatPL, monthUrl, todayInPoland } from '../lib/trading';
+interface Props { count?: number; from?: string }
+const { count = 8, from = todayInPoland() } = Astro.props;
+let s = from;
+while (weekday(s) !== 0) s = addDays(s, 1);
+const rows = Array.from({ length: count }, (_, i) => {
+  const d = addDays(s, i * 7);
+  const t = isTradingSunday(d);
+  const h = holidayOn(d);
+  return { d, t, why: t ? t.reason : h ? `święto: ${h.name}` : 'zakaz handlu' };
+});
+---
+<table class="tbl">
+  <thead><tr><th>Niedziela</th><th>Sklepy otwarte?</th><th>Uwagi</th></tr></thead>
+  <tbody>
+    {rows.map((r) => (
+      <tr>
+        <td><a href={monthUrl(Number(r.d.slice(0, 4)), Number(r.d.slice(5, 7)))}>{formatPL(r.d)}</a></td>
+        <td><span class={`tag ${r.t ? 'yes' : 'no'}`}>{r.t ? 'TAK' : 'NIE'}</span></td>
+        <td>{r.why}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

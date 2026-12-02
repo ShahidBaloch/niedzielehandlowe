@@ -1,26 +1,67 @@
 ---
 import Base from '../layouts/Base.astro';
 import LiveStatus from '../components/LiveStatus.tsx';
+import UpcomingSundays from '../components/UpcomingSundays.astro';
 import Faq from '../components/Faq.astro';
-import { todayInPoland, nextTradingSunday, formatPL, formatLongPL } from '../lib/trading';
+import { todayInPoland, nextTradingSunday, formatPL, formatLongPL, holidays, shortDays } from '../lib/trading';
 
 const today = todayInPoland();
+const year = Number(today.slice(0, 4));
 const nxt = nextTradingSunday(today);
+const upcomingHol = [...holidays(year), ...holidays(year + 1)].filter((h) => h.date > today).slice(0, 4);
+const upcomingShort = [...shortDays(year), ...shortDays(year + 1)].filter((h) => h.date > today).slice(0, 1);
 const faq = [
-  { q: 'Czy jutro jest niedziela handlowa?', a: `Odpowiedź na górze strony aktualizuje się codziennie o północy czasu polskiego. Najbliższa niedziela handlowa to ${formatLongPL(nxt.date)}.` },
-  { q: 'Czy w sobotę przed niedzielą handlową sklepy są dłużej otwarte?', a: 'Godziny sobotnie ustala każda sieć. Przed niedzielami niehandlowymi i przed świętami wiele sklepów wydłuża godziny pracy w sobotę – sprawdź wyszukiwarkę sklepów swojej sieci.' },
-  { q: 'Co zrobić, jeśli jutro jest niedziela niehandlowa?', a: 'Zakupy zrób w sobotę albo skorzystaj ze sklepów objętych wyjątkami – np. sklepów prowadzonych osobiście przez właściciela, stacji paliw lub aptek. <a href="/sklepy-otwarte-w-niedziele">Zobacz, jakie sklepy są otwarte w niedzielę</a>.' },
+  { q: 'Czy jutro jest niedziela handlowa?', a: `Odpowiedź na górze strony aktualizuje się codziennie o północy czasu polskiego. Najbliższa niedziela z otwartymi sklepami to ${formatLongPL(nxt.date)}.` },
+  { q: 'Czy w sobotę sklepy są dłużej otwarte?', a: 'Godziny sobotnie ustala każda sieć. Wydłużone godziny w sobotę zdarzają się głównie przed świętami i w grudniu – sprawdź wyszukiwarkę sklepów swojej sieci.' },
+  { q: 'Co zrobić, jeśli jutro sklepy będą zamknięte?', a: 'Zakupy zrób dziś albo skorzystaj ze sklepów objętych wyjątkami – np. sklepów prowadzonych osobiście przez właściciela, stacji paliw lub aptek. <a href="/sklepy-otwarte-w-niedziele">Zobacz, jakie sklepy są otwarte w niedzielę</a>.' },
+  { q: 'Czy jutro jest święto i sklepy będą zamknięte?', a: `Najbliższe dni ustawowo wolne od pracy: ${upcomingHol.map((h) => `${formatPL(h.date)} (${h.name})`).join(', ')}. W te dni obowiązuje zakaz handlu.` },
 ];
 ---
 <Base
   title="Czy jutro jest niedziela handlowa? Sprawdź teraz"
-  description={`Czy jutro jest niedziela handlowa? Sprawdź odpowiedź aktualizowaną na żywo. Najbliższa niedziela handlowa: ${formatPL(nxt.date)}.`}
-  crumbs={[{ name: 'Czy jutro jest niedziela handlowa?', url: '/czy-jutro-jest-niedziela-handlowa' }]}
+  description={`Czy jutro jest niedziela handlowa? Odpowiedź aktualizowana na żywo, najbliższe święta i daty. Najbliższa handlowa niedziela: ${formatPL(nxt.date)}.`}
+  crumbs={[{ name: 'Czy jutro sklepy są otwarte?', url: '/czy-jutro-jest-niedziela-handlowa' }]}
   faq={faq}
 >
   <h1>Czy jutro jest niedziela handlowa?</h1>
   <LiveStatus client:load mode="tomorrow" buildDate={today} />
-  <p>Planujesz zakupy na weekend? Powyżej sprawdzisz, czy jutro sklepy będą otwarte. Strona uwzględnia niedziele handlowe, święta ustawowo wolne od pracy oraz dni ze skróconym handlem.</p>
-  <p><a href="/">Czy dziś jest niedziela handlowa?</a> · <a href="/najblizsza-niedziela-handlowa">Najbliższa niedziela handlowa</a></p>
+  <p>
+    Zastanawiasz się, czy jutro jest niedziela handlowa? Powyżej sprawdzisz, czy sklepy będą otwarte. Odpowiedź uwzględnia niedziele z dozwolonym
+    handlem, święta ustawowo wolne od pracy oraz dni ze skróconymi godzinami (Wielka Sobota). Wynik liczony jest według czasu
+    polskiego, więc o północy automatycznie przełącza się na kolejny dzień.
+  </p>
+
+  <h2>Kolejne niedziele</h2>
+  <p>Sprawdź także następne tygodnie – zielone niedziele to te, w które otwarte są duże sklepy.</p>
+  <UpcomingSundays count={6} from={today} />
+
+  <h2>Najbliższe święta – sklepy zamknięte</h2>
+  <p>Zakaz handlu obowiązuje nie tylko w niedziele, ale też w każde święto ustawowo wolne od pracy, nawet w środku tygodnia:</p>
+  <ul>
+    {upcomingHol.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}</li>)}
+    {upcomingShort.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}</li>)}
+  </ul>
+
+  <h2>Gdy jutro nie jest niedziela handlowa – co jest otwarte?</h2>
+  <p>
+    Jeśli jutro wypada niedziela bez handlu, duże sieci – dyskonty, supermarkety, hipermarkety i sklepy w galeriach – będą zamknięte.
+    Zakupy zrobisz jednak w placówkach objętych wyjątkami ustawowymi:
+  </p>
+  <ul>
+    <li>w sklepach, w których za ladą stoi właściciel – np. w większości sklepów <a href="/sklepy/zabka">Żabka</a> i wielu sklepach osiedlowych,</li>
+    <li>na stacjach paliw (pieczywo, nabiał, napoje, przekąski),</li>
+    <li>w aptekach, piekarniach, cukierniach i kwiaciarniach,</li>
+    <li>w sklepach na dworcach i lotniskach,</li>
+    <li>przez internet – zamówienie złożysz o każdej porze.</li>
+  </ul>
+
+  <h2>Jutro sobota – o czym pamiętać?</h2>
+  <p>
+    Jeżeli jutro jest sobota, a niedziela będzie niehandlowa, to ostatnia okazja na większe zakupy przed poniedziałkiem. W sobotnie
+    popołudnia sklepy bywają zatłoczone, dlatego najlepiej wybrać się na zakupy rano. Godziny otwarcia konkretnego sklepu sprawdzisz
+    w wyszukiwarce placówek danej sieci.
+  </p>
+
+  <p><a href="/">Czy dziś sklepy są otwarte?</a> · <a href="/najblizsza-niedziela-handlowa">Kiedy najbliższa niedziela z zakupami?</a> · <a href={`/niedziele-handlowe-${year}`}>Lista na {year} r.</a></p>
   <Faq items={faq} />
 </Base>

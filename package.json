@@ -7,7 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "deploy": "astro build && wrangler deploy"
+    "deploy": "astro build && wrangler deploy",
+    "audit": "astro build && node scripts/seo-audit.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",

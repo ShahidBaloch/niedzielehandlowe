@@ -1,0 +1,91 @@
+// SEO content audit for the built site (dist/).
+// Usage: npm run build && node scripts/seo-audit.mjs
+//
+// Keyword density = (exact-phrase occurrences of the page's primary keyword) / (total words in <body>) × 100.
+// Visible body text only (scripts, JSON-LD and tags stripped). Target: 0.40 % – 0.95 %.
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const MIN = 0.4, MAX = 0.95;
+
+const MONTHS = { styczen: 'styczeń', luty: 'luty', marzec: 'marzec', kwiecien: 'kwiecień', maj: 'maj', czerwiec: 'czerwiec',
+  lipiec: 'lipiec', sierpien: 'sierpień', wrzesien: 'wrzesień', pazdziernik: 'październik', listopad: 'listopad', grudzien: 'grudzień' };
+const STORE_NAMES = { zabka: 'żabka', ikea: 'ikea' };
+
+/** Primary keyword per URL (from the Ahrefs keyword map; natural-language form). */
+function primaryKeyword(url) {
+  const fixed = {
+    '/': 'niedziela handlowa',
+    '/najblizsza-niedziela-handlowa': 'najbliższa niedziela handlowa',
+    '/czy-jutro-jest-niedziela-handlowa': 'czy jutro jest niedziela handlowa',
+    '/sklepy-otwarte-w-niedziele': 'sklepy otwarte w niedzielę',
+    '/zakaz-handlu-w-niedziele': 'zakaz handlu w niedziele',
+    '/kalendarz': 'kalendarz niedziel handlowych',
+  };
+  if (fixed[url]) return fixed[url];
+  let m;
+  if ((m = url.match(/^\/niedziele-handlowe-(\d{4})$/))) return `niedziele handlowe ${m[1]}`;
+  if ((m = url.match(/^\/(\d{4})\/(\w+)$/))) return `niedziela handlowa ${MONTHS[m[2]]} ${m[1]}`;
+  if ((m = url.match(/^\/sklepy\/(\w+)$/))) return `${STORE_NAMES[m[1]] ?? m[1]} niedziela handlowa`;
+  return null; // 404, o-serwisie
+}
+
+const walk = (d) => readdirSync(d).flatMap((f) => {
+  const p = join(d, f);
+  return statSync(p).isDirectory() ? walk(p) : p.endsWith('.html') ? [p] : [];
+});
+
+const decode = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n));
+const textOf = (html) => decode(html.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' '))
+  .toLowerCase().replace(/[„”"“()\[\]:;!?…·›→←–—,]/g, ' ').replace(/\.(\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
+const count = (text, kw) => {
+  const re = new RegExp(`(?<![\\p{L}\\p{N}])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu');
+  return (text.match(re) || []).length;
+};
+
+const rows = [];
+const titles = new Map(), descs = new Map();
+for (const file of walk(DIST)) {
+  const rel = '/' + relative(DIST, file).replace(/\\/g, '/').replace(/\.html$/, '');
+  const url = rel === '/index' ? '/' : rel;
+  if (url === '/404') continue;
+  const html = readFileSync(file, 'utf8');
+  const title = decode(html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '');
+  const desc = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? '');
+  const h1s = (html.match(/<h1[\s>]/g) || []).length;
+  const body = textOf(html.match(/<body[^>]*>([\s\S]*)<\/body>/)?.[1] ?? '');
+  const words = body.split(' ').filter(Boolean).length;
+  const mainWords = textOf(html.match(/<main[^>]*>([\s\S]*)<\/main>/)?.[1] ?? '').split(' ').filter(Boolean).length;
+  const kw = primaryKeyword(url);
+  const n = kw ? count(body, kw) : 0;
+  const density = kw ? (n / words) * 100 : null;
+  const issues = [];
+  if (kw && (density < MIN || density > MAX)) issues.push(`density ${density.toFixed(2)}%`);
+  if (kw && !title.toLowerCase().includes(kw)) issues.push('kw not in title');
+  if (kw && !(textOf(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')).includes(kw)) issues.push('kw not in H1');
+  const generic = (count(body, 'niedziela handlowa') / words) * 100;
+  if (generic > 2.5) issues.push(`stuffing: 'niedziela handlowa' ${generic.toFixed(2)}%`);
+  if (title.length > 65) issues.push(`title ${title.length}ch`);
+  if (desc.length < 110 || desc.length > 165) issues.push(`desc ${desc.length}ch`);
+  if (h1s !== 1) issues.push(`${h1s} H1`);
+  if (mainWords < 450) issues.push(`thin: ${mainWords} words in <main>`);
+  titles.set(title, [...(titles.get(title) ?? []), url]);
+  descs.set(desc, [...(descs.get(desc) ?? []), url]);
+  rows.push({ url, kw, n, words, mainWords, density, issues });
+}
+
+rows.sort((a, b) => a.url.localeCompare(b.url));
+const pad = (s, n) => String(s).padEnd(n);
+console.log(pad('URL', 36), pad('Primary keyword', 40), pad('n', 4), pad('words', 6), pad('main', 6), 'density  issues');
+for (const r of rows) {
+  console.log(pad(r.url, 36), pad(r.kw ?? '—', 40), pad(r.n, 4), pad(r.words, 6), pad(r.mainWords, 6),
+    pad(r.density == null ? '—' : r.density.toFixed(2) + '%', 8), r.issues.join('; ') || 'OK');
+}
+for (const [t, u] of titles) if (u.length > 1) console.log('DUPLICATE TITLE:', t, u.join(', '));
+for (const [d, u] of descs) if (u.length > 1) console.log('DUPLICATE DESC:', d.slice(0, 60), u.join(', '));
+const bad = rows.filter((r) => r.issues.length);
+console.log(`\n${rows.length} pages, ${rows.length - bad.length} OK, ${bad.length} with issues. Density target ${MIN}–${MAX}%.`);
+process.exitCode = bad.length ? 1 : 0;
