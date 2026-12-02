@@ -1,4 +1,17 @@
+# robots.txt – niedzielehandlowe.com.pl
+# Static Astro site on Cloudflare: there is no admin panel, cart, checkout, login, search page,
+# tag/author/date archives or attachment pages to hide (the things a WordPress/Rank Math setup blocks).
+# Do NOT block /_astro/ (CSS/JS that Google needs to render pages) or /images/ (infographics in the image sitemap).
+# Indexing per page is controlled by <meta name="robots">: index on content pages, noindex on the 404 page.
+
 User-agent: *
 Allow: /
+
+# Cloudflare's internal endpoints – not content.
+Disallow: /cdn-cgi/
+
+# The same pages with tracking or query parameters (e.g. ?utm_source=…) – the static-site equivalent
+# of WordPress' "noindex search results". Every real page has a clean URL and its canonical points there.
+Disallow: /*?
 
 Sitemap: https://niedzielehandlowe.com.pl/sitemap-index.xml

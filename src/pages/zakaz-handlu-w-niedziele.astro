@@ -53,10 +53,11 @@ const faq = [
 
   <h2>Święta z zakazem handlu w {year}</h2>
   <ul>{holidays(year).map((h) => <li>{formatLongPL(h.date)} – {h.name}</li>)}</ul>
+  <p>Zestawienie na dwa lata z liczbą dni bez zakupów znajdziesz w artykule <a href="/blog/dni-wolne-od-handlu">dni wolne od handlu – lista świąt</a>. Wyjątkiem jest Wielka Sobota, gdy sklepy działają do 14:00 – szczegóły w tekście <a href="/blog/sklepy-w-wielka-sobote">sklepy w Wielką Sobotę</a>.</p>
 
   <h2>Zmiany od 2025 roku</h2>
-  <p>Na mocy nowelizacji obowiązującej od 2025 r. <strong>Wigilia (24 grudnia) stała się dniem wolnym od pracy</strong>, a liczba niedziel handlowych przed Bożym Narodzeniem wzrosła z dwóch do trzech.</p>
+  <p>Na mocy nowelizacji obowiązującej od 2025 r. <strong>Wigilia (24 grudnia) stała się dniem wolnym od pracy</strong>, a liczba niedziel handlowych przed Bożym Narodzeniem wzrosła z dwóch do trzech. Co to oznacza dla zakupów, wyjaśniamy w artykule <a href="/blog/sklepy-w-wigilie">czy sklepy w Wigilię są otwarte</a>, a wcześniejsze etapy opisuje <a href="/blog/historia-zakazu-handlu">historia zakazu handlu w Polsce</a>.</p>
 
   <Faq items={faq} />
-  <p class="small muted">Ten tekst ma charakter informacyjny i nie stanowi porady prawnej. Aktualny tekst ustawy znajdziesz w Internetowym Systemie Aktów Prawnych (isap.sejm.gov.pl). Jak na tej podstawie wyliczamy daty, opisujemy na stronie <a href="/o-serwisie">o serwisie i metodologii</a>.</p>
+  <p class="small muted">Ten tekst ma charakter informacyjny i nie stanowi porady prawnej. Aktualny tekst ustawy znajdziesz w <a href="https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20180000305" rel="noopener">Internetowym Systemie Aktów Prawnych (Dz.U. 2018 poz. 305)</a>. Jak na tej podstawie wyliczamy daty, opisujemy na stronie <a href="/o-serwisie">o serwisie i metodologii</a>.</p>
 </Base>

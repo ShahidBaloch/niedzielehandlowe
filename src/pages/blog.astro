@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import { POSTS, postUrl, postDate } from '../lib/blog';
+import { siteYear, yearUrl } from '../lib/trading';
+
+const y = siteYear();
+---
+<Base
+  title="Blog – poradniki o zakupach w niedziele i święta"
+  description="Poradniki o zakupach w święta i dni wolne: Wigilia, Wielka Sobota, Sylwester, lista dni wolnych od handlu i historia przepisów. Konkretne daty, bez lania wody."
+  crumbs={[{ name: 'Blog', url: '/blog' }]}
+>
+  <h1>Blog – poradniki o zakupach w niedziele i święta</h1>
+  <p class="lead">
+    Na stronie głównej sprawdzisz w kilka sekund, czy dziś sklepy są otwarte. Tutaj znajdziesz dłuższe odpowiedzi na pytania, które
+    wracają co roku: czy sklepy działają w Wigilię, do której można zrobić zakupy w Wielką Sobotę, jak wygląda handel w Sylwestra
+    i w które święta obowiązuje zakaz.
+  </p>
+  <p>
+    Każdy artykuł opiera się na przepisach ustawy o ograniczeniu handlu w niedziele i święta oraz ustawy o dniach wolnych od pracy.
+    Daty w tekstach nie są wpisywane ręcznie – wylicza je ten sam program, który obsługuje kalendarz w serwisie, więc zawsze zgadzają się
+    z listą <a href={yearUrl(y)}>niedziele handlowe {y}</a>. Przy każdym wpisie podajemy datę publikacji i ostatniej aktualizacji.
+  </p>
+
+  <h2>Najnowsze artykuły</h2>
+  <ul class="post-list blog-index">
+    {POSTS.map((p) => (
+      <li class="card">
+        <h3><a href={postUrl(p.slug)}>{p.h1}</a></h3>
+        <p class="small muted">
+          <time datetime={p.published}>{postDate(p.published)}</time>
+          {p.modified !== p.published && <> · aktualizacja <time datetime={p.modified}>{postDate(p.modified)}</time></>}
+        </p>
+        <p>{p.excerpt}</p>
+      </li>
+    ))}
+  </ul>
+
+  <h2>Tematy, które opisujemy</h2>
+  <ul>
+    <li><strong>Święta i dni wolne od pracy</strong> – w które dni sklepy są zamknięte, nawet jeśli to nie niedziela, i ile jest takich dni w roku.</li>
+    <li><strong>Dni ze skróconym handlem</strong> – kiedy sklepy działają tylko do 14:00 i kogo nie obejmuje ten limit.</li>
+    <li><strong>Przełom roku i okresy świąteczne</strong> – jak zaplanować zakupy, gdy kilka dni bez handlu następuje po sobie.</li>
+    <li><strong>Przepisy i ich zmiany</strong> – skąd wziął się zakaz, jak zmieniał się od 2018 roku i co zmieniło się od 2025 roku.</li>
+  </ul>
+
+  <h2>Jak powstają artykuły?</h2>
+  <p>
+    Tematy wybieramy na podstawie pytań, które najczęściej pojawiają się w wyszukiwarce przed świętami i długimi weekendami.
+    Każdy tekst zaczyna się od krótkiej odpowiedzi, a dopiero potem wyjaśnia szczegóły, wyjątki i podstawę prawną. Gdy przepisy się
+    zmieniają, poprawiamy tekst i datę aktualizacji przy artykule, więc przed kolejnymi świętami możesz tu po prostu wrócić.
+  </p>
+
+  <h2>Szybkie odpowiedzi</h2>
+  <p>
+    Jeśli potrzebujesz tylko daty, nie musisz czytać artykułów. Sprawdź <a href="/najblizsza-niedziela-handlowa">najbliższą niedzielę handlową</a>,
+    zajrzyj do <a href="/kalendarz">kalendarza na cały rok</a> albo przeczytaj, jakie są <a href="/zakaz-handlu-w-niedziele">zasady i wyjątki od zakazu handlu</a>.
+    Informacje o konkretnych sieciach znajdziesz na stronie <a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
+  </p>
+</Base>

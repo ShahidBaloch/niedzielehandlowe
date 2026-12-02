@@ -10,7 +10,9 @@
     "deploy": "astro build && wrangler deploy",
     "audit": "astro build && node scripts/seo-audit.mjs",
     "a11y": "astro build && python -I scripts/a11y-audit.py",
-    "links": "astro build && python -I scripts/link-audit.py"
+    "links": "astro build && python -I scripts/link-audit.py",
+    "structure": "astro build && python -I scripts/seo-structure.py && html-validate \"dist/**/*.html\"",
+    "images": "node scripts/make-images.mjs"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",
@@ -20,7 +22,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
+    "html-validate": "^11.24.0",
     "typescript": "^6.0.3",
-    "wrangler": "^4.170.0"
+    "wrangler": "^4.170.0",
+    "sharp": "^0.35.6"
   }
 }

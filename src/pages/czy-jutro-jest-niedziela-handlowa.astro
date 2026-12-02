@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/seo';
 import LiveStatus from '../components/LiveStatus.tsx';
 import UpcomingSundays from '../components/UpcomingSundays.astro';
 import Faq from '../components/Faq.astro';
@@ -18,6 +19,7 @@ const faq = [
 ];
 ---
 <Base
+  daily
   title="Czy jutro jest niedziela handlowa? Sprawdź teraz"
   description={`Czy jutro jest niedziela handlowa? Odpowiedź aktualizowana na żywo, najbliższe święta i daty. Najbliższa handlowa niedziela: ${formatPL(nxt.date)}.`}
   crumbs={[{ name: 'Czy jutro sklepy są otwarte?', url: '/czy-jutro-jest-niedziela-handlowa' }]}
@@ -25,6 +27,7 @@ const faq = [
 >
   <h1>Czy jutro jest niedziela handlowa?</h1>
   <LiveStatus client:load mode="tomorrow" buildDate={today} />
+  <p class="small muted updated">Dane aktualne na dzień <time datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
   <p>
     Zastanawiasz się, czy jutro jest niedziela handlowa? Powyżej sprawdzisz, czy sklepy będą otwarte. Odpowiedź uwzględnia niedziele z dozwolonym
     handlem, święta ustawowo wolne od pracy oraz dni ze skróconymi godzinami (Wielka Sobota). Wynik liczony jest według czasu

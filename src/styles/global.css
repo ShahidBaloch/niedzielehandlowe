@@ -189,3 +189,22 @@ ul.inline li + li { border-left: 1px solid var(--line); margin-left: 10px; paddi
 
 /* cards of unequal height: keep content at the top */
 .answer { align-content: start; }
+
+.updated { margin: -6px 0 18px; }
+
+.infographic { margin: 20px 0; }
+.infographic img { width: 100%; height: auto; border-radius: var(--radius); display: block; }
+.infographic figcaption { font-size: .9rem; color: var(--muted); margin-top: 6px; }
+
+/* blog */
+.post-meta { margin-top: -6px; }
+.post-list { list-style: none; padding: 0; margin: 12px 0; }
+.post-list h3 { font-size: 1.05rem; margin: 0 0 6px; }
+.post-list p { margin: 0; }
+.post-pillar { margin: 24px 0 8px; }
+.post table { width: 100%; }
+.blog-index li + li { margin-top: 12px; }
+@media (max-width: 520px) { .post .tbl { display: block; overflow-x: auto; } .post .tbl th, .post .tbl td { padding: 9px 8px; } }
+.verified { margin-top: 10px; }
+.btn-ics { display: inline-block; margin-top: 6px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 999px; text-decoration: none; font-weight: 600; }
+.btn-ics::before { content: "📅 "; }

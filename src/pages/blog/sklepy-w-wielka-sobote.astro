@@ -1,0 +1,92 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { easter, addDays, formatPL, formatLongPL, siteYear, hasYear, monthUrl, todayInPoland } from '../../lib/trading';
+
+const today = todayInPoland();
+const base = siteYear();
+// The next Easter that is still ahead (or this year's, if it has not passed yet).
+const y = addDays(easter(base), -1) >= today || !hasYear(base + 1) ? base : base + 1;
+const years = [base, base + 1].filter(hasYear);
+const sat = (yr: number) => addDays(easter(yr), -1);
+const palm = (yr: number) => addDays(easter(yr), -7);
+const easterMonth = (yr: number) => Number(easter(yr).slice(5, 7));
+const faq = [
+  { q: `Do której są otwarte sklepy w Wielką Sobotę ${y}?`, a: `Do 14:00. W ${y} r. Wielka Sobota wypada ${formatPL(sat(y))}. Po tej godzinie mogą sprzedawać już tylko miejsca objęte wyjątkami od zakazu handlu, np. stacje paliw i apteki.` },
+  { q: 'Czy w Niedzielę Wielkanocną sklepy są otwarte?', a: 'Nie. Wielkanoc i Poniedziałek Wielkanocny to dni wolne od pracy i obowiązuje w nie zakaz handlu. Ostatnią niedzielą handlową przed świętami jest Niedziela Palmowa.' },
+  { q: 'Czy limit do 14:00 dotyczy Żabki i stacji paliw?', a: 'Nie. Nie obejmuje miejsc, które mogą być otwarte nawet w dni z zakazem, czyli stacji paliw, aptek czy sklepów, w których sprzedaje sam właściciel. O godzinach takiego sklepu decyduje jego właściciel.' },
+];
+---
+<BlogPost slug="sklepy-w-wielka-sobote" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele i święta: wszystkie zasady' }}>
+  <p class="lead">
+    <strong>Sklepy w Wielką Sobotę są otwarte do 14:00.</strong> To jedyny dzień w roku, kiedy przepisy nie zamykają sklepów,
+    tylko skracają im dzień pracy. Potem przychodzą dwa dni świąt, w które większość sklepów jest zamknięta.
+  </p>
+
+  <h2>Kiedy wypada Wielka Sobota</h2>
+  <table class="tbl">
+    <caption class="sr">Wielka Sobota, Niedziela Palmowa i Wielkanoc: daty</caption>
+    <thead><tr><th scope="col">Rok</th><th scope="col">Niedziela Palmowa (handlowa)</th><th scope="col">Wielka Sobota (do 14:00)</th><th scope="col">Wielkanoc (zakaz)</th></tr></thead>
+    <tbody>
+      {years.map((yr) => (
+        <tr>
+          <th scope="row">{yr}</th>
+          <td>{formatPL(palm(yr))}</td>
+          <td><strong>{formatPL(sat(yr))}</strong></td>
+          <td>{formatPL(easter(yr))} i {formatPL(addDays(easter(yr), 1))}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>
+    Wielkanoc jest świętem ruchomym, więc co roku przesuwa się też Wielka Sobota. Może wypaść w marcu albo w kwietniu.
+    Daty w tabeli liczy ten sam algorytm, z którego korzysta cały serwis, więc nie trzeba ich szukać w kalendarzu.
+  </p>
+
+  <h2>Skąd akurat 14:00?</h2>
+  <p>
+    Tak mówi ustawa o ograniczeniu handlu w niedziele i święta. W sobotę tuż przed Wielkanocą sklepy mogą sprzedawać tylko do 14:00.
+    Chodzi o to, żeby kasjerki i kasjerzy zdążyli do domu na święta. Same święta, czyli niedziela i poniedziałek wielkanocny,
+    są już dniami wolnymi od pracy.
+  </p>
+  <p>
+    Kiedyś tak samo wyglądała Wigilia. Od 2025 roku 24 grudnia jest wolny w całości i sklepy w ogóle się nie otwierają.
+    Pisaliśmy o tym w tekście <a href="/blog/sklepy-w-wigilie">czy sklepy w Wigilię są otwarte</a>. Wielka Sobota została
+    ostatnim dniem z takim limitem.
+  </p>
+
+  <h2>Kogo limit nie dotyczy</h2>
+  <p>
+    Granica 14:00 obejmuje sklepy, w których sprzedają zatrudnieni pracownicy. Dłużej mogą działać miejsca, które mają prawo
+    handlować nawet w pełne święto: stacje paliw, apteki, kwiaciarnie, piekarnie, cukiernie, sklepiki na dworcach i lotniskach oraz
+    małe sklepy, w których za ladą stoi właściciel. Przepis nie obejmuje też usług. Kawiarnia, restauracja czy myjnia samochodowa
+    pracuje według własnych godzin.
+  </p>
+
+  <h2>Jak rozłożyć zakupy w Wielkim Tygodniu</h2>
+  <p>
+    Najwięcej spokoju daje Niedziela Palmowa. To niedziela handlowa, w sklepach jest wtedy zwykle luźniej niż w piątek, a da się
+    kupić wszystko, co postoi tydzień: napoje, słodycze, mąkę, dekoracje. Od poniedziałku do środy sklepy działają normalnie
+    i to najlepszy czas na resztę zakupów.
+  </p>
+  <p>
+    Wielki Piątek jest dniem roboczym, ale w sklepach robi się tłoczno, więc lepiej iść rano. W sobotę zostaje kilka godzin
+    na pieczywo i produkty do koszyczka. Doświadczenie z poprzednich lat jest takie, że sklepy w Wielką Sobotę są pełne już od
+    otwarcia, a koło południa kolejki bywają naprawdę długie.
+  </p>
+  <p>
+    Po 14:00 do wtorku robi się cicho. Wszystkie niedziele miesiąca, w którym wypada Wielkanoc, znajdziesz na stronie
+    {' '}<a href={monthUrl(y, easterMonth(y))}>niedziele handlowe {easterMonth(y) === 3 ? 'w marcu' : 'w kwietniu'} {y}</a>.
+  </p>
+
+  <h2>Czy każdy sklep zamyka się o 14:00?</h2>
+  <p>
+    Nie. 14:00 to najpóźniejsza godzina, do której wolno sprzedawać, a nie godzina, o której wszyscy muszą zamknąć. Sklep może
+    skończyć wcześniej albo otworzyć się inaczej niż zwykle. Duże sieci zazwyczaj otwierają się wtedy wcześnie rano i ogłaszają
+    godziny kilka dni przed świętami w aplikacji i na stronie.
+  </p>
+  <p>
+    Dla porządku: sklepy w Wielką Sobotę zamykają się najpóźniej o 14:00, w Wielkanoc i lany poniedziałek handlu nie ma, a ostatnia
+    niedziela handlowa przed świętami to {formatLongPL(palm(y))}. Co jest otwarte dzisiaj, sprawdzisz na stronie
+    {' '}<a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+  </p>
+</BlogPost>

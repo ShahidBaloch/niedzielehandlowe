@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { DATES_VERIFIED } from '../lib/seo';
 import YearTable from '../components/YearTable.astro';
 import MonthCalendar from '../components/MonthCalendar.astro';
 import Legend from '../components/Legend.astro';
@@ -34,9 +35,11 @@ const faq = [
 
 ---
 <Base
-  title={`Niedziele handlowe ${year} – pełna lista dat i kalendarz`}
+  title={`Niedziele handlowe ${year} – ${list.length} dat, lista i kalendarz`}
   description={`Niedziele handlowe ${year}: ${fmtList}. Pełna lista z kalendarzem.`}
   crumbs={[{ name: `Niedziele handlowe ${year}`, url: yearUrl(year) }]}
+  ogImage={`/images/niedziele-handlowe-${year}.png`}
+  ogImageAlt={`Niedziele handlowe ${year} – lista wszystkich dat`}
   faq={faq}
 >
   <h1>Niedziele handlowe {year}</h1>
@@ -59,8 +62,18 @@ const faq = [
   )}
 
   <YearTable year={year} />
+  <p class="small muted verified">
+    Daty sprawdzone <time datetime={DATES_VERIFIED}>{formatPL(DATES_VERIFIED)}</time> z treścią ustawy i oficjalnymi wykazami.{' '}
+    <a class="btn-ics" href={`/niedziele-handlowe-${year}.ics`} download>Dodaj daty {year} do kalendarza (.ics)</a>
+  </p>
 
-  <h2>Kalendarz niedziel handlowych {year}</h2>
+  <figure class="infographic">
+    <img src={`/images/niedziele-handlowe-${year}.webp`} width="1200" height="630" loading="lazy" decoding="async"
+      alt={`Niedziele handlowe ${year}: ${fmtList}`} />
+    <figcaption>Wszystkie daty {year} na jednej grafice – możesz ją zapisać lub udostępnić.</figcaption>
+  </figure>
+
+  <h2>Niedziele handlowe {year} w kalendarzu</h2>
   <Legend />
   <div class="months">
     {Array.from({ length: 12 }, (_, i) => <MonthCalendar year={year} month={i + 1} />)}

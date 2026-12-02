@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/seo';
 import LiveStatus from '../components/LiveStatus.tsx';
 import DateChips from '../components/DateChips.astro';
 import UpcomingSundays from '../components/UpcomingSundays.astro';
@@ -20,6 +21,7 @@ const faq = [
 ];
 ---
 <Base
+  daily
   title={`Najbliższa niedziela handlowa – ${formatPL(nxt.date)}`}
   description={`Najbliższa niedziela handlowa: ${formatLongPL(nxt.date)}. Odliczanie dni, kolejne terminy w ${year} i ${year + 1} r. oraz godziny otwarcia sklepów.`}
   crumbs={[{ name: 'Najbliższa niedziela handlowa', url: '/najblizsza-niedziela-handlowa' }]}
@@ -27,6 +29,7 @@ const faq = [
 >
   <h1>Najbliższa niedziela handlowa</h1>
   <LiveStatus client:load mode="next" buildDate={today} />
+  <p class="small muted updated">Dane aktualne na dzień <time datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
   <p>
     Kolejna niedziela z otwartymi sklepami wypada <strong>{formatPL(nxt.date)}</strong> – {n === 0 ? 'to dziś' : n === 1 ? 'już jutro' : `za ${n} dni`}.
     To {nxt.reason}. Licznik powyżej odświeża się automatycznie według czasu polskiego.
@@ -59,7 +62,7 @@ const faq = [
     <li><strong>Zaplanuj parking</strong> – przy galeriach i hipermarketach miejsca kończą się już przed południem.</li>
   </ul>
 
-  <h2>Wszystkie niedziele handlowe {year}</h2>
+  <h2>Wszystkie daty w {year} roku</h2>
   <DateChips year={year} />
   <p><a href={yearUrl(year)}>Niedziele handlowe {year} – szczegóły</a><span class="sep" aria-hidden="true"> · </span>{hasYear(year + 1) && <><a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a><span class="sep" aria-hidden="true"> · </span></>}<a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></p>
   <Faq items={faq} />

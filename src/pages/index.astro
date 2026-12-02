@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/seo';
 import LiveStatus from '../components/LiveStatus.tsx';
 import DateChips from '../components/DateChips.astro';
 import Faq from '../components/Faq.astro';
@@ -30,12 +31,14 @@ const faq = [
 ];
 ---
 <Base
-  title={`Czy dziś jest niedziela handlowa? Niedziele handlowe ${year}`}
+  daily
+  title="Czy dziś jest niedziela handlowa? Sprawdź na żywo"
   description={`Czy dziś jest niedziela handlowa? Odpowiedź na żywo, najbliższa data (${formatPL(nxt.date)}), lista na ${year} r. i sklepy otwarte w niedzielę.`}
   faq={faq}
 >
   <h1>Czy dziś jest niedziela handlowa?</h1>
   <LiveStatus client:load mode="today" buildDate={today} />
+  <p class="small muted updated">Dane aktualne na dzień <time datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
 
   <h2>Najbliższe niedziele – czy sklepy będą otwarte?</h2>
   <p>Tabela pokazuje kolejne sześć niedziel. Zielone oznaczają, że duże sklepy będą otwarte, czerwone – że obowiązuje zakaz handlu.</p>
@@ -46,14 +49,14 @@ const faq = [
   <p>Chcesz wiedzieć, czy np. 28 grudnia lub inna data jest handlowa? Wybierz dzień z kalendarza:</p>
   <DateChecker client:visible initial={today} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
 
-  <h2>Niedziele handlowe {year}</h2>
+  <h2>Wszystkie daty w {year} roku</h2>
   <p>W {year} roku jest <strong>{list.length} niedziel handlowych</strong>. Kliknij datę, aby zobaczyć cały miesiąc.</p>
   <DateChips year={year} />
   <p><a href={yearUrl(year)}>Wszystkie niedziele handlowe {year} z wyjaśnieniem →</a></p>
 
   {showNextYear && (
     <>
-      <h2>Niedziele handlowe {year + 1}</h2>
+      <h2>Daty na {year + 1} rok</h2>
       <DateChips year={year + 1} />
       <p><a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1} – szczegóły →</a></p>
     </>
@@ -67,6 +70,7 @@ const faq = [
     <a class="card" href="/sklepy-otwarte-w-niedziele"><h3>Jakie sklepy są otwarte?</h3><p class="muted">Żabka, stacje paliw, apteki i inne wyjątki.</p></a>
     <a class="card" href="/kalendarz"><h3>Kalendarz niedziel handlowych</h3><p class="muted">Cały rok na jednej stronie.</p></a>
     <a class="card" href="/zakaz-handlu-w-niedziele"><h3>Zakaz handlu w niedziele</h3><p class="muted">Przepisy, wyjątki i kary w prostych słowach.</p></a>
+    <a class="card" href="/blog"><h3>Poradniki na święta</h3><p class="muted">Wigilia, Wielka Sobota, Sylwester i dni wolne od handlu.</p></a>
   </div>
 
   <h2>Co to jest niedziela handlowa?</h2>

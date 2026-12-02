@@ -1,0 +1,86 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { tradingSundays, formatPL, formatLongPL, iso, siteYear, hasYear, monthUrl } from '../../lib/trading';
+
+const y = siteYear();
+const next = y + 1;
+const firstNext = hasYear(next) ? tradingSundays(next)[0] : undefined;
+const faq = [
+  { q: `Do której są otwarte sklepy w Sylwestra ${y}?`, a: 'Przepisy nie ograniczają handlu 31 grudnia. Sieci zwykle same zamykają sklepy wcześniej niż w zwykły dzień, a dokładne godziny ogłaszają w drugiej połowie grudnia.' },
+  { q: 'Czy 1 stycznia sklepy są otwarte?', a: 'Nie. Nowy Rok to dzień wolny od pracy i obowiązuje zakaz handlu. Czynne mogą być tylko miejsca objęte wyjątkami, np. stacje paliw i apteki.' },
+  { q: 'Czy 2 stycznia sklepy są otwarte?', a: 'Tak, o ile nie wypada w niedzielę. 2 stycznia to zwykły dzień i sklepy pracują normalnie.' },
+];
+---
+<BlogPost slug="sklepy-w-sylwestra-i-nowy-rok" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele i święta: co wolno, a czego nie' }}>
+  <p class="lead">
+    <strong>Sklepy w Sylwestra są otwarte</strong>, bo 31 grudnia to zwykły dzień, tyle że większość sieci kończy pracę wcześniej.
+    {' '}<strong>W Nowy Rok sklepy są zamknięte</strong>, bo to święto i obowiązuje zakaz handlu. Najwięcej kłopotu sprawia to drugie:
+    o pieczywie na noworoczne śniadanie trzeba pomyśleć dzień wcześniej.
+  </p>
+
+  <h2>Przełom {y} i {next} roku</h2>
+  <table class="tbl">
+    <caption class="sr">Sylwester i Nowy Rok: data, dzień tygodnia i status sklepów</caption>
+    <thead><tr><th scope="col">Dzień</th><th scope="col">Data</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Sylwester</th><td>{formatLongPL(iso(y, 12, 31))}</td><td><span class="tag yes">otwarte</span> zwykle krócej</td></tr>
+      <tr><th scope="row">Nowy Rok</th><td>{formatLongPL(iso(next, 1, 1))}</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">Trzech Króli</th><td>{formatLongPL(iso(next, 1, 6))}</td><td><span class="tag no">zamknięte</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Do której są otwarte sklepy w Sylwestra?</h2>
+  <p>
+    Ustawa o ograniczeniu handlu w ogóle nie wspomina o 31 grudnia. To nie jest święto ani dzień, w którym prawo każe skrócić handel.
+    Taki limit, do 14:00, obowiązuje tylko w <a href="/blog/sklepy-w-wielka-sobote">Wielką Sobotę</a>. Z punktu widzenia przepisów
+    sklepy w Sylwestra mogą więc działać tak samo długo jak w każdy inny dzień roboczy.
+  </p>
+  <p>
+    W praktyce prawie każda sieć skraca ten dzień, żeby pracownicy zdążyli na swoją zabawę. Nie ma jednej godziny dla wszystkich.
+    Każda sieć decyduje sama i zwykle w drugiej połowie grudnia wywiesza informację na drzwiach, w aplikacji i na stronie.
+    Jeśli planujesz większe zakupy na imprezę, nie zostawiaj ich na popołudnie.
+  </p>
+
+  <h2>Nowy Rok: zakaz handlu</h2>
+  <p>
+    1 stycznia jest świętem wolnym od pracy, więc dla handlu to ten sam dzień co niedziela niehandlowa. Otwarte zostają stacje
+    paliw, apteki, sklepiki na dworcach i lotniskach oraz małe sklepy, w których sprzedaje sam właściciel. Sieci, które mają takie
+    placówki, wymieniamy na stronie <a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
+  </p>
+  <p>
+    Kilka dni później jest kolejne święto. 6 stycznia, w Trzech Króli, sklepy również są zamknięte. Wszystkie takie dni w roku
+    zebraliśmy w tekście <a href="/blog/dni-wolne-od-handlu">dni wolne od handlu</a>.
+  </p>
+
+  <h2>Jak to sobie poukładać</h2>
+  <p>
+    Napoje, przekąski i wszystko, co ma długi termin ważności, kup dzień lub dwa przed Sylwestrem. 31 grudnia po południu w sklepach
+    jest najtłoczniej, a do tego zamykają się wcześniej, więc na świeże rzeczy lepiej iść rano. Przy okazji kup też pieczywo
+    i coś na śniadanie 1 stycznia, bo następnego dnia nic już nie kupisz. Godziny sprawdź w konkretnym sklepie. Potrafią się różnić
+    nawet między dwoma sklepami tej samej sieci w jednym mieście.
+  </p>
+
+  <h2>Co działa w Nowy Rok?</h2>
+  <p>
+    Zakaz dotyczy handlu, a nie usług. 1 stycznia otwarte mogą być restauracje, kawiarnie i kina, choć wiele z nich startuje
+    dopiero po południu. Komunikacja miejska jeździ według rozkładu świątecznego, a apteki mają dyżury ustalane przez powiat.
+    Paliwo i drobne zakupy zrobisz na stacji, często czynnej całą dobę. Jeśli wyjeżdżasz zaraz po Nowym Roku, zatankuj i kup
+    prowiant jeszcze 31 grudnia.
+  </p>
+
+  <h2>Pierwsza niedziela handlowa w nowym roku</h2>
+  {firstNext ? (
+    <p>
+      Na niedzielne zakupy po Nowym Roku trzeba poczekać do końca stycznia. Pierwsza niedziela handlowa w {next} roku to
+      {' '}<strong>{formatLongPL(firstNext.date)}</strong> ({firstNext.reason}). Szczegóły są na stronie
+      {' '}<a href={monthUrl(next, 1)}>niedziele handlowe w styczniu {next}</a>.
+    </p>
+  ) : (
+    <p>Pierwsza niedziela handlowa w roku wypada zwykle w ostatnią niedzielę stycznia.</p>
+  )}
+  <p>
+    Krótko mówiąc, sklepy w Sylwestra są czynne, ale krócej, a 1 i 6 stycznia handlu nie ma. Większe zakupy zrób najpóźniej
+    rano {formatPL(iso(y, 12, 31))}. Każdy dzień możesz sprawdzić na stronie
+    {' '}<a href="/czy-jutro-jest-niedziela-handlowa">czy jutro jest niedziela handlowa</a>.
+  </p>
+</BlogPost>

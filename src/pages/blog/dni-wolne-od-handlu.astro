@@ -1,0 +1,92 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { holidays, shortDays, tradingSundays, weekday, addDays, iso, formatPL, WEEKDAYS, siteYear, hasYear, yearUrl } from '../../lib/trading';
+
+const base = siteYear();
+const years = [base, base + 1].filter(hasYear);
+const stats = (yr: number) => {
+  let sundays = 0;
+  for (let d = iso(yr, 1, 1); d.startsWith(String(yr)); d = addDays(d, 1)) if (weekday(d) === 0) sundays++;
+  const hol = holidays(yr);
+  const trading = tradingSundays(yr).length;
+  const weekdayHolidays = hol.filter((h) => weekday(h.date) !== 0).length;
+  const closedSundays = sundays - trading;
+  return { sundays, trading, closedSundays, weekdayHolidays, total: closedSundays + weekdayHolidays };
+};
+const satHol = holidays(base).filter((h) => weekday(h.date) === 6);
+const faq = [
+  { q: 'Ile jest dni wolnych od handlu w roku?', a: `W ${base} r. sklepy są zamknięte w ${stats(base).total} dni: ${stats(base).closedSundays} niedziel niehandlowych (wliczając święta przypadające w niedzielę) oraz ${stats(base).weekdayHolidays} świąt w pozostałe dni tygodnia.` },
+  { q: 'Czy święto w sobotę oznacza zakaz handlu?', a: 'Tak. Zakaz obejmuje każde święto wolne od pracy, bez względu na dzień tygodnia. Jeśli święto wypada w sobotę, sklepy są tego dnia zamknięte, choć wiele osób o tym zapomina.' },
+  { q: 'Czy w Wielki Piątek sklepy są otwarte?', a: 'Tak. Wielki Piątek nie jest dniem wolnym od pracy, więc sklepy działają normalnie. Krócej, do 14:00, pracują dopiero w Wielką Sobotę.' },
+];
+---
+<BlogPost slug="dni-wolne-od-handlu" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele i święta: przepisy i wyjątki' }}>
+  <p class="lead">
+    Dni wolne od handlu to nie tylko niedziele. Sklepy zamykają się też w każde <strong>święto wolne od pracy</strong>, nawet gdy
+    wypada we wtorek czy w sobotę. Zebraliśmy wszystkie takie dni na {years.join(' i ')} rok, z dniem tygodnia, żeby od razu było
+    widać, który weekend będzie dłuższy, niż się wydaje.
+  </p>
+
+  <h2>Ile jest dni bez zakupów w roku?</h2>
+  <table class="tbl">
+    <caption class="sr">Dni wolne od handlu: podsumowanie roczne</caption>
+    <thead><tr><th scope="col">Rok</th><th scope="col">Niedziele w roku</th><th scope="col">Niedziele handlowe</th><th scope="col">Święta poza niedzielą</th><th scope="col">Razem dni bez zakupów</th></tr></thead>
+    <tbody>
+      {years.map((yr) => { const s = stats(yr); return (
+        <tr><th scope="row">{yr}</th><td>{s.sundays}</td><td>{s.trading}</td><td>{s.weekdayHolidays}</td><td><strong>{s.total}</strong></td></tr>
+      ); })}
+    </tbody>
+  </table>
+  <p>
+    Liczba dni wolnych od handlu co roku jest trochę inna. Zależy od tego, na jaki dzień tygodnia trafią święta o stałej dacie,
+    jak 1 maja czy 11 listopada, i od daty Wielkanocy. Święto w niedzielę niczego nie zmienia, bo sklepy i tak byłyby zamknięte.
+    Święto w środku tygodnia to jeden dzień zakupów mniej.
+    {satHol.length > 0 && <> W {base} roku w sobotę {satHol.length > 1 ? 'wypadają' : 'wypada'} {satHol.map((h) => `${h.name} (${formatPL(h.date, false)})`).join(' i ')}. O takich sobotach najłatwiej zapomnieć.</>}
+  </p>
+
+  {years.map((yr) => (
+    <section>
+      <h2>Święta z zakazem handlu w {yr} roku</h2>
+      <table class="tbl">
+        <caption class="sr">Święta z zakazem handlu w {yr}: data i dzień tygodnia</caption>
+        <thead><tr><th scope="col">Data</th><th scope="col">Dzień tygodnia</th><th scope="col">Święto</th></tr></thead>
+        <tbody>
+          {holidays(yr).map((h) => (
+            <tr><th scope="row">{formatPL(h.date)}</th><td>{WEEKDAYS[weekday(h.date)]}</td><td>{h.name}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <p>Do tego jeden dzień krótszego handlu: {shortDays(yr).map((d) => <><strong>{formatPL(d.date)}</strong> ({d.name.replace(' – sklepy do 14:00', '')}), sklepy do 14:00</>)}. Niedziele, w które zrobisz zakupy, są na liście <a href={yearUrl(yr)}>niedziele handlowe {yr}</a>.</p>
+    </section>
+  ))}
+
+  <h2>Skąd się biorą dni wolne od handlu?</h2>
+  <p>
+    Ustawa o ograniczeniu handlu zakazuje handlu w niedziele i święta. Które dni są świętami, określa osobna ustawa o dniach
+    wolnych od pracy. Od 2025 roku jest na tej liście także Wigilia. Co to oznacza w praktyce, opisaliśmy w tekście
+    {' '}<a href="/blog/sklepy-w-wigilie">czy sklepy w Wigilię są otwarte</a>.
+  </p>
+  <p>
+    Zakaz nie zamyka wszystkiego. Stacje paliw, apteki, kwiaciarnie, piekarnie i sklepy, w których sprzedaje sam właściciel, mogą
+    działać i w zwykłą niedzielę niehandlową, i w święto.
+  </p>
+
+  <h2>Gdzie łatwo się pomylić</h2>
+  <p>
+    Najwięcej zaskoczeń jest wokół Wielkanocy. W sobotę sklepy zamykają się o 14:00, a potem są dwa dni zakazu z rzędu.
+    Podobnie bywa w majówce: kiedy 1 i 3 maja wypadają w tygodniu, sklep jest zamknięty w dzień, który normalnie jest roboczy.
+  </p>
+  <p>
+    Od 2025 roku najdłuższa przerwa jest w grudniu: 24, 25 i 26 grudnia to trzy dni pod rząd bez zakupów. Zaraz potem są
+    1 i 6 stycznia. O tym, jak przejść przez przełom roku, piszemy w tekście
+    {' '}<a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a>.
+  </p>
+  <p>
+    Przed każdym długim weekendem zrób większe zakupy dzień wcześniej. Każdą datę możesz też szybko sprawdzić na stronie
+    {' '}<a href="/kalendarz">kalendarz niedziel handlowych</a>.
+  </p>
+  <p>
+    Krótko: dni wolne od handlu to niedziele niehandlowe i wszystkie święta, także te w środku tygodnia. W {base} roku jest
+    ich {stats(base).total}. Odpowiedź na dziś znajdziesz na stronie <a href="/">czy dziś jest niedziela handlowa</a>.
+  </p>
+</BlogPost>

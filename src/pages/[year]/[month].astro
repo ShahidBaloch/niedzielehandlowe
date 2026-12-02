@@ -61,7 +61,7 @@ const faq = [
 
 const title = trading.length
   ? `Niedziela handlowa ${M.name} ${y} – ${dates}`
-  : `Niedziela handlowa ${M.name} ${y} – czy jest? Sprawdź`;
+  : `Niedziela handlowa ${M.name} ${y} – brak, najbliższa ${formatPL(nextAfterMonth.date, nextAfterMonth.date.slice(0, 4) !== String(y))}`;
 ---
 <Base
   title={title}
@@ -108,7 +108,7 @@ const title = trading.length
   <p>Wybierz datę, aby sprawdzić, czy sklepy będą otwarte – działa dla każdego dnia, także świąt i dni roboczych.</p>
   <DateChecker client:visible initial={sundays[0].date} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
 
-  <h2>{kw} – co warto wiedzieć</h2>
+  <h2>{kw}: o czym pamiętać</h2>
   {context.map((html) => <p set:html={html} />)}
 
   <h2>Kalendarz – {M.name} {y}</h2>

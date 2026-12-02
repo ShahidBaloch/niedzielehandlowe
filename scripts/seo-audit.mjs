@@ -8,6 +8,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
+const POSTS = JSON.parse(readFileSync(new URL('../src/data/blog.json', import.meta.url), 'utf8'));
 const MIN = 0.4, MAX = 0.95;
 
 const MONTHS = { styczen: 'styczeń', luty: 'luty', marzec: 'marzec', kwiecien: 'kwiecień', maj: 'maj', czerwiec: 'czerwiec',
@@ -25,6 +26,8 @@ function primaryKeyword(url) {
     '/kalendarz': 'kalendarz niedziel handlowych',
   };
   if (fixed[url]) return fixed[url];
+  const post = POSTS.find((p) => url === `/blog/${p.slug}`);
+  if (post) return post.keyword;
   let m;
   if ((m = url.match(/^\/niedziele-handlowe-(\d{4})$/))) return `niedziele handlowe ${m[1]}`;
   if ((m = url.match(/^\/(\d{4})\/(\w+)$/))) return `niedziela handlowa ${MONTHS[m[2]]} ${m[1]}`;

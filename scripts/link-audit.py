@@ -49,7 +49,7 @@ broken, generic = set(), set()
 for src, links in out.items():
     for l in links:
         h = l['href']
-        if re.search(r'\.(svg|xml|css|js|txt)$', h): continue
+        if re.search(r'\.(svg|xml|css|js|txt|ics)$', h): continue
         if h not in pages: broken.add((src, h)); continue
         txt = re.sub(r'\s+', ' ', (l['label'] or l['text'])).strip()
         if txt.lower() in GENERIC: generic.add((src, txt))

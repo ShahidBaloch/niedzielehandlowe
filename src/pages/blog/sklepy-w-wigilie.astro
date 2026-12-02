@@ -1,0 +1,85 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { tradingSundays, formatPL, formatLongPL, WEEKDAYS, weekday, iso, siteYear, hasYear, monthUrl, yearUrl, joinPL } from '../../lib/trading';
+
+const y = siteYear();
+const years = [y, y + 1].filter(hasYear);
+const dec = tradingSundays(y).filter((t) => t.date.slice(5, 7) === '12');
+const eve = iso(y, 12, 24);
+const faq = [
+  { q: `Czy sklepy w Wigilię ${y} będą otwarte?`, a: `Nie. ${formatPL(eve)} to ${WEEKDAYS[weekday(eve)]}, ale też dzień ustawowo wolny od pracy, więc obowiązuje zakaz handlu. Otwarte będą tylko miejsca objęte wyjątkami: stacje paliw, apteki i małe sklepy, w których sprzedaje sam właściciel.` },
+  { q: 'Do której były otwarte sklepy w Wigilię przed 2025 rokiem?', a: 'Do 14:00. Tak było do 2024 r. włącznie. Od 2025 r. Wigilia jest wolna od pracy i sklepy nie otwierają się wcale.' },
+  { q: 'Czy Żabka jest otwarta w Wigilię?', a: 'Część sklepów tak, bo prowadzą je franczyzobiorcy, a właściciel może stanąć za ladą sam. Każdy sklep decyduje o tym osobno, więc godziny najlepiej sprawdzić w aplikacji sieci albo na drzwiach.' },
+  { q: 'Kiedy zrobić świąteczne zakupy?', a: `W ${y} r. masz do dyspozycji niedziele handlowe ${joinPL(dec.map((t) => formatPL(t.date, false)))} grudnia i wszystkie dni robocze do ${formatPL(iso(y, 12, 23), false)} włącznie.` },
+];
+---
+<BlogPost slug="sklepy-w-wigilie" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele i święta: przepisy, wyjątki i kary' }}>
+  <p class="lead">
+    <strong>Nie, sklepy w Wigilię są zamknięte.</strong> Od 2025 roku 24 grudnia jest dniem wolnym od pracy, a w takie dni handel jest
+    zakazany, tak samo jak w pierwszy i drugi dzień świąt. Dla wielu osób to spora zmiana, bo jeszcze niedawno rano w Wigilię
+    dokupowało się pieczywo i to, o czym zapomnieliśmy.
+  </p>
+
+  <h2>Wigilia w {joinPL(years.map(String))} roku</h2>
+  <table class="tbl">
+    <caption class="sr">Wigilia: data, dzień tygodnia i status sklepów</caption>
+    <thead><tr><th scope="col">Rok</th><th scope="col">Data</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      {years.map((yr) => (
+        <tr><th scope="row">{yr}</th><td>{formatLongPL(iso(yr, 12, 24))}</td><td><span class="tag no">zamknięte</span></td></tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>Skąd ta zmiana?</h2>
+  <p>
+    Pod koniec 2024 roku Sejm dopisał Wigilię do listy dni ustawowo wolnych od pracy. Przepisy działają od 2025 roku. Ustawa
+    o ograniczeniu handlu zakazuje handlu we wszystkie takie dni, więc 24 grudnia sklep nie może postawić pracownika przy kasie.
+    Dla handlu Wigilia stała się więc tym samym, co zwykła niedziela niehandlowa.
+  </p>
+  <p>
+    Ta sama nowelizacja coś też dała klientom. Przed świętami są teraz trzy niedziele handlowe, a nie dwie jak wcześniej.
+  </p>
+
+  <h2>Jak było wcześniej</h2>
+  <p>
+    Do 2024 roku Wigilia była dniem roboczym ze skróconym handlem i sklepy działały do 14:00. Kto pamięta poranne kolejki po karpia
+    albo świeże bułki, ten musi się przestawić: te zakupy trzeba dziś zrobić 23 grudnia. Limit do 14:00 nie zniknął całkiem. Został
+    w jeden dzień roku, w <a href="/blog/sklepy-w-wielka-sobote">Wielką Sobotę przed Wielkanocą</a>.
+  </p>
+
+  <h2>Co jednak będzie otwarte 24 grudnia?</h2>
+  <p>
+    Zakaz dotyczy sklepów, które zatrudniają pracowników do sprzedaży. Dlatego w Wigilię zatankujesz i kupisz drobiazgi na stacji
+    paliw, a lek w aplikacji. Mogą też działać małe sklepy osiedlowe, w których sprzedaje sam właściciel albo ktoś z jego rodziny.
+    Z tego samego powodu otwarte bywają niektóre sklepy franczyzowe. Do tego dochodzą piekarnie, cukiernie, kwiaciarnie oraz sklepiki
+    na dworcach, lotniskach i w szpitalach. Zamówienie w internecie też złożysz, tylko kurier przed świętami już raczej nie dojedzie.
+  </p>
+  <p>
+    Wszystkie wyjątki opisujemy w poradniku <a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele i święta</a>, a sieci,
+    które mają czynne placówki w dni z zakazem, na stronie <a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
+  </p>
+
+  <h2>Kiedy w takim razie zrobić zakupy w grudniu {y}?</h2>
+  <p>Na większe zakupy najlepiej nadają się grudniowe niedziele handlowe. W {y} roku są trzy:</p>
+  <ul>
+    {dec.map((t) => <li><strong>{formatLongPL(t.date)}</strong></li>)}
+  </ul>
+  <p>
+    Pozostałe niedziele grudnia znajdziesz na stronie <a href={monthUrl(y, 12)}>niedziele handlowe w grudniu {y}</a>, a cały rok
+    w zestawieniu <a href={yearUrl(y)}>niedziele handlowe {y}</a>.
+  </p>
+  <p>
+    Z doświadczenia: pierwsza grudniowa niedziela jest jeszcze spokojna, więc to dobry dzień na napoje, słodycze, przyprawy
+    i chemię. Ryby, pieczywo, warzywa i nabiał zostaw na 22–23 grudnia, nawet jeśli trzeba będzie postać w kolejce. Ciasto, pierogi
+    czy karpia wiele sklepów i restauracji przyjmuje na zamówienie z odbiorem tuż przed świętami, i to często oszczędza najwięcej
+    nerwów. Godziny w ostatnich dniach przed Wigilią każda sieć ustala sama, więc sprawdź je w aplikacji lub na stronie sklepu.
+  </p>
+
+  <h2>Trzy dni bez zakupów</h2>
+  <p>
+    Po Wigilii przychodzą jeszcze 25 i 26 grudnia, kiedy sklepy też są zamknięte.
+    To trzy dni z rzędu bez supermarketu, więc lodówka powinna być pełna już 23 grudnia wieczorem. Jeśli chcesz sprawdzić konkretny
+    dzień, zajrzyj na stronę <a href="/">czy dziś jest niedziela handlowa</a>.
+  </p>
+</BlogPost>

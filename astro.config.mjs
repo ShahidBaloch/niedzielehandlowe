@@ -2,12 +2,30 @@
 import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
+import posts from './src/data/blog.json' with { type: 'json' };
+
+// Pages whose answer changes every day get an honest lastmod; all others get none
+// (Google stops trusting lastmod if every URL changes on every rebuild).
+const DAILY = ['/', '/najblizsza-niedziela-handlowa', '/czy-jutro-jest-niedziela-handlowa'];
+const todayPL = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
 export default defineConfig({
   site: 'https://niedzielehandlowe.com.pl',
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'always' },
-  integrations: [preact(), sitemap({ filter: (p) => !p.includes('/404') })],
+  integrations: [preact(), sitemap({
+    filter: (p) => !p.includes('/404'),
+    serialize(item) {
+      const path = new URL(item.url).pathname.replace(/\/$/, '') || '/';
+      if (DAILY.includes(path)) item.lastmod = todayPL;
+      const post = posts.find((p) => path === `/blog/${p.slug}`);
+      if (post) item.lastmod = post.modified; // real edit date of the article
+      // Year pages carry an infographic: list it as an image sitemap entry (supported by the underlying sitemap library).
+      const year = path.match(/^\/niedziele-handlowe-(\d{4})$/)?.[1];
+      if (year) /** @type {any} */ (item).img = [{ url: `https://niedzielehandlowe.com.pl/images/niedziele-handlowe-${year}.webp` }];
+      return item;
+    },
+  })],
   security: {
     csp: {
       algorithm: 'SHA-256',

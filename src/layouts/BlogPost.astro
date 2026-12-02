@@ -1,0 +1,51 @@
+---
+import Base from './Base.astro';
+import Faq from '../components/Faq.astro';
+import { blogPostingLd, type QA } from '../lib/seo';
+import { POSTS, postBySlug, postUrl, postDate } from '../lib/blog';
+
+interface Props {
+  slug: string;
+  faq?: QA[];
+  /** The main (pillar) page this post supports – linked with descriptive anchor text. */
+  pillar: { url: string; text: string };
+}
+const { slug, faq = [], pillar } = Astro.props;
+const post = postBySlug(slug);
+const url = postUrl(slug);
+const others = POSTS.filter((p) => p.slug !== slug);
+---
+<Base
+  title={post.title}
+  description={post.description}
+  crumbs={[{ name: 'Blog', url: '/blog' }, { name: post.h1, url }]}
+  faq={faq}
+  jsonLd={[blogPostingLd({ url, headline: post.h1, description: post.description, published: post.published, modified: post.modified, image: '/og-image.png' })]}
+>
+  <article class="post">
+    <h1>{post.h1}</h1>
+    <p class="small muted post-meta">
+      Opublikowano <time datetime={post.published}>{postDate(post.published)}</time>
+      {post.modified !== post.published && <><span class="sep" aria-hidden="true"> · </span>Zaktualizowano <time datetime={post.modified}>{postDate(post.modified)}</time></>}
+      <span class="sep" aria-hidden="true"> · </span>Redakcja {`NiedzieleHandlowe.com.pl`}
+    </p>
+    <slot />
+    {faq.length > 0 && <Faq items={faq} />}
+    <aside class="note post-pillar" aria-label="Więcej na ten temat">
+      <p>Więcej w poradniku: <a href={pillar.url}>{pillar.text}</a>.</p>
+    </aside>
+    <p class="small muted">Tekst ma charakter informacyjny i nie stanowi porady prawnej. Podstawa prawna: <a href="https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20180000305" rel="noopener">ustawa o ograniczeniu handlu w niedziele i święta (ISAP)</a>.</p>
+  </article>
+  <section aria-labelledby="related">
+    <h2 id="related">Przeczytaj też</h2>
+    <ul class="grid post-list">
+      {others.map((p) => (
+        <li class="card">
+          <h3><a href={postUrl(p.slug)}>{p.h1}</a></h3>
+          <p class="small muted">{p.excerpt}</p>
+        </li>
+      ))}
+    </ul>
+    <p><a href="/blog">Wszystkie artykuły na blogu</a></p>
+  </section>
+</Base>

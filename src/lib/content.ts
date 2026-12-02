@@ -41,7 +41,7 @@ export function monthContext(y: number, m: number): string[] {
       break;
     case 2:
       p.push('W lutym nigdy nie ma niedzieli handlowej – ustawa nie przewiduje w tym miesiącu żadnej daty, a Wielkanoc wypada najwcześniej 22 marca. Wszystkie lutowe niedziele są więc niehandlowe.');
-      p.push('Na Walentynki (14 lutego) warto pamiętać, że kwiaciarnie i cukiernie są objęte wyjątkiem od zakazu handlu, więc kwiaty czy tort kupisz także w niedzielę.');
+      p.push('Walentynki (14 lutego) nie są problemem nawet w niedzielę: kwiaciarnie i cukiernie są objęte wyjątkiem od zakazu handlu, więc kwiaty czy tort kupisz bez kłopotu.');
       break;
     case 3:
       p.push(inMonth(palm, y, 3)
@@ -62,7 +62,7 @@ export function monthContext(y: number, m: number): string[] {
     case 5:
       p.push('Maj nie ma żadnej niedzieli handlowej, a w czasie majówki oba święta oznaczają zamknięte sklepy. Jeśli wyjeżdżasz na długi weekend, zrób zakupy wcześniej – w ostatni dzień roboczy przed majówką sklepy bywają bardzo zatłoczone.');
       if (hol.some((h) => h.name === 'Boże Ciało')) p.push(`W ${y} r. także Boże Ciało wypada w maju (${formatPL(addDays(e, 60), false)}, czwartek) – sklepy są wtedy zamknięte, a wiele osób wydłuża weekend do czterech dni.`);
-      p.push('W maju odbywa się też wiele komunii i uroczystości rodzinnych. Większe zamówienia (tort, kwiaty, catering) warto złożyć z wyprzedzeniem, bo w niedziele niehandlowe dostępne są tylko placówki objęte wyjątkami.');
+      p.push('W maju odbywa się też wiele komunii i uroczystości rodzinnych. Tort, kwiaty czy catering zamów z kilkudniowym wyprzedzeniem, bo w niedzielę niehandlową otwarte są tylko placówki objęte wyjątkami.');
       break;
     case 6:
       p.push('Ostatnia niedziela czerwca to dzień zakupów na początek wakacji – sklepy są wtedy otwarte, a wiele osób kupuje sprzęt turystyczny, stroje kąpielowe i prowiant na wyjazd.');
@@ -82,11 +82,11 @@ export function monthContext(y: number, m: number): string[] {
       p.push('Jeżeli brakuje Ci czegoś w niedzielę, sprawdź sklep osiedlowy prowadzony przez właściciela, stację paliw albo zamów zakupy przez internet z dostawą w poniedziałek.');
       break;
     case 10:
-      p.push('Październik nie ma niedzieli handlowej. Pod koniec miesiąca warto pamiętać o zakupach przed Wszystkimi Świętymi (1 listopada) – znicze i kwiaty kupisz także w niedzielę na stoiskach przy cmentarzach i w kwiaciarniach.');
+      p.push('Październik nie ma niedzieli handlowej. Pod koniec miesiąca zbliżają się Wszystkich Świętych (1 listopada). Znicze i kwiaty kupisz także w niedzielę, na stoiskach przy cmentarzach i w kwiaciarniach.');
       p.push('W październiku zaczyna się też sezon przedświątecznych promocji, ale niedzielne zakupy w dużych sieciach będą możliwe dopiero w grudniu.');
       break;
     case 11:
-      p.push('Listopad nie ma niedzieli handlowej. Oba listopadowe święta oznaczają zamknięte sklepy, więc zakupy warto zrobić dzień wcześniej – szczególnie przed długim weekendem.');
+      p.push('Listopad nie ma niedzieli handlowej. W oba listopadowe święta sklepy są zamknięte, więc zakupy zrób dzień wcześniej, zwłaszcza gdy szykuje się długi weekend.');
       p.push('Pod koniec listopada trwa Black Friday i Cyber Monday. Zakaz handlu nie dotyczy sklepów internetowych, więc promocje online możesz wykorzystać także w niedzielę.');
       break;
     case 12: {
@@ -111,7 +111,7 @@ export function storeTips(s: Store): string[] {
   const p: string[] = [];
   if (/dyskont|supermarket|hipermarket/.test(t)) {
     p.push(`W niedzielę handlową sklepy ${s.name} odwiedza wyjątkowo dużo klientów robiących zakupy spożywcze na cały tydzień. Jeśli chcesz uniknąć kolejek, przyjdź tuż po otwarciu albo w ostatniej godzinie przed zamknięciem.`);
-    p.push('Przed świętami wiele sklepów spożywczych wydłuża godziny pracy, ale w zwykłą sobotę przed niedzielą niehandlową godziny zwykle się nie zmieniają. Warto zrobić listę zakupów wcześniej – w niedzielę niehandlową pieczywo kupisz w piekarni, a podstawowe produkty na stacji paliw lub w sklepie prowadzonym przez właściciela.');
+    p.push('Przed świętami wiele sklepów spożywczych wydłuża godziny pracy, ale w zwykłą sobotę przed niedzielą niehandlową godziny zwykle się nie zmieniają. Najprościej zrobić listę zakupów w sobotę. Gdy czegoś zabraknie w niedzielę niehandlową, pieczywo kupisz w piekarni, a podstawowe produkty na stacji paliw lub w sklepie prowadzonym przez właściciela.');
   } else if (/drogeria/.test(t)) {
     p.push(`${s.name} to ${t}. W niedziele niehandlowe kosmetyki i środki higieniczne kupisz w aptece (wybrane produkty) lub w sklepie internetowym – zamówienie złożysz w każdej chwili.`);
     p.push('Jeśli planujesz weekendowe zakupy w drogerii, a najbliższa niedziela jest niehandlowa, zrób je w sobotę – w niedzielę sklep będzie zamknięty, także w galerii handlowej.');

@@ -1,0 +1,84 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { tradingSundays, siteYear, yearUrl } from '../../lib/trading';
+
+const y = siteYear();
+const faq = [
+  { q: 'Kiedy wprowadzono zakaz handlu w niedziele?', a: 'Ustawa z 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni weszła w życie 1 marca 2018 r. Zakaz zaostrzano stopniowo do 2020 r.' },
+  { q: 'Kto był inicjatorem zakazu handlu w niedziele?', a: 'To był obywatelski projekt ustawy. Stał za nim NSZZ „Solidarność” razem z organizacjami, które od lat zabiegały o wolną niedzielę.' },
+  { q: 'Ile było niedziel handlowych w 2018 roku?', a: 'Od marca 2018 r. handlowe były co do zasady dwie niedziele w miesiącu, pierwsza i ostatnia, a do tego niedziele przed świętami.' },
+];
+---
+<BlogPost slug="historia-zakazu-handlu" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele: obecne przepisy' }}>
+  <p class="lead">
+    Zakaz handlu w niedziele obowiązuje od <strong>1 marca 2018 roku</strong>, ale nie wszedł od razu w obecnej formie. Najpierw sklepy
+    były otwarte w dwie niedziele w miesiącu, potem w jedną, a od 2020 roku zostało kilka niedziel w roku. Oto jak to przebiegało.
+  </p>
+
+  <h2>Zanim pojawił się zakaz</h2>
+  <p>
+    Przez blisko trzydzieści lat po 1989 roku niedziela była w Polsce normalnym dniem zakupów. Rodziny jeździły do galerii,
+    a pracownicy handlu często spędzali ten dzień przy kasie. Ograniczenia dotyczyły tylko świąt. Od 2007 roku Kodeks pracy nie
+    pozwalał zatrudniać pracowników w placówkach handlowych w dni ustawowo wolne od pracy.
+  </p>
+
+  <h2>Projekt obywatelski i ustawa z 2018 roku</h2>
+  <p>
+    W 2016 roku do Sejmu trafił <strong>obywatelski projekt ustawy</strong> przygotowany przez NSZZ „Solidarność” i organizacje
+    zabiegające o wolną niedzielę. Prace trwały długo, a w czasie debaty projekt wyraźnie złagodzono. Ostatecznie przyjęto
+    {' '}<strong>ustawę z dnia 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni</strong>.
+    Weszła w życie 1 marca 2018 roku.
+  </p>
+  <p>
+    Ustawa zakazała handlu w niedziele i święta w placówkach handlowych, ale od początku miała sporo wyjątków. Działać mogły m.in.
+    stacje paliw, apteki, piekarnie i sklepy, w których sprzedaje sam właściciel. Zakaz miał też wchodzić powoli, żeby klienci i sklepy
+    zdążyli się przyzwyczaić.
+  </p>
+
+  <h2>Historia zakazu handlu etap po etapie</h2>
+  <table class="tbl">
+    <caption class="sr">Historia zakazu handlu: etapy</caption>
+    <thead><tr><th scope="col">Okres</th><th scope="col">Niedziele handlowe</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">marzec–grudzień 2018</th><td>pierwsza i ostatnia niedziela każdego miesiąca oraz niedziele przed świętami</td></tr>
+      <tr><th scope="row">2019</th><td>ostatnia niedziela każdego miesiąca oraz niedziele przed świętami</td></tr>
+      <tr><th scope="row">2020–2024</th><td>siedem w roku: ostatnia niedziela stycznia, kwietnia, czerwca i sierpnia, Niedziela Palmowa i dwie niedziele przed Bożym Narodzeniem</td></tr>
+      <tr><th scope="row">od 2025</th><td>jak wyżej, ale przed Bożym Narodzeniem są <strong>trzy</strong> niedziele handlowe</td></tr>
+    </tbody>
+  </table>
+  <p>
+    Jest jeszcze jedna zasada, o której mało kto pamięta. Jeśli ostatnia niedziela miesiąca wypada w święto, na przykład
+    w Wielkanoc, handel przechodzi na niedzielę wcześniej. Dlatego daty co roku się przesuwają, a ich liczba nie zawsze jest taka sama.
+    W {y} roku niedziel handlowych jest {tradingSundays(y).length}. Pełną listę znajdziesz w zestawieniu
+    {' '}<a href={yearUrl(y)}>niedziele handlowe {y}</a>.
+  </p>
+
+  <h2>2022: koniec z obchodzeniem przepisów</h2>
+  <p>
+    Po kilku latach część sieci znalazła sposób na zakaz. Sklepy rejestrowały się jako placówki pocztowe, czytelnie albo kluby
+    i otwierały się w niedziele. Nowelizacja, która weszła w życie w lutym 2022 roku, zamknęła tę furtkę. Placówka pocztowa może
+    teraz działać w niedzielę tylko wtedy, gdy poczta jest naprawdę ważną częścią jej obrotu. Po tej zmianie większość sieci
+    przestała otwierać sklepy w niedziele niehandlowe.
+  </p>
+
+  <h2>2025: wolna Wigilia</h2>
+  <p>
+    Ostatnia duża zmiana weszła w życie w 2025 roku. <strong>Wigilia stała się dniem wolnym od pracy</strong>, więc 24 grudnia sklepy
+    są zamknięte. W zamian przed świętami są trzy niedziele handlowe, a nie dwie. Jak to wygląda w praktyce, opisaliśmy w tekście
+    {' '}<a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>.
+  </p>
+
+  <h2>Dlaczego ten temat ciągle wraca</h2>
+  <p>
+    O zakazie spiera się prawie od pierwszego dnia. Zwolennicy przypominają, że kasjerki, kasjerzy i magazynierzy odzyskali wolne
+    niedziele. Przeciwnicy narzekają, że zakupy przeniosły się na piątki i soboty, a część z nich do internetu. Co jakiś czas
+    pojawiają się projekty zmian, jedne z większą liczbą niedziel handlowych, inne z dalszymi ograniczeniami. Każda zmiana wymaga
+    jednak nowelizacji ustawy. My śledzimy przepisy i poprawiamy daty w serwisie, gdy coś się zmienia.
+  </p>
+  <p>
+    Historia zakazu handlu w skrócie: projekt obywatelski w 2016 roku, ustawa i pierwsze ograniczenia w 2018, obecne zasady od 2020,
+    uszczelnienie wyjątków w 2022 i wolna Wigilia od 2025. Jak to wygląda dziś, wyjaśniamy w poradniku
+    {' '}<a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele</a>. Listę świąt bez zakupów znajdziesz w tekście
+    {' '}<a href="/blog/dni-wolne-od-handlu">dni wolne od handlu</a>.
+  </p>
+</BlogPost>
