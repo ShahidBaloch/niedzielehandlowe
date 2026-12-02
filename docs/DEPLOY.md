@@ -111,6 +111,10 @@ the date on the legal pages is `LEGAL_UPDATED` – change it whenever you edit r
   (Workers assets would otherwise answer 307). `/sitemap.xml` → `/sitemap-index.xml` is a 301 in `public/_redirects`.
 - **Web Analytics (RUM):** disabled completely (Speed → Real user monitoring). Cloudflare had auto-injected a beacon script that our
   CSP blocks and the privacy policy rules out. Re-enable only together with a CSP change and a privacy-policy update.
+- **Google Search Console:** Domain property `niedzielehandlowe.com.pl`, verified by a TXT record
+  (`google-site-verification=…` on the root) in Cloudflare DNS – **do not delete that record**. Sitemaps submitted:
+  `/sitemap-index.xml` and `/sitemap-0.xml` (70 pages discovered). Indexing requested for `/`, `/najblizsza-niedziela-handlowa`
+  and `/niedziele-handlowe-2026`.
 - **SSL/TLS:** Always Use HTTPS on, minimum TLS 1.2. HSTS is sent by `public/_headers`, so the dashboard HSTS stays off.
 - **Daily rebuild (GitHub Actions):** needs repository secrets `CLOUDFLARE_API_TOKEN` (token from the
   "Edit Cloudflare Workers" template) and `CLOUDFLARE_ACCOUNT_ID`. Create the token yourself in Cloudflare → My Profile → API Tokens.
