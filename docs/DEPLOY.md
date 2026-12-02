@@ -106,6 +106,7 @@ the date on the legal pages is `LEGAL_UPDATED` – change it whenever you edit r
 - **Nameservers to set at Dynadot:** `aria.ns.cloudflare.com` and `johnathan.ns.cloudflare.com`.
   Turn DNSSEC off at Dynadot before switching (it can be re-enabled in Cloudflare later).
 - **Redirect Rule:** "Redirect from WWW to root" – `https://www.*` → `https://${1}`, 301, query string kept.
+- **Email Routing:** `kontakt@niedzielehandlowe.com.pl` → the Cloudflare account e-mail (verified destination); MX, SPF and DKIM records added by Cloudflare. Catch-all stays disabled.
 - **SSL/TLS:** Always Use HTTPS on, minimum TLS 1.2. HSTS is sent by `public/_headers`, so the dashboard HSTS stays off.
 - **Daily rebuild (GitHub Actions):** needs repository secrets `CLOUDFLARE_API_TOKEN` (token from the
   "Edit Cloudflare Workers" template) and `CLOUDFLARE_ACCOUNT_ID`. Create the token yourself in Cloudflare → My Profile → API Tokens.
