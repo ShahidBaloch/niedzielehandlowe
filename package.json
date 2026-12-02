@@ -8,7 +8,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && wrangler deploy",
-    "audit": "astro build && node scripts/seo-audit.mjs"
+    "audit": "astro build && node scripts/seo-audit.mjs",
+    "a11y": "astro build && python -I scripts/a11y-audit.py",
+    "links": "astro build && python -I scripts/link-audit.py"
   },
   "dependencies": {
     "@astrojs/preact": "^6.1.6",

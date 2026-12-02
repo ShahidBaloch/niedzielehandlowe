@@ -43,11 +43,22 @@ export const MONTHS = [
   { slug: 'grudzien', name: 'grudzień', gen: 'grudnia', loc: 'grudniu', cap: 'Grudzień' },
 ] as const;
 
+/** "w styczniu" / "we wrześniu" – Polish preposition + locative month. */
+export const inMonthPL = (m: number, cap = false) => {
+  const loc = MONTHS[m - 1].loc;
+  const prep = /^w[^aeiouyąęó]/.test(loc) ? 'we' : 'w';
+  return `${cap ? prep[0].toUpperCase() + prep.slice(1) : prep} ${loc}`;
+};
+
 export const WEEKDAYS = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
 
-/** Years that get full pages: 2025 … next year (grows automatically with each build). */
-const BUILD_YEAR = new Date().getUTCFullYear();
-export const YEARS: readonly number[] = Array.from({ length: Math.max(BUILD_YEAR + 1, 2027) - 2024 }, (_, i) => 2025 + i);
+/**
+ * Years that get their own pages. Fixed on purpose: 2028 will be added by hand once its
+ * dates are officially confirmed (24 Dec 2028 falls on a Sunday – see the note in tradingSundays).
+ */
+export const YEARS: readonly number[] = [2025, 2026, 2027];
+export const LAST_YEAR = YEARS[YEARS.length - 1];
+export const hasYear = (y: number) => YEARS.includes(y);
 
 // ---------- date helpers ----------
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -78,11 +89,16 @@ export function formatLongPL(s: ISODate): string {
 
 /** Today's date in Poland (Europe/Warsaw), independent of the device time zone. */
 export function todayInPoland(now: Date = new Date()): ISODate {
-  const parts = new Intl.DateTimeFormat('en-CA', {
+  // formatToParts does not depend on any locale's date layout.
+  const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).format(now);
-  return parts; // en-CA gives YYYY-MM-DD
+  }).formatToParts(now);
+  const get = (type: string) => parts.find((p) => p.type === type)!.value;
+  return `${get('year')}-${get('month')}-${get('day')}`;
 }
+
+/** The year whose pages count as "current": today's year, but never past the last year with pages. */
+export const siteYear = (today: ISODate = todayInPoland()) => Math.min(Number(today.slice(0, 4)), LAST_YEAR);
 
 // ---------- Easter & holidays ----------
 /** Easter Sunday (Gregorian, anonymous algorithm). */
@@ -109,11 +125,11 @@ export function holidays(y: number): Holiday[] {
     { date: iso(y, 5, 3), name: 'Święto Konstytucji 3 Maja' },
     { date: addDays(e, 49), name: 'Zielone Świątki' },
     { date: addDays(e, 60), name: 'Boże Ciało' },
-    { date: iso(y, 8, 15), name: 'Wniebowzięcie NMP' },
+    { date: iso(y, 8, 15), name: 'Wniebowzięcie Najświętszej Maryi Panny' },
     { date: iso(y, 11, 1), name: 'Wszystkich Świętych' },
     { date: iso(y, 11, 11), name: 'Narodowe Święto Niepodległości' },
-    { date: iso(y, 12, 25), name: 'Boże Narodzenie (pierwszy dzień)' },
-    { date: iso(y, 12, 26), name: 'Boże Narodzenie (drugi dzień)' },
+    { date: iso(y, 12, 25), name: 'pierwszy dzień Bożego Narodzenia' },
+    { date: iso(y, 12, 26), name: 'drugi dzień Bożego Narodzenia' },
   ];
   if (y >= 2025) list.push({ date: iso(y, 12, 24), name: 'Wigilia Bożego Narodzenia' });
   return list.sort((a, b) => a.date.localeCompare(b.date));
@@ -165,9 +181,15 @@ export function tradingSundays(y: number): TradingSunday[] {
   }
   out.push(...dec);
 
+  // A public holiday is never a trading day. This matters from 2025 on, when 24 Dec (Wigilia)
+  // became a holiday: in years where it falls on a Sunday (2028, 2034…) the third pre-Christmas
+  // Sunday is dropped rather than shown as open. NOTE: verify against the official announcement
+  // for such a year – the legislator may instead move it a week earlier.
+  const allowed = out.filter((t) => !holidayOn(t.date));
+
   // de-duplicate (Palm Sunday can coincide with the last Sunday of April) and sort
   const uniq = new Map<string, TradingSunday>();
-  for (const t of out) {
+  for (const t of allowed) {
     const prev = uniq.get(t.date);
     uniq.set(t.date, prev ? { date: t.date, reason: `${prev.reason} oraz ${t.reason}` } : t);
   }
@@ -207,7 +229,7 @@ export function sundaysOfMonth(y: number, m: number): SundayInfo[] {
     res.push({
       date: s,
       trading: !!t,
-      reason: t ? t.reason : h ? `święto: ${h.name} – zakaz handlu` : 'niedziela niehandlowa – obowiązuje zakaz handlu',
+      reason: t ? t.reason : h ? `${h.name} – święto, zakaz handlu` : 'niedziela niehandlowa – obowiązuje zakaz handlu',
     });
   }
   return res;

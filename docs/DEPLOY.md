@@ -64,7 +64,20 @@ It injects `static.cloudflareinsights.com/beacon.min.js`, so add that host to th
 `script-src` cannot be set there directly, so put it in `scriptDirective.resources: ["'self'", "https://static.cloudflareinsights.com"]`.
 Also add `connect-src 'self' https://cloudflareinsights.com` to `directives`.
 
+## Keep the daily rebuild alive
+
+Titles, meta descriptions and "najbliższa niedziela handlowa" in the static HTML are only refreshed by the daily rebuild.
+(The live answer on the page updates itself in the browser, but search engines and social previews see the HTML.)
+
+- **GitHub turns off scheduled workflows in a public repository after 60 days without any commit.** If that happens, you get an email.
+  Re-enable it in **Actions → Build & deploy to Cloudflare → Enable workflow**, or push any small commit at least once every two months.
+- The `npm audit` step only reports problems (`continue-on-error`), so a new upstream advisory will not stop the deploy. Check the warnings in the run log from time to time.
+
 ## Yearly maintenance
 
+- **Years where 24 December falls on a Sunday (2028, 2034):** Wigilia is a public holiday, so the site does *not* list it as a trading Sunday
+  and shows only two December dates. Check the official announcement for that year. If the third trading Sunday is moved a week earlier,
+  update the December rule in `src/lib/trading.ts`.
+
 - Every autumn, check gov.pl / isap.sejm.gov.pl for any change to the trading-Sunday law. If the rules change, edit `src/lib/trading.ts`, which is the only place they live.
-- Year pages grow on their own: every build creates pages from 2025 up to *next year*.
+- Year pages are fixed to 2025–2027 (`YEARS` in `src/lib/trading.ts`). Add 2028 there by hand once its dates are confirmed.

@@ -5,24 +5,31 @@ import DateChips from '../../components/DateChips.astro';
 import UpcomingSundays from '../../components/UpcomingSundays.astro';
 import { STORES, type Store } from '../../lib/stores';
 import { storeTips } from '../../lib/content';
-import { todayInPoland, nextTradingSunday, tradingSundays, formatLongPL, formatPL, yearUrl } from '../../lib/trading';
+import { todayInPoland, nextTradingSunday, tradingSundays, formatLongPL, formatPL, yearUrl, addDays, weekday, isTradingSunday, holidayOn, siteYear, hasYear } from '../../lib/trading';
 
 export function getStaticPaths() {
   return STORES.map((s) => ({ params: { store: s.slug }, props: { s } }));
 }
 const { s } = Astro.props as { s: Store };
 const today = todayInPoland();
-const year = Number(today.slice(0, 4));
+const year = siteYear(today);
 const nxt = nextTradingSunday(today);
 const kw = `${s.name} niedziela handlowa`;
+let sun = today; while (weekday(sun) !== 0) sun = addDays(sun, 1);
+const sunTrading = isTradingSunday(sun);
+const sunHol = holidayOn(sun);
+// On a public-holiday Sunday even owner-run chains are mostly closed, so never claim "mostly open" then.
+const openSun = sunTrading ? true : s.openNonTrading === 'nie' ? false : s.openNonTrading === 'tak' && !sunHol ? 'mostly' : 'partly';
 const list = tradingSundays(year);
 const openTxt = s.openNonTrading === 'tak' ? 'Tak, w większości przypadków' : s.openNonTrading === 'nie' ? 'Nie' : 'Częściowo';
 const faq = [
   { q: `${kw} – kiedy sklepy są otwarte w niedzielę?`, a: `W ${year} r. sklepy ${s.name} są otwarte w niedziele handlowe: ${list.map((t) => formatPL(t.date, false)).join(', ')}. Najbliższa: ${formatLongPL(nxt.date)}.` },
   { q: `Czy sklepy ${s.name} są otwarte w niedzielę handlową?`, a: `Tak. ${s.tradingNote}` },
   { q: `Czy sklepy ${s.name} są otwarte w niedzielę niehandlową?`, a: `${openTxt}. ${s.nonTradingNote}` },
-  { q: `Godziny otwarcia ${s.name} w niedzielę handlową`, a: `Godziny ustala sieć i mogą się różnić między sklepami. Sprawdź konkretny sklep w oficjalnej wyszukiwarce sklepów ${s.name}.` },
-  { q: `Czy ${s.name} jest otwarta w święta?`, a: 'Nie. W dni ustawowo wolne od pracy (m.in. Nowy Rok, Wielkanoc, Boże Ciało, 1 i 11 listopada, Wigilia od 2025 r. oraz Boże Narodzenie) obowiązuje zakaz handlu, także gdy święto wypada w tygodniu.' },
+  { q: `${kw} – godziny otwarcia`, a: `Godziny ustala sieć i mogą się różnić między sklepami. Sprawdź konkretny sklep w oficjalnej wyszukiwarce sklepów ${s.name}.` },
+  { q: `Czy sklepy ${s.name} są otwarte w święta?`, a: s.openNonTrading === 'nie'
+      ? 'Nie. W dni ustawowo wolne od pracy (m.in. Nowy Rok, Wielkanoc, Boże Ciało, 1 i 11 listopada, Wigilia od 2025 r. oraz Boże Narodzenie) obowiązuje zakaz handlu, także gdy święto wypada w tygodniu.'
+      : `W święta obowiązują te same zasady co w niedziele niehandlowe: placówka może działać tylko wtedy, gdy obsługuje ją osobiście właściciel lub jego rodzina. W największe święta (np. Boże Narodzenie, Wielkanoc) wiele sklepów ${s.name} jest jednak zamkniętych – sprawdź konkretną placówkę.` },
 ];
 ---
 <Base
@@ -33,39 +40,54 @@ const faq = [
 >
   <h1>{kw}</h1>
   <p class="lead">{s.name} ({s.type}) – czy sklepy są otwarte w niedzielę? Odpowiedź zależy od tego, czy dana niedziela jest handlowa. Poniżej znajdziesz daty, zasady i praktyczne wskazówki.</p>
-  <div class="grid">
-    <section class="answer yes">
+  <div class={`answer ${openSun === true || openSun === 'mostly' ? 'yes' : openSun === 'partly' ? 'info' : 'no'}`}>
+    <p class="q">Czy sklepy {s.name} będą otwarte w najbliższą niedzielę ({formatPL(sun, false)})?</p>
+    <div class="verdict"><span aria-hidden="true">{openSun === false ? '✕' : '✓'}</span>{openSun === true ? 'TAK' : openSun === 'mostly' ? 'TAK (większość)' : openSun === 'partly' ? 'CZĘŚCIOWO' : 'NIE'}</div>
+    <p class="detail">
+      {sunTrading
+        ? `Niedziela ${formatPL(sun)} jest handlowa (${sunTrading.reason}) – sklepy ${s.name} będą otwarte.`
+        : `Niedziela ${formatPL(sun)} jest niehandlowa${sunHol ? ` (${sunHol.name})` : ''}. ${s.openNonTrading === 'nie' ? `Sklepy ${s.name} będą zamknięte.` : s.openNonTrading === 'tak' && !sunHol ? `Większość sklepów ${s.name} mimo to działa – patrz niżej.` : `Część placówek ${s.name} może działać – sprawdź konkretny sklep.`}`}
+    </p>
+    {!sunTrading && <p class="next">Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa">{formatLongPL(nxt.date)}</a></p>}
+  </div>
+
+  <h2>{s.name} w niedzielę handlową i niehandlową</h2>
+  <div class="pair">
+    <div class="answer yes compact">
       <p class="q">Niedziela handlowa</p>
       <div class="verdict"><span aria-hidden="true">✓</span>OTWARTE</div>
       <p class="detail">{s.tradingNote}</p>
-    </section>
-    <section class={`answer ${s.openNonTrading === 'nie' ? 'no' : 'info'}`}>
+    </div>
+    <div class={`answer compact ${s.openNonTrading === 'nie' ? 'no' : 'info'}`}>
       <p class="q">Niedziela niehandlowa</p>
       <div class="verdict"><span aria-hidden="true">{s.openNonTrading === 'nie' ? '✕' : 'ℹ'}</span>{s.openNonTrading === 'tak' ? 'ZWYKLE OTWARTE' : s.openNonTrading === 'nie' ? 'ZAMKNIĘTE' : 'CZĘŚCIOWO'}</div>
       <p class="detail">{s.nonTradingNote}</p>
-    </section>
+    </div>
   </div>
   {s.extra && <p>{s.extra}</p>}
-  <p class="note">Najbliższa niedziela handlowa: <strong>{formatLongPL(nxt.date)}</strong>. <a href="/najblizsza-niedziela-handlowa">Odliczanie →</a></p>
 
   <h2>{kw} {year} – daty</h2>
-  <p>W {year} r. sklepy {s.name} – tak jak wszystkie sklepy objęte zakazem – mogą być otwarte w {list.length} niedziel. Kliknij datę, aby zobaczyć cały miesiąc.</p>
+  <p>
+    {s.openNonTrading === 'nie'
+      ? `W ${year} r. sklepy ${s.name} – tak jak wszystkie sklepy objęte zakazem – mogą być otwarte we wszystkie ${list.length} niedziel handlowych. Kliknij datę, aby zobaczyć cały miesiąc.`
+      : `W ${year} r. jest ${list.length} niedziel handlowych – wtedy otwarte są wszystkie sklepy ${s.name}. W pozostałe niedziele działają placówki prowadzone osobiście przez właściciela (opis wyżej).`}
+  </p>
   <DateChips year={year} />
-  <p><a href={yearUrl(year)}>Niedziele handlowe {year} – pełna lista z wyjaśnieniem</a> · <a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a></p>
+  <p><a href={yearUrl(year)}>Niedziele handlowe {year} – pełna lista z wyjaśnieniem</a>{hasYear(year + 1) && <><span class="sep" aria-hidden="true"> · </span><a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a></>}</p>
 
-  <h2>Najbliższe niedziele – czy {s.name} będzie otwarta?</h2>
+  <h2>Najbliższe niedziele – czy sklepy {s.name} będą otwarte?</h2>
   <p class="muted small">Dotyczy sklepów objętych zakazem handlu{s.openNonTrading !== 'nie' ? ` – część placówek ${s.name} działa także w niedziele niehandlowe (opis wyżej)` : ''}.</p>
   <UpcomingSundays count={6} from={today} />
 
-  <h2>Zakupy w {s.name} – praktyczne wskazówki</h2>
+  <h2>Zakupy w sklepach {s.name} – praktyczne wskazówki</h2>
   {storeTips(s).map((p) => <p>{p}</p>)}
   <p>
     Szczegółowe godziny otwarcia konkretnego sklepu sprawdzisz w oficjalnej wyszukiwarce sklepów sieci. Pamiętaj też, że w Wielką Sobotę
-    sklepy są czynne tylko do 14:00, a w święta ustawowo wolne od pracy – zamknięte.
+    sklepy są czynne tylko do 14:00, a w święta ustawowo wolne od pracy {s.openNonTrading === 'nie' ? 'są zamknięte' : 'działają wyłącznie placówki obsługiwane osobiście przez właściciela'}.
   </p>
 
   <Faq items={faq} />
   <p class="small muted">Serwis niezależny, niepowiązany z siecią {s.name}. Nazwa sieci użyta wyłącznie w celach informacyjnych.</p>
   <h2>Inne sklepy w niedzielę</h2>
-  <p>{STORES.filter((x) => x.slug !== s.slug).map((x, i) => <>{i > 0 && ' · '}<a href={`/sklepy/${x.slug}`}>{x.name}</a></>)}</p>
+  <ul class="inline">{STORES.filter((x) => x.slug !== s.slug).map((x) => <li><a href={`/sklepy/${x.slug}`}>{x.name}</a></li>)}</ul>
 </Base>

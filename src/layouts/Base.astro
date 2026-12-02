@@ -1,6 +1,6 @@
 ---
 import { SITE, breadcrumbLd, faqLd, websiteLd, type Crumb, type QA } from '../lib/seo';
-import { MONTHS, YEARS, monthUrl, yearUrl, todayInPoland } from '../lib/trading';
+import { MONTHS, YEARS, monthUrl, yearUrl, todayInPoland, siteYear } from '../lib/trading';
 import { STORES } from '../lib/stores';
 import '../styles/global.css';
 
@@ -15,7 +15,8 @@ interface Props {
 const { title, description, crumbs = [], faq, jsonLd = [], noindex = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
 const canonical = SITE.url + (path === '/' ? '' : path.replace(/\/$/, ''));
-const curYear = Number(todayInPoland().slice(0, 4));
+const curYear = siteYear();
+const calYear = Number(todayInPoland().slice(0, 4));
 const ld: object[] = [...jsonLd];
 if (path === '/') ld.push(websiteLd());
 if (crumbs.length) ld.push(breadcrumbLd([{ name: 'Strona główna', url: '/' }, ...crumbs]));
@@ -62,17 +63,19 @@ if (faq?.length) ld.push(faqLd(faq));
 
     {crumbs.length > 0 && (
       <nav class="wrap crumbs" aria-label="Okruszki">
-        <a href="/">Start</a>
-        {crumbs.map((c, i) => (
-          <>
-            <span aria-hidden="true">›</span>
-            {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.url}>{c.name}</a>}
-          </>
-        ))}
+        <ol>
+          <li><a href="/">Start</a></li>
+          {crumbs.map((c, i) => (
+            <li>
+              <span aria-hidden="true">›</span>
+              {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.url}>{c.name}</a>}
+            </li>
+          ))}
+        </ol>
       </nav>
     )}
 
-    <main id="main" class="wrap">
+    <main id="main" class="wrap" tabindex="-1">
       <slot />
     </main>
 
@@ -101,10 +104,10 @@ if (faq?.length) ld.push(faqLd(faq));
       <div class="wrap legal">
         <p>
           Serwis informacyjny, niezależny i niepowiązany z żadną siecią handlową. Daty wyliczamy na podstawie ustawy
-          z dnia 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni (z późn. zm.).
-          <a href="/o-serwisie">O serwisie i metodologii</a> · Ostatnia aktualizacja: {SITE.buildDate}
+          z dnia 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni (z późn. zm.).{' '}
+          <a href="/o-serwisie">O serwisie i metodologii</a><span class="sep" aria-hidden="true"> · </span>Ostatnia aktualizacja: {SITE.buildDate}
         </p>
-        <p>© {curYear} {SITE.name}</p>
+        <p>© {calYear} {SITE.name}</p>
       </div>
     </footer>
   </body>

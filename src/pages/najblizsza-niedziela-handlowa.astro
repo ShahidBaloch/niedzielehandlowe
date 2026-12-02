@@ -4,13 +4,14 @@ import LiveStatus from '../components/LiveStatus.tsx';
 import DateChips from '../components/DateChips.astro';
 import UpcomingSundays from '../components/UpcomingSundays.astro';
 import Faq from '../components/Faq.astro';
-import { todayInPoland, nextTradingSunday, tradingSundays, formatPL, formatLongPL, yearUrl, daysBetween, monthUrl } from '../lib/trading';
+import { todayInPoland, nextTradingSunday, tradingSundays, formatPL, formatLongPL, yearUrl, daysBetween, monthUrl, MONTHS, siteYear, hasYear, inMonthPL } from '../lib/trading';
 
 const today = todayInPoland();
-const year = Number(today.slice(0, 4));
+const realYear = Number(today.slice(0, 4));
+const year = siteYear(today);
 const nxt = nextTradingSunday(today);
 const n = daysBetween(today, nxt.date);
-const following = tradingSundays(year).concat(tradingSundays(year + 1)).filter((t) => t.date > nxt.date).slice(0, 4);
+const following = tradingSundays(realYear).concat(tradingSundays(realYear + 1)).filter((t) => t.date > nxt.date).slice(0, 4);
 const faq = [
   { q: 'Kiedy jest najbliższa niedziela handlowa?', a: `Najbliższa niedziela handlowa to ${formatLongPL(nxt.date)} (${nxt.reason}).` },
   { q: 'Kiedy będzie następna niedziela z otwartymi sklepami?', a: `Kolejne terminy: ${following.map((t) => formatPL(t.date)).join(', ')}.` },
@@ -27,9 +28,9 @@ const faq = [
   <h1>Najbliższa niedziela handlowa</h1>
   <LiveStatus client:load mode="next" buildDate={today} />
   <p>
-    Kolejna niedziela z otwartymi sklepami wypada <strong>{formatLongPL(nxt.date)}</strong> – {n === 0 ? 'to dziś' : n === 1 ? 'już jutro' : `za ${n} dni`}.
-    Powodem jest {nxt.reason}. Licznik powyżej odświeża się automatycznie według czasu polskiego.
-    Szczegóły tego miesiąca znajdziesz na stronie <a href={monthUrl(Number(nxt.date.slice(0, 4)), Number(nxt.date.slice(5, 7)))}>{formatPL(nxt.date).split(' ').slice(1).join(' ')}</a>.
+    Kolejna niedziela z otwartymi sklepami wypada <strong>{formatPL(nxt.date)}</strong> – {n === 0 ? 'to dziś' : n === 1 ? 'już jutro' : `za ${n} dni`}.
+    To {nxt.reason}. Licznik powyżej odświeża się automatycznie według czasu polskiego.
+    {hasYear(Number(nxt.date.slice(0, 4))) && <>{' '}Zobacz też{' '}<a href={monthUrl(Number(nxt.date.slice(0, 4)), Number(nxt.date.slice(5, 7)))}>wszystkie niedziele {inMonthPL(Number(nxt.date.slice(5, 7)))} {nxt.date.slice(0, 4)}</a>.</>}
   </p>
 
   <h2>Kolejne terminy po {formatPL(nxt.date, false)}</h2>
@@ -60,6 +61,6 @@ const faq = [
 
   <h2>Wszystkie niedziele handlowe {year}</h2>
   <DateChips year={year} />
-  <p><a href={yearUrl(year)}>Niedziele handlowe {year} – szczegóły</a> · <a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a> · <a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></p>
+  <p><a href={yearUrl(year)}>Niedziele handlowe {year} – szczegóły</a><span class="sep" aria-hidden="true"> · </span>{hasYear(year + 1) && <><a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a><span class="sep" aria-hidden="true"> · </span></>}<a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></p>
   <Faq items={faq} />
 </Base>

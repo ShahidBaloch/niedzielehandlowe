@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
-import { todayInPoland, holidays, formatLongPL, yearUrl } from '../lib/trading';
+import { todayInPoland, holidays, formatLongPL, yearUrl, nextTradingSunday, siteYear } from '../lib/trading';
 
 const year = Number(todayInPoland().slice(0, 4));
+const nxt = nextTradingSunday(todayInPoland());
 const faq = [
   { q: 'Od kiedy obowiązuje zakaz handlu w niedziele?', a: 'Ustawa weszła w życie 1 marca 2018 r. Zakaz wprowadzano stopniowo: w 2018 r. handlowe były dwie niedziele w miesiącu, w 2019 r. jedna, a od 2020 r. obowiązuje obecny, najszerszy zakaz.' },
   { q: 'Jaka jest kara za handel w niedzielę niehandlową?', a: 'Za powierzenie pracownikowi pracy w handlu w dniu objętym zakazem grozi grzywna od 1 000 do 100 000 zł. Uporczywe naruszanie zakazu jest przestępstwem zagrożonym grzywną albo karą ograniczenia wolności.' },
@@ -24,13 +25,15 @@ const faq = [
     Zakazuje ona handlu i wykonywania czynności związanych z handlem w placówkach handlowych w niedziele i święta – z wyjątkiem kilku niedziel handlowych w roku.
   </p>
 
+  <p class="note">Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a><span class="sep" aria-hidden="true"> · </span><a href="/">czy dziś sklepy są otwarte?</a></p>
+
   <h2>Kiedy handel jest dozwolony?</h2>
   <ul>
     <li>w ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia,</li>
     <li>w niedzielę bezpośrednio poprzedzającą Wielkanoc,</li>
     <li>w trzy kolejne niedziele poprzedzające Boże Narodzenie (od 2025 r.; wcześniej dwie).</li>
   </ul>
-  <p>Gdy ostatnia niedziela miesiąca wypada w święto, handel jest dozwolony w niedzielę wcześniejszą. Aktualne daty: <a href={yearUrl(year)}>niedziele handlowe {year}</a>.</p>
+  <p>Gdy ostatnia niedziela miesiąca wypada w święto, handel jest dozwolony w niedzielę wcześniejszą. Aktualne daty: <a href={yearUrl(siteYear())}>niedziele handlowe {siteYear()}</a>.</p>
 
   <h2>Najważniejsze wyjątki od zakazu</h2>
   <p>Zakaz nie dotyczy m.in.:</p>
@@ -55,5 +58,5 @@ const faq = [
   <p>Na mocy nowelizacji obowiązującej od 2025 r. <strong>Wigilia (24 grudnia) stała się dniem wolnym od pracy</strong>, a liczba niedziel handlowych przed Bożym Narodzeniem wzrosła z dwóch do trzech.</p>
 
   <Faq items={faq} />
-  <p class="small muted">Ten tekst ma charakter informacyjny i nie stanowi porady prawnej. Aktualny tekst ustawy znajdziesz w Internetowym Systemie Aktów Prawnych (isap.sejm.gov.pl).</p>
+  <p class="small muted">Ten tekst ma charakter informacyjny i nie stanowi porady prawnej. Aktualny tekst ustawy znajdziesz w Internetowym Systemie Aktów Prawnych (isap.sejm.gov.pl). Jak na tej podstawie wyliczamy daty, opisujemy na stronie <a href="/o-serwisie">o serwisie i metodologii</a>.</p>
 </Base>

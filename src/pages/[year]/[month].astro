@@ -4,8 +4,9 @@ import MonthCalendar from '../../components/MonthCalendar.astro';
 import Legend from '../../components/Legend.astro';
 import Faq from '../../components/Faq.astro';
 import { monthContext } from '../../lib/content';
+import DateChecker from '../../components/DateChecker.tsx';
 import {
-  YEARS, MONTHS, sundaysOfMonth, holidays, shortDays, formatPL, formatLongPL, monthUrl, yearUrl, nextTradingSunday, iso, joinPL, tradingSundays,
+  YEARS, MONTHS, sundaysOfMonth, holidays, holidayOn, shortDays, formatPL, formatLongPL, monthUrl, yearUrl, nextTradingSunday, iso, joinPL, tradingSundays, todayInPoland, daysBetween, inMonthPL,
 } from '../../lib/trading';
 
 export function getStaticPaths() {
@@ -21,16 +22,22 @@ const hol = holidays(y).filter((h) => h.date.startsWith(prefix));
 const shorts = shortDays(y).filter((h) => h.date.startsWith(prefix));
 // Only used when the month has no trading Sunday, so the first one from the 1st is after this month.
 const nextAfterMonth = nextTradingSunday(iso(y, m, 1));
+const today = todayInPoland();
+const isCurrent = today.startsWith(prefix);
+const realNext = nextTradingSunday(today);
+const upcomingHere = isCurrent ? trading.find((t) => t.date >= today) : undefined;
+const inN = upcomingHere ? daysBetween(today, upcomingHere.date) : 0;
 
 const prev = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 };
 const next = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
+const isPastMonth = iso(next.y, next.m, 1) <= today;
 const hasPage = (p: { y: number }) => YEARS.includes(p.y);
 
 const days = joinPL(trading.map((s) => String(Number(s.date.slice(8)))));
 const dates = `${days} ${M.gen}`;
 const summary = trading.length
-  ? `Tak. ${trading.length > 1 ? 'Niedziele handlowe' : 'Niedziela handlowa'} w ${M.loc} ${y}: ${dates}.`
-  : `Nie. W ${M.loc} ${y} nie ma niedzieli handlowej. Najbliższe niedzielne zakupy: ${formatPL(nextAfterMonth.date)}.`;
+  ? `Tak. ${trading.length > 1 ? 'Niedziele handlowe' : 'Niedziela handlowa'} ${inMonthPL(m)} ${y}: ${dates}.`
+  : `Nie. ${inMonthPL(m, true)} ${y} nie ma niedzieli handlowej. Najbliższe niedzielne zakupy: ${formatPL(nextAfterMonth.date)}.`;
 
 const kw = `Niedziela handlowa ${M.name} ${y}`;
 const context = monthContext(y, m);
@@ -39,14 +46,16 @@ const following = [...tradingSundays(y), ...tradingSundays(y + 1)].filter((t) =>
 
 const faq = [
   { q: `${kw} – kiedy wypada?`, a: trading.length
-      ? `${kw} wypada ${trading.length > 1 ? 'w niedziele' : 'w niedzielę'} ${dates} ${y}. ${trading.map((t) => `${formatPL(t.date, false)}: ${t.reason}`).join('; ')}.`
-      : `W ${M.loc} ${y} nie ma niedzieli z otwartymi sklepami. Najbliższy taki termin po tym miesiącu to ${formatLongPL(nextAfterMonth.date)}.` },
-  { q: `Czy w ${M.loc} ${y} jest niedziela handlowa?`, a: summary },
+      ? `${kw} wypada ${trading.length > 1 ? 'w niedziele' : 'w niedzielę'} ${dates} ${y}. ${new Set(trading.map((t) => t.reason)).size === 1 ? (trading.length > 1 ? `To ${['', '', 'dwie', 'trzy', 'cztery'][trading.length]} kolejne niedziele przed Bożym Narodzeniem.` : `To ${trading[0].reason}.`) : trading.map((t) => `${formatPL(t.date, false)} – ${t.reason}`).join('; ') + '.'}`
+      : `${inMonthPL(m, true)} ${y} nie ma niedzieli z otwartymi sklepami. Najbliższy taki termin po tym miesiącu to ${formatLongPL(nextAfterMonth.date)}.` },
+  { q: `Czy ${inMonthPL(m)} ${y} jest niedziela handlowa?`, a: summary },
   ...sundays.map((s) => ({
     q: `Czy ${formatPL(s.date, false)} ${y} jest niedziela handlowa?`,
     a: s.trading
-      ? `Tak, niedziela ${formatPL(s.date)} jest handlowa (${s.reason}). Sklepy są otwarte.`
-      : `Nie, niedziela ${formatPL(s.date)} nie jest handlowa (${s.reason}). Większość sklepów jest zamknięta.`,
+      ? `Tak, niedziela ${formatPL(s.date)} jest handlowa – to ${s.reason}. Sklepy są otwarte.`
+      : holidayOn(s.date)
+        ? `Nie. ${formatPL(s.date)} to święto (${holidayOn(s.date)!.name}), więc obowiązuje zakaz handlu i większość sklepów jest zamknięta.`
+        : `Nie, niedziela ${formatPL(s.date)} nie jest handlowa – obowiązuje zakaz handlu i większość sklepów jest zamknięta.`,
   })),
 ];
 
@@ -63,31 +72,41 @@ const title = trading.length
   faq={faq}
 >
   <h1>{kw}</h1>
-  <p class="lead">Sprawdź, czy w {M.loc} {y} sklepy są otwarte w niedzielę. Poniżej znajdziesz wszystkie niedziele {M.gen} z odpowiedzią TAK/NIE, święta, kalendarz i praktyczne wskazówki dotyczące zakupów.</p>
+  <p class="lead">Sprawdź, czy {inMonthPL(m)} {y} sklepy są otwarte w niedzielę. Poniżej znajdziesz wszystkie niedziele {M.gen} z odpowiedzią TAK/NIE, święta, kalendarz i praktyczne wskazówki dotyczące zakupów.</p>
 
-  <section class={`answer ${trading.length ? 'yes' : 'no'}`}>
-    <p class="q">Czy w {M.loc} {y} jest niedziela handlowa?</p>
+  <div class={`answer ${trading.length ? 'yes' : 'no'}`}>
+    <p class="q">Czy {inMonthPL(m)} {y} jest niedziela handlowa?</p>
     <div class="verdict"><span aria-hidden="true">{trading.length ? '✓' : '✕'}</span>{trading.length ? 'TAK' : 'NIE'}</div>
     <p class="detail">
       {trading.length
         ? <>Sklepy są otwarte w {trading.length > 1 ? "niedziele" : "niedzielę"} <strong>{dates} {y}</strong>.</>
-        : <>W tym miesiącu wszystkie niedziele są niehandlowe. Sklepy będą otwarte dopiero w niedzielę <strong>{formatLongPL(nextAfterMonth.date)}</strong>.</>}
+        : <>W tym miesiącu wszystkie niedziele są niehandlowe. Najbliższa niedziela handlowa po tym miesiącu: <strong>{formatPL(nextAfterMonth.date)}</strong>.</>}
     </p>
-  </section>
+    {isPastMonth && (trading.length === 0 && nextAfterMonth.date === realNext.date
+      ? <p class="next">Ten miesiąc już minął, ale ta niedziela handlowa jest jeszcze przed nami – <a href="/najblizsza-niedziela-handlowa">zobacz odliczanie</a>.</p>
+      : <p class="next">Ten miesiąc już minął. Aktualnie najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa">{formatLongPL(realNext.date)}</a>.</p>)}
+    {upcomingHere && <p class="next">Najbliższa w tym miesiącu: {formatLongPL(upcomingHere.date)} ({inN === 0 ? 'dziś' : inN === 1 ? 'jutro' : `za ${inN} dni`}).</p>}
+    {isCurrent && trading.length > 0 && !upcomingHere && <p class="next">Niedziele handlowe w tym miesiącu już minęły. Najbliższa: <a href="/najblizsza-niedziela-handlowa">{formatLongPL(nextTradingSunday(today).date)}</a>.</p>}
+  </div>
 
-  <h2>Wszystkie niedziele – {M.name} {y}</h2>
+  <h2>{kw} – wszystkie niedziele</h2>
   <table class="tbl">
-    <thead><tr><th>Niedziela</th><th>Handlowa?</th><th>Powód</th></tr></thead>
+    <caption class="sr">Wszystkie niedziele – {M.name} {y}</caption>
+    <thead><tr><th scope="col">Niedziela</th><th scope="col">Handlowa?</th><th scope="col">Powód</th></tr></thead>
     <tbody>
       {sundays.map((s) => (
         <tr>
-          <td><strong>{formatPL(s.date)}</strong></td>
+          <th scope="row"><strong>{formatPL(s.date)}</strong></th>
           <td><span class={`tag ${s.trading ? 'yes' : 'no'}`}>{s.trading ? 'TAK' : 'NIE'}</span></td>
           <td>{s.reason}</td>
         </tr>
       ))}
     </tbody>
   </table>
+
+  <h2>Sprawdź konkretny dzień</h2>
+  <p>Wybierz datę, aby sprawdzić, czy sklepy będą otwarte – działa dla każdego dnia, także świąt i dni roboczych.</p>
+  <DateChecker client:visible initial={sundays[0].date} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
 
   <h2>{kw} – co warto wiedzieć</h2>
   {context.map((html) => <p set:html={html} />)}
@@ -100,23 +119,24 @@ const title = trading.length
     <>
       <h2>Święta i dni ze skróconym handlem</h2>
       <ul>
-        {hol.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}: sklepy zamknięte.</li>)}
-        {shorts.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}.</li>)}
+        {[...hol.map((h) => ({ ...h, txt: `${h.name}: sklepy zamknięte.` })), ...shorts.map((h) => ({ ...h, txt: `${h.name}.` }))]
+          .sort((a, b) => a.date.localeCompare(b.date))
+          .map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.txt}</li>)}
       </ul>
     </>
   )}
 
-  <h2>Godziny otwarcia sklepów w {M.loc} {y}</h2>
+  <h2>Godziny otwarcia sklepów {inMonthPL(m)} {y}</h2>
   {trading.length > 0 ? (
     <p>
       W {trading.length > 1 ? 'niedziele handlowe' : 'niedzielę handlową'} ({dates}) otwarte są praktycznie wszystkie sklepy – dyskonty,
       supermarkety, galerie handlowe i markety budowlane. Duże sieci pracują wtedy zwykle krócej niż w dni robocze, a dokładne
-      godziny ustala każdy sklep. Przed wyjściem sprawdź konkretną placówkę w wyszukiwarce sklepów sieci, np.
+      godziny ustala każdy sklep. Przed wyjściem sprawdź konkretną placówkę w wyszukiwarce sklepów sieci, np.{' '}
       <a href="/sklepy/biedronka">Biedronka</a>, <a href="/sklepy/lidl">Lidl</a> czy <a href="/sklepy/kaufland">Kaufland</a>.
     </p>
   ) : (
     <p>
-      Ponieważ w {M.loc} {y} wszystkie niedziele są niehandlowe, w niedzielę duże sieci – m.in. <a href="/sklepy/biedronka">Biedronka</a>,
+      Ponieważ {inMonthPL(m)} {y} wszystkie niedziele są niehandlowe, w niedzielę duże sieci – m.in. <a href="/sklepy/biedronka">Biedronka</a>,{' '}
       <a href="/sklepy/lidl">Lidl</a> i <a href="/sklepy/kaufland">Kaufland</a> – są zamknięte. Zakupy zrobisz w sobotę albo w placówkach
       objętych wyjątkami ustawowymi.
     </p>
@@ -128,10 +148,21 @@ const title = trading.length
 
   <h2>Kolejne niedziele handlowe</h2>
   <ul>
-    {following.map((t) => <li><a href={monthUrl(Number(t.date.slice(0, 4)), Number(t.date.slice(5, 7)))}><strong>{formatLongPL(t.date)}</strong></a> – {t.reason}</li>)}
+    {following.map((t) => <li>{YEARS.includes(Number(t.date.slice(0, 4)))
+      ? <a href={monthUrl(Number(t.date.slice(0, 4)), Number(t.date.slice(5, 7)))}><strong>{formatLongPL(t.date)}</strong></a>
+      : <strong>{formatLongPL(t.date)}</strong>} – {t.reason}</li>)}
   </ul>
 
   <Faq items={faq} />
+
+  <nav aria-labelledby="months-heading">
+    <h2 id="months-heading">Wszystkie miesiące {y}</h2>
+    <ul class="inline">
+      {MONTHS.map((mm, i) => <li>{i + 1 === m
+        ? <span aria-current="page"><strong>{mm.cap}</strong></span>
+        : <a href={monthUrl(y, i + 1)}>{mm.cap}</a>}</li>)}
+    </ul>
+  </nav>
 
   <nav class="pager" aria-label="Sąsiednie miesiące">
     {hasPage(prev) ? <a href={monthUrl(prev.y, prev.m)}>← {MONTHS[prev.m - 1].cap} {prev.y}</a> : <span></span>}

@@ -25,15 +25,16 @@ const faq = [
   </p>
 
   <h2>Popularne sieci w niedzielę niehandlową</h2>
+  <p>W niedzielę handlową wszystkie poniższe sieci są otwarte. Różnice dotyczą tylko niedziel niehandlowych:</p>
   <table class="tbl">
-    <thead><tr><th>Sklep</th><th>Rodzaj</th><th>Niedziela niehandlowa</th><th>Niedziela handlowa</th></tr></thead>
+    <caption class="sr">Popularne sieci handlowe – czy są otwarte w niedzielę niehandlową</caption>
+    <thead><tr><th scope="col">Sklep</th><th scope="col">Rodzaj</th><th scope="col">Niedziela niehandlowa</th></tr></thead>
     <tbody>
       {STORES.map((s) => (
         <tr>
-          <td><a href={`/sklepy/${s.slug}`}><strong>{s.name}</strong></a></td>
+          <th scope="row"><a href={`/sklepy/${s.slug}`}><strong>{s.name}</strong></a></th>
           <td>{s.type}</td>
-          <td><span class={`tag ${s.openNonTrading === 'nie' ? 'no' : 'yes'}`}>{s.openNonTrading === 'tak' ? 'otwarte' : s.openNonTrading === 'nie' ? 'zamknięte' : 'częściowo'}</span></td>
-          <td><span class="tag yes">otwarte</span></td>
+          <td><span class={`tag ${s.openNonTrading === 'nie' ? 'no' : s.openNonTrading === 'tak' ? 'yes' : 'part'}`}>{s.openNonTrading === 'tak' ? 'zwykle otwarte' : s.openNonTrading === 'nie' ? 'zamknięte' : 'częściowo'}</span></td>
         </tr>
       ))}
     </tbody>
@@ -60,9 +61,8 @@ const faq = [
   </div>
 
   <h2>Sprawdź swój sklep</h2>
-  <div class="grid">
-    {STORES.map((s) => <a class="card" href={`/sklepy/${s.slug}`}><h3>{s.name} w niedzielę</h3><p class="muted">{s.type}</p></a>)}
-  </div>
+  <p>Szczegóły, daty i wskazówki dla konkretnej sieci:</p>
+  <ul class="inline">{STORES.map((x) => <li><a href={`/sklepy/${x.slug}`}>{x.name} w niedzielę</a></li>)}</ul>
 
   <Faq items={faq} />
 </Base>

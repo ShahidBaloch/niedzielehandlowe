@@ -15,9 +15,10 @@ function upcomingSunday(d: ISODate): ISODate {
   return s;
 }
 
-function Card(p: { tone: 'yes' | 'no' | 'info'; q: string; verdict: string; detail: string; next?: string; nextHref?: string }) {
+function Card(p: { tone: 'yes' | 'no' | 'info'; q: string; verdict: string; detail: string; next?: string; nextHref?: string; day?: string }) {
   return (
-    <section class={`answer ${p.tone}`} aria-live="polite">
+    <div class={`answer ${p.tone}`} aria-live="polite">
+      {p.day && <p class="daynote">{p.day}</p>}
       <p class="q">{p.q}</p>
       <div class="verdict">
         <span aria-hidden="true">{p.tone === 'yes' ? '✓' : p.tone === 'no' ? '✕' : 'ℹ'}</span>
@@ -29,7 +30,7 @@ function Card(p: { tone: 'yes' | 'no' | 'info'; q: string; verdict: string; deta
           {p.nextHref ? <a href={p.nextHref}>{p.next}</a> : p.next}
         </p>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -52,7 +53,7 @@ export default function LiveStatus({ mode, buildDate }: Props) {
         tone="yes"
         q="Najbliższa niedziela handlowa to:"
         verdict={formatPL(nxt.date)}
-        detail={`${WEEKDAYS[0][0].toUpperCase() + WEEKDAYS[0].slice(1)} ${inDays(n)} – ${nxt.reason}. Sklepy będą otwarte.`}
+        detail={`${n === 0 ? 'To dziś' : n === 1 ? 'Już jutro' : `Za ${n} dni`} – ${nxt.reason}. Sklepy będą otwarte.`}
       />
     );
   }
@@ -80,14 +81,19 @@ export default function LiveStatus({ mode, buildDate }: Props) {
   // weekday / short day: answer the real question – "is the coming Sunday a trading one?"
   const sun = upcomingSunday(target);
   const t = isTradingSunday(sun);
+  const Day = label === 'dziś' ? 'Dziś' : 'Jutro';
   const dayNote = st.kind === 'short-day'
-    ? `${label === 'dziś' ? 'Dziś' : 'Jutro'} (${formatLongPL(target)}): ${st.name}.`
-    : `${label === 'dziś' ? 'Dziś' : 'Jutro'} jest ${WEEKDAYS[weekday(target)]} (${formatPL(target)}) – sklepy działają normalnie.`;
+    ? `${Day}: ${WEEKDAYS[weekday(target)]}, ${formatPL(target)} – ${st.name}`
+    : `${Day}: ${WEEKDAYS[weekday(target)]}, ${formatPL(target)} – to nie niedziela, sklepy działają normalnie`;
+  const toSun = daysBetween(today, sun);
   return (
     <Card tone={t ? 'yes' : 'no'}
+      day={dayNote}
       q={`Czy najbliższa niedziela (${formatPL(sun, false)}) jest handlowa?`}
       verdict={t ? 'TAK' : 'NIE'}
-      detail={`${dayNote} ${t ? `Niedziela ${formatPL(sun)} jest handlowa – ${t.reason}.` : `Niedziela ${formatPL(sun)} jest niehandlowa.`}`}
+      detail={t
+        ? `Niedziela ${formatPL(sun)} (${inDays(toSun)}) jest handlowa – ${t.reason}. Duże sklepy będą otwarte.`
+        : `Niedziela ${formatPL(sun)} (${inDays(toSun)}) jest niehandlowa – większość sklepów będzie zamknięta.`}
       next={t ? undefined : nxtLine} nextHref="/najblizsza-niedziela-handlowa" />
   );
 }

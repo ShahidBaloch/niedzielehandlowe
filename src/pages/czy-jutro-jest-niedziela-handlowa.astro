@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import LiveStatus from '../components/LiveStatus.tsx';
 import UpcomingSundays from '../components/UpcomingSundays.astro';
 import Faq from '../components/Faq.astro';
-import { todayInPoland, nextTradingSunday, formatPL, formatLongPL, holidays, shortDays } from '../lib/trading';
+import { todayInPoland, nextTradingSunday, formatPL, formatLongPL, holidays, shortDays, siteYear, yearUrl } from '../lib/trading';
 
 const today = todayInPoland();
 const year = Number(today.slice(0, 4));
@@ -14,7 +14,7 @@ const faq = [
   { q: 'Czy jutro jest niedziela handlowa?', a: `Odpowiedź na górze strony aktualizuje się codziennie o północy czasu polskiego. Najbliższa niedziela z otwartymi sklepami to ${formatLongPL(nxt.date)}.` },
   { q: 'Czy w sobotę sklepy są dłużej otwarte?', a: 'Godziny sobotnie ustala każda sieć. Wydłużone godziny w sobotę zdarzają się głównie przed świętami i w grudniu – sprawdź wyszukiwarkę sklepów swojej sieci.' },
   { q: 'Co zrobić, jeśli jutro sklepy będą zamknięte?', a: 'Zakupy zrób dziś albo skorzystaj ze sklepów objętych wyjątkami – np. sklepów prowadzonych osobiście przez właściciela, stacji paliw lub aptek. <a href="/sklepy-otwarte-w-niedziele">Zobacz, jakie sklepy są otwarte w niedzielę</a>.' },
-  { q: 'Czy jutro jest święto i sklepy będą zamknięte?', a: `Najbliższe dni ustawowo wolne od pracy: ${upcomingHol.map((h) => `${formatPL(h.date)} (${h.name})`).join(', ')}. W te dni obowiązuje zakaz handlu.` },
+  { q: 'Czy jutro jest święto i sklepy będą zamknięte?', a: `Najbliższe dni ustawowo wolne od pracy: ${upcomingHol.map((h) => `${formatPL(h.date)} – ${h.name}`).join('; ')}. W te dni obowiązuje zakaz handlu.` },
 ];
 ---
 <Base
@@ -62,6 +62,6 @@ const faq = [
     w wyszukiwarce placówek danej sieci.
   </p>
 
-  <p><a href="/">Czy dziś sklepy są otwarte?</a> · <a href="/najblizsza-niedziela-handlowa">Kiedy najbliższa niedziela z zakupami?</a> · <a href={`/niedziele-handlowe-${year}`}>Lista na {year} r.</a></p>
+  <p><a href="/">Czy dziś sklepy są otwarte?</a><span class="sep" aria-hidden="true"> · </span><a href="/najblizsza-niedziela-handlowa">Kiedy najbliższa niedziela z zakupami?</a><span class="sep" aria-hidden="true"> · </span><a href={yearUrl(siteYear(today))}>Lista na {siteYear(today)} r.</a></p>
   <Faq items={faq} />
 </Base>

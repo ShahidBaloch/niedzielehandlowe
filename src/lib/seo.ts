@@ -1,9 +1,11 @@
+import { todayInPoland } from './trading';
+
 export const SITE = {
   name: 'NiedzieleHandlowe.com.pl',
   url: 'https://niedzielehandlowe.com.pl',
   lang: 'pl',
-  /** Updated automatically at every build. */
-  buildDate: new Date().toISOString().slice(0, 10),
+  /** Updated automatically at every build – in Polish time (builds run just after midnight in Poland). */
+  buildDate: todayInPoland(),
 };
 
 export interface Crumb { name: string; url: string }

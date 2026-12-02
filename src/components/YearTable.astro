@@ -1,17 +1,22 @@
 ---
-import { tradingSundays, formatPL, monthUrl, MONTHS } from '../lib/trading';
+import { tradingSundays, formatPL, monthUrl, todayInPoland, nextTradingSunday } from '../lib/trading';
 interface Props { year: number }
 const { year } = Astro.props;
+const today = todayInPoland();
+const list = tradingSundays(year);
+const nextDate = nextTradingSunday(today).date;
 ---
 <table class="tbl">
-  <thead><tr><th>Data</th><th>Miesiąc</th><th>Dlaczego handlowa?</th></tr></thead>
+  <caption class="sr">Niedziele handlowe {year} – data, status i powód</caption>
+  <thead><tr><th scope="col">Data</th><th scope="col">Status</th><th scope="col">Dlaczego handlowa?</th></tr></thead>
   <tbody>
-    {tradingSundays(year).map((t) => {
+    {list.map((t) => {
       const m = Number(t.date.slice(5, 7));
+      const past = t.date < today;
       return (
-        <tr>
-          <td><strong>{formatPL(t.date)}</strong></td>
-          <td><a href={monthUrl(year, m)}>{MONTHS[m - 1].cap}</a></td>
+        <tr class={past ? 'past' : undefined}>
+          <th scope="row"><a href={monthUrl(year, m)}><strong>{formatPL(t.date)}</strong></a></th>
+          <td>{past ? <span class="tag muted-tag">minęła</span> : t.date === nextDate ? <span class="tag yes">najbliższa</span> : <span class="tag part">nadchodzi</span>}</td>
           <td>{t.reason}</td>
         </tr>
       );
