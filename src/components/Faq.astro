@@ -1,0 +1,14 @@
+---
+import type { QA } from '../lib/seo';
+interface Props { items: QA[]; title?: string }
+const { items, title = 'Najczęściej zadawane pytania' } = Astro.props;
+---
+<section class="faq">
+  <h2>{title}</h2>
+  {items.map((f) => (
+    <details>
+      <summary>{f.q}</summary>
+      <div set:html={f.a} />
+    </details>
+  ))}
+</section>

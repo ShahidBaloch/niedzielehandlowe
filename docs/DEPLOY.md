@@ -1,0 +1,70 @@
+# Deploy: Cloudflare (free) + Dynadot domain
+
+The site is fully static (`dist/`) and is served by **Cloudflare Workers static assets** on the free plan.
+That gives unlimited static requests, a global CDN, free SSL, and costs nothing.
+
+Deploys run from **GitHub Actions** (`.github/workflows/deploy.yml`):
+- on every push to `main`,
+- **every day at ~00:05 Polish time**, so titles, meta descriptions and "najbliższa niedziela handlowa" stay current,
+- manually, from the Actions tab ("Run workflow").
+
+---
+
+## Step 1: Add the domain to Cloudflare
+
+1. Log in at https://dash.cloudflare.com and turn on **2FA** (Profile → Authentication).
+2. **Add a domain** → `niedzielehandlowe.com.pl` → **Free** plan.
+3. Cloudflare scans the existing DNS records. You can delete any old A/CNAME records for `@` and `www`, because the Worker adds its own.
+4. Cloudflare shows **two nameservers**, for example `xxx.ns.cloudflare.com` and `yyy.ns.cloudflare.com`. Copy them.
+
+## Step 2: Point Dynadot to Cloudflare
+
+1. Dynadot → **My Domains → Manage Domains** → click `niedzielehandlowe.com.pl`.
+2. If **DNSSEC** is turned on at Dynadot, **turn it off first**. Otherwise the domain will break during the switch.
+3. **Name Servers** → choose *Name Servers* (not "Dynadot DNS") → paste the 2 Cloudflare nameservers → **Save**.
+4. Turn on **Registrar Lock** and **2FA** on your Dynadot account.
+5. Wait. `.com.pl` changes go through NASK and usually take 1–24 h. Cloudflare emails you when the domain is **Active**.
+
+## Step 3: Create the Cloudflare API token and add GitHub secrets
+
+1. Cloudflare → **My Profile → API Tokens → Create Token** → template **"Edit Cloudflare Workers"** → Account: yours, Zone: `niedzielehandlowe.com.pl` → Create. Copy the token.
+2. Cloudflare dashboard → right sidebar → copy your **Account ID**.
+3. GitHub → repo `niedzielehandlowe` → **Settings → Secrets and variables → Actions → New repository secret**:
+   - `CLOUDFLARE_API_TOKEN` = the token
+   - `CLOUDFLARE_ACCOUNT_ID` = the account ID
+
+## Step 4: First deploy
+
+Push the code to `main`. The workflow builds the site and runs `wrangler deploy`.
+The site first appears at `https://niedzielehandlowe.<your-subdomain>.workers.dev`.
+
+(To deploy from your own PC instead, run `npx wrangler login` once, then `npm run deploy`.)
+
+## Step 5: Connect the domain
+
+1. Cloudflare → **Workers & Pages → niedzielehandlowe → Settings → Domains & Routes → Add → Custom domain**
+   - `niedzielehandlowe.com.pl`
+   - `www.niedzielehandlowe.com.pl`
+2. **www → apex redirect:** domain → **Rules → Redirect Rules → Create from template → "Redirect from WWW to root"** (301, keep the query string).
+3. **SSL/TLS → Edge Certificates:** turn on *Always Use HTTPS*, set *Minimum TLS* to 1.2 and turn on *Automatic HTTPS Rewrites*. Turn on HSTS only once everything works (the `_headers` file already sends it).
+4. **DNS → Settings → DNSSEC → Enable**, then copy the DS record into Dynadot (Domain → DNSSEC). Skip this if Dynadot does not offer DNSSEC for `.com.pl`.
+5. Optional: **Speed → Optimization**. Brotli and HTTP/3 are already on by default, and the site needs nothing else.
+
+## Step 6: After launch (SEO)
+
+1. **Google Search Console** → Add property → *Domain* → `niedzielehandlowe.com.pl` → add the TXT record in Cloudflare DNS → Verify.
+2. Submit the sitemap: `https://niedzielehandlowe.com.pl/sitemap-index.xml`.
+3. Do the same in **Bing Webmaster Tools** (it can import from GSC).
+4. Use URL Inspection → *Request indexing* for the top pages: `/`, `/niedziele-handlowe-2026`, `/niedziele-handlowe-2027`, `/najblizsza-niedziela-handlowa`, `/2026/grudzien`.
+
+## Optional: Cloudflare Web Analytics (cookieless)
+
+Turn it on in Cloudflare → Analytics & Logs → Web Analytics → *Automatic setup* for the domain.
+It injects `static.cloudflareinsights.com/beacon.min.js`, so add that host to the CSP in `astro.config.mjs`.
+`script-src` cannot be set there directly, so put it in `scriptDirective.resources: ["'self'", "https://static.cloudflareinsights.com"]`.
+Also add `connect-src 'self' https://cloudflareinsights.com` to `directives`.
+
+## Yearly maintenance
+
+- Every autumn, check gov.pl / isap.sejm.gov.pl for any change to the trading-Sunday law. If the rules change, edit `src/lib/trading.ts`, which is the only place they live.
+- Year pages grow on their own: every build creates pages from 2025 up to *next year*.

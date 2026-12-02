@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { STORES } from '../lib/stores';
+import { todayInPoland, nextTradingSunday, formatLongPL, formatPL } from '../lib/trading';
+
+const nxt = nextTradingSunday(todayInPoland());
+const faq = [
+  { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?', a: 'Przede wszystkim sklepy, w których handel prowadzi osobiście właściciel (np. większość sklepów Żabka i wiele małych sklepów osiedlowych), a także stacje paliw, apteki, kwiaciarnie, piekarnie i cukiernie, sklepy na dworcach i lotniskach oraz placówki w hotelach i szpitalach.' },
+  { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny zamknięcia. Duże sieci zwykle pracują w niedzielę handlową krócej niż w dni robocze – najczęściej od rana do wczesnego wieczora. Dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
+  { q: 'Czy w niedzielę niehandlową można robić zakupy przez internet?', a: 'Tak. Zakaz handlu nie obejmuje sprzedaży internetowej – zamówienie złożysz o każdej porze, choć dostawa zwykle nastąpi w kolejnym dniu roboczym.' },
+  { q: 'Czy galerie handlowe są otwarte w niedzielę niehandlową?', a: 'Galerie są dostępne, ale większość sklepów w środku jest zamknięta. Działać mogą restauracje, kawiarnie, kina, siłownie i punkty usługowe, bo zakaz dotyczy handlu, a nie usług.' },
+];
+---
+<Base
+  title="Sklepy otwarte w niedzielę – lista i godziny otwarcia"
+  description={`Jakie sklepy są otwarte w niedzielę niehandlową? Żabka, stacje paliw, apteki i inne wyjątki. Najbliższa niedziela handlowa: ${formatPL(nxt.date)}. Sprawdź Biedronkę, Lidl, Dino i inne sieci.`}
+  crumbs={[{ name: 'Sklepy otwarte w niedzielę', url: '/sklepy-otwarte-w-niedziele' }]}
+  faq={faq}
+>
+  <h1>Sklepy otwarte w niedzielę</h1>
+  <p class="lead">
+    W <strong>niedzielę handlową</strong> otwarte są praktycznie wszystkie sklepy. W <strong>niedzielę niehandlową</strong> działają tylko placówki
+    objęte wyjątkami ustawowymi. Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a>.
+  </p>
+
+  <h2>Popularne sieci w niedzielę niehandlową</h2>
+  <table class="tbl">
+    <thead><tr><th>Sklep</th><th>Rodzaj</th><th>Niedziela niehandlowa</th><th>Niedziela handlowa</th></tr></thead>
+    <tbody>
+      {STORES.map((s) => (
+        <tr>
+          <td><a href={`/sklepy/${s.slug}`}><strong>{s.name}</strong></a></td>
+          <td>{s.type}</td>
+          <td><span class={`tag ${s.openNonTrading === 'nie' ? 'no' : 'yes'}`}>{s.openNonTrading === 'tak' ? 'otwarte' : s.openNonTrading === 'nie' ? 'zamknięte' : 'częściowo'}</span></td>
+          <td><span class="tag yes">otwarte</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="small muted">Informacje mają charakter ogólny. Godziny otwarcia konkretnych sklepów ustalają sieci – sprawdź je w oficjalnej wyszukiwarce sklepów.</p>
+
+  <h2>Co jest otwarte w niedzielę niehandlową?</h2>
+  <div class="grid">
+    <div class="card"><h3>Sklepy prowadzone przez właściciela</h3><p>Handel jest dozwolony, gdy za ladą stoi osobiście przedsiębiorca (osoba fizyczna) lub członkowie jego rodziny. Dlatego otwarta jest większość Żabek i wiele małych sklepów osiedlowych.</p></div>
+    <div class="card"><h3>Stacje paliw</h3><p>Mogą sprzedawać paliwo i towary w sklepach przy stacji – często to jedyne miejsce z pieczywem i nabiałem w niedzielę wieczorem.</p></div>
+    <div class="card"><h3>Apteki</h3><p>Apteki mogą być otwarte. W każdym powiecie działa też apteka dyżurna.</p></div>
+    <div class="card"><h3>Piekarnie, cukiernie, lodziarnie</h3><p>Placówki, w których przeważa sprzedaż wyrobów piekarskich, cukierniczych lub lodów.</p></div>
+    <div class="card"><h3>Kwiaciarnie, kioski z prasą</h3><p>Sprzedaż kwiatów oraz prasy, biletów komunikacji miejskiej i wyrobów tytoniowych.</p></div>
+    <div class="card"><h3>Dworce, lotniska, szpitale, hotele</h3><p>Sklepy w obiektach komunikacyjnych, w strefach wolnocłowych, w zakładach leczniczych i hotelach.</p></div>
+  </div>
+
+  <h2>Sprawdź swój sklep</h2>
+  <div class="grid">
+    {STORES.map((s) => <a class="card" href={`/sklepy/${s.slug}`}><h3>{s.name} w niedzielę</h3><p class="muted">{s.type}</p></a>)}
+  </div>
+
+  <Faq items={faq} />
+</Base>

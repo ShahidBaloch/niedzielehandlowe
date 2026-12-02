@@ -1,0 +1,106 @@
+---
+import Base from '../../layouts/Base.astro';
+import MonthCalendar from '../../components/MonthCalendar.astro';
+import Legend from '../../components/Legend.astro';
+import Faq from '../../components/Faq.astro';
+import {
+  YEARS, MONTHS, sundaysOfMonth, holidays, shortDays, formatPL, formatLongPL, monthUrl, yearUrl, nextTradingSunday, iso, joinPL,
+} from '../../lib/trading';
+
+export function getStaticPaths() {
+  return YEARS.flatMap((y) => MONTHS.map((m, i) => ({ params: { year: String(y), month: m.slug }, props: { y, m: i + 1 } })));
+}
+
+const { y, m } = Astro.props as { y: number; m: number };
+const M = MONTHS[m - 1];
+const sundays = sundaysOfMonth(y, m);
+const trading = sundays.filter((s) => s.trading);
+const prefix = `${y}-${String(m).padStart(2, '0')}`;
+const hol = holidays(y).filter((h) => h.date.startsWith(prefix));
+const shorts = shortDays(y).filter((h) => h.date.startsWith(prefix));
+// Only used when the month has no trading Sunday, so the first one from the 1st is after this month.
+const nextAfterMonth = nextTradingSunday(iso(y, m, 1));
+
+const prev = m === 1 ? { y: y - 1, m: 12 } : { y, m: m - 1 };
+const next = m === 12 ? { y: y + 1, m: 1 } : { y, m: m + 1 };
+const hasPage = (p: { y: number }) => YEARS.includes(p.y);
+
+const days = joinPL(trading.map((s) => String(Number(s.date.slice(8)))));
+const dates = `${days} ${M.gen}`;
+const summary = trading.length
+  ? `Tak. ${trading.length > 1 ? 'Niedziele handlowe' : 'Niedziela handlowa'} w ${M.loc} ${y}: ${dates}.`
+  : `Nie. W ${M.loc} ${y} nie ma niedzieli handlowej. Najbliższa niedziela handlowa to ${formatPL(nextAfterMonth.date)}.`;
+
+const faq = [
+  { q: `Czy w ${M.loc} ${y} jest niedziela handlowa?`, a: summary },
+  ...sundays.map((s) => ({
+    q: `Czy ${formatPL(s.date, false)} ${y} jest niedziela handlowa?`,
+    a: s.trading
+      ? `Tak, niedziela ${formatPL(s.date)} jest handlowa (${s.reason}). Sklepy są otwarte.`
+      : `Nie, niedziela ${formatPL(s.date)} nie jest handlowa (${s.reason}). Większość sklepów jest zamknięta.`,
+  })),
+];
+
+const title = trading.length
+  ? `Niedziela handlowa ${M.name} ${y} – ${dates}`
+  : `Niedziela handlowa ${M.name} ${y} – czy jest? Sprawdź`;
+---
+<Base
+  title={title}
+  description={`${summary} Zobacz wszystkie niedziele ${M.gen} ${y} z odpowiedzią TAK/NIE, święta i kalendarz.`}
+  crumbs={[{ name: `Niedziele handlowe ${y}`, url: yearUrl(y) }, { name: `${M.cap} ${y}`, url: monthUrl(y, m) }]}
+  faq={faq}
+>
+  <h1>Niedziela handlowa – {M.name} {y}</h1>
+
+  <section class={`answer ${trading.length ? 'yes' : 'no'}`}>
+    <p class="q">Czy w {M.loc} {y} jest niedziela handlowa?</p>
+    <div class="verdict"><span aria-hidden="true">{trading.length ? '✓' : '✕'}</span>{trading.length ? 'TAK' : 'NIE'}</div>
+    <p class="detail">
+      {trading.length
+        ? <>Sklepy są otwarte w {trading.length > 1 ? "niedziele" : "niedzielę"} <strong>{dates} {y}</strong>.</>
+        : <>W tym miesiącu wszystkie niedziele są niehandlowe. Najbliższa niedziela handlowa: <strong>{formatLongPL(nextAfterMonth.date)}</strong>.</>}
+    </p>
+  </section>
+
+  <h2>Wszystkie niedziele – {M.name} {y}</h2>
+  <table class="tbl">
+    <thead><tr><th>Niedziela</th><th>Handlowa?</th><th>Powód</th></tr></thead>
+    <tbody>
+      {sundays.map((s) => (
+        <tr>
+          <td><strong>{formatPL(s.date)}</strong></td>
+          <td><span class={`tag ${s.trading ? 'yes' : 'no'}`}>{s.trading ? 'TAK' : 'NIE'}</span></td>
+          <td>{s.reason}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>Kalendarz – {M.name} {y}</h2>
+  <Legend />
+  <div class="months"><MonthCalendar year={y} month={m} link={false} /></div>
+
+  {(hol.length > 0 || shorts.length > 0) && (
+    <>
+      <h2>Święta i dni ze skróconym handlem</h2>
+      <ul>
+        {hol.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}: sklepy zamknięte.</li>)}
+        {shorts.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}.</li>)}
+      </ul>
+    </>
+  )}
+
+  <p>
+    W niedziele niehandlowe otwarte są m.in. sklepy prowadzone osobiście przez właściciela, stacje paliw i apteki –
+    zobacz <a href="/sklepy-otwarte-w-niedziele">jakie sklepy są otwarte w niedzielę</a>.
+  </p>
+
+  <Faq items={faq} />
+
+  <nav class="pager" aria-label="Sąsiednie miesiące">
+    {hasPage(prev) ? <a href={monthUrl(prev.y, prev.m)}>← {MONTHS[prev.m - 1].cap} {prev.y}</a> : <span></span>}
+    <a href={yearUrl(y)}>Cały rok {y}</a>
+    {hasPage(next) ? <a href={monthUrl(next.y, next.m)}>{MONTHS[next.m - 1].cap} {next.y} →</a> : <span></span>}
+  </nav>
+</Base>

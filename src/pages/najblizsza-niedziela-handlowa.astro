@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import LiveStatus from '../components/LiveStatus.tsx';
+import DateChips from '../components/DateChips.astro';
+import Faq from '../components/Faq.astro';
+import { todayInPoland, nextTradingSunday, tradingSundays, formatPL, formatLongPL, yearUrl } from '../lib/trading';
+
+const today = todayInPoland();
+const year = Number(today.slice(0, 4));
+const nxt = nextTradingSunday(today);
+const following = tradingSundays(year).concat(tradingSundays(year + 1)).filter((t) => t.date > nxt.date).slice(0, 3);
+const faq = [
+  { q: 'Kiedy jest najbliższa niedziela handlowa?', a: `Najbliższa niedziela handlowa to ${formatLongPL(nxt.date)} (${nxt.reason}).` },
+  { q: 'Kiedy będzie następna niedziela handlowa po najbliższej?', a: `Kolejne niedziele handlowe: ${following.map((t) => formatPL(t.date)).join(', ')}.` },
+  { q: 'Kiedy wypada niedziela handlowa?', a: 'Niedziela handlowa wypada w ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Bożym Narodzeniem.' },
+];
+---
+<Base
+  title={`Najbliższa niedziela handlowa – ${formatPL(nxt.date)}`}
+  description={`Kiedy jest najbliższa niedziela handlowa? ${formatLongPL(nxt.date)}. Sprawdź odliczanie dni i kolejne niedziele handlowe ${year}.`}
+  crumbs={[{ name: 'Najbliższa niedziela handlowa', url: '/najblizsza-niedziela-handlowa' }]}
+  faq={faq}
+>
+  <h1>Kiedy jest najbliższa niedziela handlowa?</h1>
+  <LiveStatus client:load mode="next" buildDate={today} />
+  <h2>Kolejne niedziele handlowe</h2>
+  <ul>{following.map((t) => <li><strong>{formatLongPL(t.date)}</strong> – {t.reason}</li>)}</ul>
+  <h2>Wszystkie niedziele handlowe {year}</h2>
+  <DateChips year={year} />
+  <p><a href={yearUrl(year)}>Niedziele handlowe {year} – szczegóły</a> · <a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a></p>
+  <Faq items={faq} />
+</Base>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/seo';
+---
+<Base
+  title="O serwisie i metodologii"
+  description="Jak wyliczamy niedziele handlowe: podstawa prawna, zasady, źródła i aktualizacje serwisu NiedzieleHandlowe.com.pl."
+  crumbs={[{ name: 'O serwisie', url: '/o-serwisie' }]}
+>
+  <h1>O serwisie</h1>
+  <p class="lead">{SITE.name} to niezależny serwis, który w prosty sposób odpowiada na pytanie, czy dana niedziela jest handlowa.</p>
+  <h2>Jak wyliczamy daty?</h2>
+  <p>Daty nie są wpisywane ręcznie – wylicza je program na podstawie przepisów ustawy z dnia 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni (z późniejszymi zmianami):</p>
+  <ol>
+    <li>wyznaczamy datę Wielkanocy (algorytm gregoriański) i na jej podstawie święta ruchome (Poniedziałek Wielkanocny, Zielone Świątki, Boże Ciało),</li>
+    <li>dodajemy ostatnie niedziele stycznia, kwietnia, czerwca i sierpnia – jeżeli wypadają w święto, przesuwamy je na niedzielę wcześniejszą,</li>
+    <li>dodajemy niedzielę przed Wielkanocą,</li>
+    <li>dodajemy trzy niedziele przed Bożym Narodzeniem (od 2025 r.; wcześniej dwie).</li>
+  </ol>
+  <p>Wyniki porównaliśmy z oficjalnymi komunikatami za lata 2024–2026. Odpowiedź „czy dziś/jutro” liczona jest w Twojej przeglądarce według czasu polskiego (Europe/Warsaw).</p>
+  <h2>Prywatność</h2>
+  <p>Serwis nie używa plików cookies, nie śledzi użytkowników i nie ładuje skryptów firm trzecich.</p>
+  <h2>Zastrzeżenie</h2>
+  <p>Treści mają charakter informacyjny. Serwis nie jest powiązany z żadną siecią handlową; nazwy sklepów służą wyłącznie celom informacyjnym. Godziny otwarcia sprawdzaj u sprzedawcy.</p>
+</Base>

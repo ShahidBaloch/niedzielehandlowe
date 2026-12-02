@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import MonthCalendar from '../components/MonthCalendar.astro';
+import Legend from '../components/Legend.astro';
+import { todayInPoland, tradingSundays, formatPL, yearUrl } from '../lib/trading';
+
+const year = Number(todayInPoland().slice(0, 4));
+const years = [year, year + 1];
+---
+<Base
+  title={`Kalendarz niedziel handlowych ${year} i ${year + 1}`}
+  description={`Kalendarz niedziel handlowych ${year}: ${tradingSundays(year).map((t) => formatPL(t.date, false)).join(', ')}. Wszystkie miesiące, święta i niedziele handlowe na jednej stronie.`}
+  crumbs={[{ name: 'Kalendarz', url: '/kalendarz' }]}
+>
+  <h1>Kalendarz niedziel handlowych {year}</h1>
+  <p class="lead">Niedziele handlowe są zaznaczone na zielono, święta z zakazem handlu – czerwoną obwódką. Kliknij miesiąc, aby zobaczyć szczegóły.</p>
+  <Legend />
+  {years.map((y) => (
+    <>
+      <h2 id={`rok-${y}`}><a href={yearUrl(y)}>Niedziele handlowe {y}</a></h2>
+      <div class="months">{Array.from({ length: 12 }, (_, i) => <MonthCalendar year={y} month={i + 1} />)}</div>
+    </>
+  ))}
+</Base>

@@ -1,0 +1,20 @@
+---
+import { tradingSundays, formatPL, monthUrl, MONTHS } from '../lib/trading';
+interface Props { year: number }
+const { year } = Astro.props;
+---
+<table class="tbl">
+  <thead><tr><th>Data</th><th>Miesiąc</th><th>Dlaczego handlowa?</th></tr></thead>
+  <tbody>
+    {tradingSundays(year).map((t) => {
+      const m = Number(t.date.slice(5, 7));
+      return (
+        <tr>
+          <td><strong>{formatPL(t.date)}</strong></td>
+          <td><a href={monthUrl(year, m)}>{MONTHS[m - 1].cap}</a></td>
+          <td>{t.reason}</td>
+        </tr>
+      );
+    })}
+  </tbody>
+</table>

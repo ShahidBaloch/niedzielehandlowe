@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+import LiveStatus from '../components/LiveStatus.tsx';
+import DateChips from '../components/DateChips.astro';
+import Faq from '../components/Faq.astro';
+import { todayInPoland, tradingSundays, nextTradingSunday, formatPL, yearUrl, monthUrl } from '../lib/trading';
+
+const today = todayInPoland();
+const year = Number(today.slice(0, 4));
+const month = Number(today.slice(5, 7));
+const list = tradingSundays(year);
+const nxt = nextTradingSunday(today);
+const showNextYear = month >= 10;
+
+const faq = [
+  { q: 'Czy dzisiaj jest niedziela handlowa?',
+    a: `Odpowiedź na górze strony aktualizuje się automatycznie według czasu polskiego. Najbliższa niedziela handlowa to <strong>${formatPL(nxt.date)}</strong>.` },
+  { q: `Ile jest niedziel handlowych w ${year} roku?`,
+    a: `W ${year} roku jest ${list.length} niedziel handlowych: ${list.map((t) => formatPL(t.date, false)).join(', ')}.` },
+  { q: 'Która niedziela jest handlowa?',
+    a: 'Handlowe są: ostatnia niedziela stycznia, kwietnia, czerwca i sierpnia, niedziela przed Wielkanocą (Niedziela Palmowa) oraz trzy niedziele poprzedzające Boże Narodzenie. Pozostałe niedziele są niehandlowe.' },
+  { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?',
+    a: 'Otwarte mogą być m.in. sklepy, w których za ladą stoi właściciel (np. wiele sklepów Żabka), stacje paliw, apteki, piekarnie, kwiaciarnie, sklepy na dworcach i lotniskach oraz sklepy internetowe. <a href="/sklepy-otwarte-w-niedziele">Pełna lista wyjątków</a>.' },
+  { q: 'Czy dziś handlowa niedziela, jeśli jest święto?',
+    a: 'Nie. W święta ustawowo wolne od pracy (np. Wielkanoc, Boże Ciało, 1 i 11 listopada, Wigilia od 2025 r.) obowiązuje zakaz handlu – nawet jeśli wypadają w niedzielę.' },
+];
+---
+<Base
+  title={`Czy dziś jest niedziela handlowa? Sprawdź – niedziele handlowe ${year}`}
+  description={`Czy dzisiaj jest niedziela handlowa? Sprawdź odpowiedź na żywo. Najbliższa niedziela handlowa: ${formatPL(nxt.date)}. Pełna lista niedziel handlowych ${year}, kalendarz i otwarte sklepy.`}
+  faq={faq}
+>
+  <h1>Czy dziś jest niedziela handlowa?</h1>
+  <LiveStatus client:load mode="today" buildDate={today} />
+
+  <h2>Niedziele handlowe {year}</h2>
+  <p>W {year} roku sklepy są otwarte w <strong>{list.length} niedziel</strong>. Kliknij datę, aby zobaczyć cały miesiąc.</p>
+  <DateChips year={year} />
+  <p><a href={yearUrl(year)}>Wszystkie niedziele handlowe {year} z wyjaśnieniem →</a></p>
+
+  {showNextYear && (
+    <>
+      <h2>Niedziele handlowe {year + 1}</h2>
+      <DateChips year={year + 1} />
+      <p><a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1} – szczegóły →</a></p>
+    </>
+  )}
+
+  <h2>Sprawdź szybko</h2>
+  <div class="grid">
+    <a class="card" href="/czy-jutro-jest-niedziela-handlowa"><h3>Czy jutro jest niedziela handlowa?</h3><p class="muted">Sprawdź, zanim zaplanujesz zakupy na weekend.</p></a>
+    <a class="card" href="/najblizsza-niedziela-handlowa"><h3>Najbliższa niedziela handlowa</h3><p class="muted">{formatPL(nxt.date)} – odliczanie dni.</p></a>
+    <a class="card" href={monthUrl(year, month)}><h3>Ten miesiąc</h3><p class="muted">Wszystkie niedziele miesiąca z odpowiedzią TAK/NIE.</p></a>
+    <a class="card" href="/sklepy-otwarte-w-niedziele"><h3>Jakie sklepy są otwarte?</h3><p class="muted">Żabka, stacje paliw, apteki i inne wyjątki.</p></a>
+    <a class="card" href="/kalendarz"><h3>Kalendarz niedziel handlowych</h3><p class="muted">Cały rok na jednej stronie.</p></a>
+    <a class="card" href="/zakaz-handlu-w-niedziele"><h3>Zakaz handlu w niedziele</h3><p class="muted">Przepisy, wyjątki i kary w prostych słowach.</p></a>
+  </div>
+
+  <h2>Jak ustalane są niedziele handlowe?</h2>
+  <p>
+    Od 2020 roku w Polsce obowiązuje zakaz handlu w większość niedziel. Zgodnie z ustawą z 10 stycznia 2018 r. o ograniczeniu handlu
+    w niedziele i święta handel jest dozwolony tylko w kilka określonych niedziel w roku:
+  </p>
+  <ul>
+    <li>ostatnią niedzielę <strong>stycznia</strong>, <strong>kwietnia</strong>, <strong>czerwca</strong> i <strong>sierpnia</strong>,</li>
+    <li>niedzielę bezpośrednio przed <strong>Wielkanocą</strong> (Niedziela Palmowa),</li>
+    <li>trzy kolejne niedziele przed <strong>Bożym Narodzeniem</strong> (od 2025 r., wcześniej dwie).</li>
+  </ul>
+  <p>
+    Jeżeli ostatnia niedziela miesiąca wypada w święto (np. w Wielkanoc), handlowa staje się niedziela wcześniejsza.
+    Od 2025 roku Wigilia (24 grudnia) jest dniem wolnym od pracy, a sklepy są w tym dniu zamknięte.
+  </p>
+
+  <Faq items={faq} />
+</Base>

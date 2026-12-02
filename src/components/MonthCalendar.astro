@@ -1,0 +1,33 @@
+---
+import { MONTHS, iso, weekday, isTradingSunday, holidayOn, monthUrl, formatPL } from '../lib/trading';
+interface Props { year: number; month: number; link?: boolean; heading?: 'h2' | 'h3' }
+const { year, month, link = true } = Astro.props;
+const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
+const offset = (weekday(iso(year, month, 1)) + 6) % 7; // Monday-first
+const cells: (number | null)[] = [...Array(offset).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+while (cells.length % 7) cells.push(null);
+const rows = Array.from({ length: cells.length / 7 }, (_, r) => cells.slice(r * 7, r * 7 + 7));
+const m = MONTHS[month - 1];
+---
+<div class="month">
+  <h3>{link ? <a href={monthUrl(year, month)}>{m.cap} {year}</a> : `${m.cap} ${year}`}</h3>
+  <table class="cal">
+    <caption class="sr">Kalendarz: {m.name} {year}</caption>
+    <thead><tr><th>Pn</th><th>Wt</th><th>Śr</th><th>Cz</th><th>Pt</th><th>So</th><th class="sun">Nd</th></tr></thead>
+    <tbody>
+      {rows.map((row) => (
+        <tr>
+          {row.map((d) => {
+            if (!d) return <td></td>;
+            const s = iso(year, month, d);
+            const t = isTradingSunday(s);
+            const h = holidayOn(s);
+            const cls = [weekday(s) === 0 ? 'sun' : '', t ? 'trade' : '', h ? 'hol' : ''].join(' ').trim();
+            const title = t ? `${formatPL(s)} – niedziela handlowa` : h ? `${formatPL(s)} – ${h.name}` : undefined;
+            return <td class={cls || undefined}><span title={title}>{d}</span></td>;
+          })}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,22 @@
+---
+import { tradingSundays, formatPL, monthUrl, todayInPoland, type ISODate } from '../lib/trading';
+interface Props { year: number }
+const { year } = Astro.props;
+const today: ISODate = todayInPoland();
+const list = tradingSundays(year);
+const nextIdx = list.findIndex((t) => t.date >= today);
+---
+<ol class="chips">
+  {list.map((t, i) => {
+    const m = Number(t.date.slice(5, 7));
+    const cls = ['chip', t.date < today ? 'past' : '', i === nextIdx ? 'soon' : ''].join(' ').trim();
+    return (
+      <li>
+        <a class={cls} href={monthUrl(year, m)}>
+          <strong>{formatPL(t.date)}</strong>
+          <span>{t.reason}</span>
+        </a>
+      </li>
+    );
+  })}
+</ol>

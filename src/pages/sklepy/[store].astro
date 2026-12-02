@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import Faq from '../../components/Faq.astro';
+import DateChips from '../../components/DateChips.astro';
+import { STORES, type Store } from '../../lib/stores';
+import { todayInPoland, nextTradingSunday, formatLongPL, formatPL } from '../../lib/trading';
+
+export function getStaticPaths() {
+  return STORES.map((s) => ({ params: { store: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Store };
+const today = todayInPoland();
+const year = Number(today.slice(0, 4));
+const nxt = nextTradingSunday(today);
+const openTxt = s.openNonTrading === 'tak' ? 'Tak, w większości przypadków' : s.openNonTrading === 'nie' ? 'Nie' : 'Częściowo';
+const faq = [
+  { q: `Czy sklepy ${s.name} są otwarte w niedzielę handlową?`, a: `Tak. ${s.tradingNote}` },
+  { q: `Czy sklepy ${s.name} są otwarte w niedzielę niehandlową?`, a: `${openTxt}. ${s.nonTradingNote}` },
+  { q: `Kiedy najbliższa niedziela handlowa w sklepach ${s.name}?`, a: `Najbliższa niedziela handlowa to ${formatLongPL(nxt.date)}.` },
+  { q: `Godziny otwarcia ${s.name} w niedzielę handlową`, a: `Godziny ustala sieć i mogą się różnić między sklepami. Sprawdź konkretny sklep w oficjalnej wyszukiwarce sklepów ${s.name}.` },
+];
+---
+<Base
+  title={`${s.name} – niedziela handlowa i godziny otwarcia w niedzielę`}
+  description={`Czy sklepy ${s.name} są otwarte w niedzielę? Niedziela handlowa: tak. Niedziela niehandlowa: ${openTxt.toLowerCase()}. Najbliższa niedziela handlowa: ${formatPL(nxt.date)}.`}
+  crumbs={[{ name: 'Sklepy otwarte w niedzielę', url: '/sklepy-otwarte-w-niedziele' }, { name: s.name, url: `/sklepy/${s.slug}` }]}
+  faq={faq}
+>
+  <h1>{s.name} – niedziela handlowa</h1>
+  <p class="lead">{s.name} ({s.type}) – czy sklepy są otwarte w niedzielę? Odpowiedź zależy od tego, czy niedziela jest handlowa.</p>
+  <div class="grid">
+    <section class="answer yes">
+      <p class="q">Niedziela handlowa</p>
+      <div class="verdict"><span aria-hidden="true">✓</span>OTWARTE</div>
+      <p class="detail">{s.tradingNote}</p>
+    </section>
+    <section class={`answer ${s.openNonTrading === 'nie' ? 'no' : 'info'}`}>
+      <p class="q">Niedziela niehandlowa</p>
+      <div class="verdict"><span aria-hidden="true">{s.openNonTrading === 'nie' ? '✕' : 'ℹ'}</span>{s.openNonTrading === 'tak' ? 'ZWYKLE OTWARTE' : s.openNonTrading === 'nie' ? 'ZAMKNIĘTE' : 'CZĘŚCIOWO'}</div>
+      <p class="detail">{s.nonTradingNote}</p>
+    </section>
+  </div>
+  {s.extra && <p>{s.extra}</p>}
+  <p class="note">Najbliższa niedziela handlowa: <strong>{formatLongPL(nxt.date)}</strong>. <a href="/najblizsza-niedziela-handlowa">Odliczanie →</a></p>
+  <h2>Niedziele handlowe {year} – sklepy {s.name} otwarte</h2>
+  <DateChips year={year} />
+  <Faq items={faq} />
+  <p class="small muted">Serwis niezależny, niepowiązany z siecią {s.name}. Nazwa sieci użyta wyłącznie w celach informacyjnych.</p>
+  <h2>Inne sklepy</h2>
+  <p>{STORES.filter((x) => x.slug !== s.slug).map((x, i) => <>{i > 0 && ' · '}<a href={`/sklepy/${x.slug}`}>{x.name}</a></>)}</p>
+</Base>

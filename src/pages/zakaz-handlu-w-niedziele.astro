@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import { todayInPoland, holidays, formatLongPL, yearUrl } from '../lib/trading';
+
+const year = Number(todayInPoland().slice(0, 4));
+const faq = [
+  { q: 'Od kiedy obowiązuje zakaz handlu w niedziele?', a: 'Ustawa weszła w życie 1 marca 2018 r. Zakaz wprowadzano stopniowo: w 2018 r. handlowe były dwie niedziele w miesiącu, w 2019 r. jedna, a od 2020 r. obowiązuje obecny, najszerszy zakaz.' },
+  { q: 'Jaka jest kara za handel w niedzielę niehandlową?', a: 'Za powierzenie pracownikowi pracy w handlu w dniu objętym zakazem grozi grzywna od 1 000 do 100 000 zł. Uporczywe naruszanie zakazu jest przestępstwem zagrożonym grzywną albo karą ograniczenia wolności.' },
+  { q: 'Czy zakaz handlu dotyczy świąt?', a: 'Tak. Zakaz obejmuje wszystkie dni ustawowo wolne od pracy, nawet jeśli wypadają w tygodniu. Od 2025 r. dotyczy to także Wigilii (24 grudnia).' },
+  { q: 'Czy sklepy w Wielką Sobotę są otwarte?', a: 'Tak, ale tylko do godziny 14:00. Do 2024 r. tak samo było w Wigilię – od 2025 r. Wigilia jest dniem wolnym od pracy i sklepy są zamknięte.' },
+  { q: 'Czy zakaz handlu obejmuje sklepy internetowe?', a: 'Nie. Sprzedaż przez internet, telefon i korespondencyjnie jest dozwolona przez cały tydzień.' },
+];
+---
+<Base
+  title="Zakaz handlu w niedziele i święta – przepisy, wyjątki, kary"
+  description="Zakaz handlu w niedziele i święta w prostych słowach: które niedziele są handlowe, jakie sklepy mogą być otwarte, kary za złamanie zakazu i zmiany od 2025 roku."
+  crumbs={[{ name: 'Zakaz handlu w niedziele', url: '/zakaz-handlu-w-niedziele' }]}
+  faq={faq}
+>
+  <h1>Zakaz handlu w niedziele i święta</h1>
+  <p class="lead">
+    W Polsce obowiązuje <strong>ustawa z dnia 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni</strong>.
+    Zakazuje ona handlu i wykonywania czynności związanych z handlem w placówkach handlowych w niedziele i święta – z wyjątkiem kilku niedziel handlowych w roku.
+  </p>
+
+  <h2>Kiedy handel jest dozwolony?</h2>
+  <ul>
+    <li>w ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia,</li>
+    <li>w niedzielę bezpośrednio poprzedzającą Wielkanoc,</li>
+    <li>w trzy kolejne niedziele poprzedzające Boże Narodzenie (od 2025 r.; wcześniej dwie).</li>
+  </ul>
+  <p>Gdy ostatnia niedziela miesiąca wypada w święto, handel jest dozwolony w niedzielę wcześniejszą. Aktualne daty: <a href={yearUrl(year)}>niedziele handlowe {year}</a>.</p>
+
+  <h2>Najważniejsze wyjątki od zakazu</h2>
+  <p>Zakaz nie dotyczy m.in.:</p>
+  <ul>
+    <li>placówek, w których handel prowadzi osobiście przedsiębiorca będący osobą fizyczną we własnym imieniu (oraz członkowie jego rodziny),</li>
+    <li>stacji paliw, aptek i punktów aptecznych,</li>
+    <li>kwiaciarni oraz placówek, w których przeważa sprzedaż wyrobów piekarskich, cukierniczych i lodów,</li>
+    <li>sprzedaży prasy, biletów komunikacji miejskiej, wyrobów tytoniowych i kuponów gier losowych,</li>
+    <li>sklepów na dworcach, lotniskach, w portach, w hotelach, zakładach leczniczych i strefach wolnocłowych,</li>
+    <li>placówek pocztowych spełniających ustawowe warunki,</li>
+    <li>handlu przez internet i sprzedaży na targowiskach przez rolników (płody rolne).</li>
+  </ul>
+  <p>Zakaz dotyczy handlu, a nie usług – w niedzielę niehandlową mogą działać m.in. restauracje, kina, siłownie, fryzjerzy i myjnie.</p>
+
+  <h2>Kary za złamanie zakazu</h2>
+  <p>Przedsiębiorcy, który powierza pracownikowi pracę w handlu w dniu objętym zakazem, grozi <strong>grzywna od 1 000 do 100 000 zł</strong>. Przestrzeganie przepisów kontroluje Państwowa Inspekcja Pracy.</p>
+
+  <h2>Święta z zakazem handlu w {year}</h2>
+  <ul>{holidays(year).map((h) => <li>{formatLongPL(h.date)} – {h.name}</li>)}</ul>
+
+  <h2>Zmiany od 2025 roku</h2>
+  <p>Na mocy nowelizacji obowiązującej od 2025 r. <strong>Wigilia (24 grudnia) stała się dniem wolnym od pracy</strong>, a liczba niedziel handlowych przed Bożym Narodzeniem wzrosła z dwóch do trzech.</p>
+
+  <Faq items={faq} />
+  <p class="small muted">Ten tekst ma charakter informacyjny i nie stanowi porady prawnej. Aktualny tekst ustawy znajdziesz w Internetowym Systemie Aktów Prawnych (isap.sejm.gov.pl).</p>
+</Base>

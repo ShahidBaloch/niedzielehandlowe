@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import LiveStatus from '../components/LiveStatus.tsx';
+import Faq from '../components/Faq.astro';
+import { todayInPoland, nextTradingSunday, formatPL, formatLongPL } from '../lib/trading';
+
+const today = todayInPoland();
+const nxt = nextTradingSunday(today);
+const faq = [
+  { q: 'Czy jutro jest niedziela handlowa?', a: `Odpowiedź na górze strony aktualizuje się codziennie o północy czasu polskiego. Najbliższa niedziela handlowa to ${formatLongPL(nxt.date)}.` },
+  { q: 'Czy w sobotę przed niedzielą handlową sklepy są dłużej otwarte?', a: 'Godziny sobotnie ustala każda sieć. Przed niedzielami niehandlowymi i przed świętami wiele sklepów wydłuża godziny pracy w sobotę – sprawdź wyszukiwarkę sklepów swojej sieci.' },
+  { q: 'Co zrobić, jeśli jutro jest niedziela niehandlowa?', a: 'Zakupy zrób w sobotę albo skorzystaj ze sklepów objętych wyjątkami – np. sklepów prowadzonych osobiście przez właściciela, stacji paliw lub aptek. <a href="/sklepy-otwarte-w-niedziele">Zobacz, jakie sklepy są otwarte w niedzielę</a>.' },
+];
+---
+<Base
+  title="Czy jutro jest niedziela handlowa? Sprawdź teraz"
+  description={`Czy jutro jest niedziela handlowa? Sprawdź odpowiedź aktualizowaną na żywo. Najbliższa niedziela handlowa: ${formatPL(nxt.date)}.`}
+  crumbs={[{ name: 'Czy jutro jest niedziela handlowa?', url: '/czy-jutro-jest-niedziela-handlowa' }]}
+  faq={faq}
+>
+  <h1>Czy jutro jest niedziela handlowa?</h1>
+  <LiveStatus client:load mode="tomorrow" buildDate={today} />
+  <p>Planujesz zakupy na weekend? Powyżej sprawdzisz, czy jutro sklepy będą otwarte. Strona uwzględnia niedziele handlowe, święta ustawowo wolne od pracy oraz dni ze skróconym handlem.</p>
+  <p><a href="/">Czy dziś jest niedziela handlowa?</a> · <a href="/najblizsza-niedziela-handlowa">Najbliższa niedziela handlowa</a></p>
+  <Faq items={faq} />
+</Base>

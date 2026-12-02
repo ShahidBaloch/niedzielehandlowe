@@ -1,0 +1,111 @@
+---
+import { SITE, breadcrumbLd, faqLd, websiteLd, type Crumb, type QA } from '../lib/seo';
+import { MONTHS, YEARS, monthUrl, yearUrl, todayInPoland } from '../lib/trading';
+import { STORES } from '../lib/stores';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  crumbs?: Crumb[];
+  faq?: QA[];
+  jsonLd?: object[];
+  noindex?: boolean;
+}
+const { title, description, crumbs = [], faq, jsonLd = [], noindex = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
+const canonical = SITE.url + (path === '/' ? '' : path.replace(/\/$/, ''));
+const curYear = Number(todayInPoland().slice(0, 4));
+const ld: object[] = [...jsonLd];
+if (path === '/') ld.push(websiteLd());
+if (crumbs.length) ld.push(breadcrumbLd([{ name: 'Strona główna', url: '/' }, ...crumbs]));
+if (faq?.length) ld.push(faqLd(faq));
+---
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="alternate" hreflang="pl-PL" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pl_PL" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">Przejdź do treści</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="logo" href="/" aria-label="NiedzieleHandlowe.com.pl – strona główna">
+          <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#15803d"/><path d="M8 16.5l5 5 11-11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Niedziele<b>Handlowe</b></span>
+        </a>
+        <nav aria-label="Główna nawigacja">
+          <a href={yearUrl(curYear)}>{curYear}</a>
+          <a href="/najblizsza-niedziela-handlowa">Najbliższa</a>
+          <a href="/kalendarz">Kalendarz</a>
+          <a href="/sklepy-otwarte-w-niedziele">Sklepy</a>
+        </nav>
+      </div>
+    </header>
+
+    {crumbs.length > 0 && (
+      <nav class="wrap crumbs" aria-label="Okruszki">
+        <a href="/">Start</a>
+        {crumbs.map((c, i) => (
+          <>
+            <span aria-hidden="true">›</span>
+            {i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.url}>{c.name}</a>}
+          </>
+        ))}
+      </nav>
+    )}
+
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap fgrid">
+        <div>
+          <h2>Lata</h2>
+          <ul>{YEARS.map((y) => <li><a href={yearUrl(y)}>Niedziele handlowe {y}</a></li>)}</ul>
+          <h2>Na skróty</h2>
+          <ul>
+            <li><a href="/">Czy dziś jest niedziela handlowa?</a></li>
+            <li><a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro jest niedziela handlowa?</a></li>
+            <li><a href="/najblizsza-niedziela-handlowa">Najbliższa niedziela handlowa</a></li>
+            <li><a href="/zakaz-handlu-w-niedziele">Zakaz handlu w niedziele</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Miesiące {curYear}</h2>
+          <ul class="cols">{MONTHS.map((m, i) => <li><a href={monthUrl(curYear, i + 1)}>{m.cap}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>Sklepy w niedzielę</h2>
+          <ul class="cols">{STORES.map((s) => <li><a href={`/sklepy/${s.slug}`}>{s.name}</a></li>)}</ul>
+        </div>
+      </div>
+      <div class="wrap legal">
+        <p>
+          Serwis informacyjny, niezależny i niepowiązany z żadną siecią handlową. Daty wyliczamy na podstawie ustawy
+          z dnia 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni (z późn. zm.).
+          <a href="/o-serwisie">O serwisie i metodologii</a> · Ostatnia aktualizacja: {SITE.buildDate}
+        </p>
+        <p>© {curYear} {SITE.name}</p>
+      </div>
+    </footer>
+  </body>
+</html>

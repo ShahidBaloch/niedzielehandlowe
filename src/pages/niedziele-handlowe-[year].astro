@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import YearTable from '../components/YearTable.astro';
+import MonthCalendar from '../components/MonthCalendar.astro';
+import Legend from '../components/Legend.astro';
+import Faq from '../components/Faq.astro';
+import {
+  YEARS, tradingSundays, holidays, shortDays, formatPL, formatLongPL, easter, yearUrl, todayInPoland, nextTradingSunday,
+} from '../lib/trading';
+import { SITE } from '../lib/seo';
+
+export function getStaticPaths() {
+  return YEARS.map((y) => ({ params: { year: String(y) } }));
+}
+
+const year = Number(Astro.params.year);
+const list = tradingSundays(year);
+const today = todayInPoland();
+const past = year < Number(today.slice(0, 4));
+const nxt = nextTradingSunday(today);
+const upcoming = !past && nxt.date.startsWith(String(year)) ? nxt : undefined;
+const dec = list.filter((t) => t.date.slice(5, 7) === '12');
+const fmtList = list.map((t) => formatPL(t.date, false)).join(', ');
+
+const faq = [
+  { q: `Kiedy są niedziele handlowe w ${year} roku?`, a: `Niedziele handlowe ${year}: ${fmtList}.` },
+  { q: `Ile niedziel handlowych jest w ${year} roku?`, a: `W ${year} roku jest ${list.length} niedziel handlowych.` },
+  { q: `Kiedy jest Niedziela Palmowa ${year} – czy jest handlowa?`,
+    a: `Wielkanoc ${year} przypada ${formatPL(easter(year))}, więc niedziela handlowa przed świętami to ${formatPL(list.find((t) => t.reason.includes('Wielkanoc'))!.date)}.` },
+  { q: `Niedziele handlowe w grudniu ${year}`,
+    a: `W grudniu ${year} sklepy są otwarte w niedziele: ${dec.map((t) => formatPL(t.date, false)).join(', ')}.${year >= 2025 ? ' 24 grudnia (Wigilia) sklepy są zamknięte.' : ''}` },
+  ...(upcoming ? [{ q: `Kiedy jest najbliższa niedziela handlowa ${year}?`, a: `Najbliższa niedziela handlowa to ${formatLongPL(upcoming.date)}.` }] : []),
+];
+
+const events = list.map((t) => ({
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: `Niedziela handlowa – ${formatPL(t.date)}`,
+  description: `Niedziela handlowa w Polsce (${t.reason}). Sklepy otwarte.`,
+  startDate: t.date,
+  endDate: t.date,
+  eventStatus: 'https://schema.org/EventScheduled',
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  location: { '@type': 'Place', name: 'Polska', address: { '@type': 'PostalAddress', addressCountry: 'PL' } },
+  organizer: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+}));
+---
+<Base
+  title={`Niedziele handlowe ${year} – pełna lista dat i kalendarz`}
+  description={`Niedziele handlowe ${year}: ${fmtList}. Sprawdź, kiedy jest niedziela handlowa w ${year} roku, dlaczego właśnie wtedy i jakie sklepy są otwarte.`}
+  crumbs={[{ name: `Niedziele handlowe ${year}`, url: yearUrl(year) }]}
+  faq={faq}
+  jsonLd={events}
+>
+  <h1>Niedziele handlowe {year}</h1>
+  <p class="lead">
+    W {year} roku jest <strong>{list.length} niedziel handlowych</strong>: {fmtList}.
+    {upcoming && <> Najbliższa: <strong>{formatLongPL(upcoming.date)}</strong>.</>}
+  </p>
+
+  <YearTable year={year} />
+
+  <h2>Kalendarz niedziel handlowych {year}</h2>
+  <Legend />
+  <div class="months">
+    {Array.from({ length: 12 }, (_, i) => <MonthCalendar year={year} month={i + 1} />)}
+  </div>
+
+  <h2>Święta {year} – dni z zakazem handlu</h2>
+  <p>W poniższe dni sklepy są zamknięte niezależnie od dnia tygodnia:</p>
+  <table class="tbl">
+    <thead><tr><th>Data</th><th>Święto</th></tr></thead>
+    <tbody>{holidays(year).map((h) => <tr><td>{formatLongPL(h.date)}</td><td>{h.name}</td></tr>)}</tbody>
+  </table>
+  <p class="small muted">Skrócony handel (do 14:00): {shortDays(year).map((d) => `${formatPL(d.date)} – ${d.name}`).join('; ')}.</p>
+
+  {year >= 2025 && (
+    <p class="note">
+      Od 2025 r. obowiązuje nowelizacja: Wigilia jest dniem wolnym od pracy, a w grudniu są <strong>trzy</strong> niedziele handlowe
+      zamiast dwóch.
+    </p>
+  )}
+
+  <Faq items={faq} />
+
+  <nav class="pager" aria-label="Inne lata">
+    {YEARS.includes(year - 1) ? <a href={yearUrl(year - 1)}>← Niedziele handlowe {year - 1}</a> : <span></span>}
+    {YEARS.includes(year + 1) ? <a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1} →</a> : <span></span>}
+  </nav>
+</Base>
