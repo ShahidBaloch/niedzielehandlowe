@@ -118,8 +118,17 @@ if (faq?.length) ld.push(faqLd(faq));
         <p>
           Serwis informacyjny, niezależny i niepowiązany z żadną siecią handlową. Daty wyliczamy na podstawie ustawy
           z dnia 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni (z późn. zm.).{' '}
-          <a href="/o-serwisie">O serwisie i metodologii</a><span class="sep" aria-hidden="true"> · </span>Ostatnia aktualizacja: {SITE.buildDate}
+          Ostatnia aktualizacja: {SITE.buildDate}
         </p>
+        <nav aria-label="Informacje o serwisie">
+          <ul class="inline legal-links">
+            <li><a href="/o-serwisie">O nas</a></li>
+            <li><a href="/kontakt">Kontakt</a></li>
+            <li><a href="/regulamin">Regulamin</a></li>
+            <li><a href="/polityka-prywatnosci">Polityka prywatności</a></li>
+            <li><a href="/zastrzezenia">Zastrzeżenia prawne</a></li>
+          </ul>
+        </nav>
         <p>© {calYear} {SITE.name}</p>
       </div>
     </footer>

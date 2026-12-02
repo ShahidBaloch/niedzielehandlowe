@@ -1,0 +1,69 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, pageTypeLd } from '../lib/seo';
+---
+<Base
+  title="Kontakt – NiedzieleHandlowe.com.pl"
+  description="Kontakt z redakcją NiedzieleHandlowe.com.pl: zgłoś błąd w dacie, zmianę przepisów lub uwagę do treści. Odpowiadamy na wiadomości wysłane e-mailem."
+  crumbs={[{ name: 'Kontakt', url: '/kontakt' }]}
+  jsonLd={[pageTypeLd('ContactPage', '/kontakt', 'Kontakt')]}
+>
+  <h1>Kontakt</h1>
+  <p class="lead">
+    Najprościej napisać do nas e-mail: <a href={`mailto:${SITE.email}`}><strong>{SITE.email}</strong></a>.
+    Czytamy każdą wiadomość i odpowiadamy zwykle w ciągu kilku dni roboczych.
+  </p>
+
+  <h2>W jakich sprawach warto pisać</h2>
+  <p>
+    Serwis prowadzimy sami, bez reklam i bez współpracy z sieciami handlowymi, więc każda uwaga od czytelników naprawdę pomaga.
+    Najbardziej zależy nam na wiadomościach o błędach. Jeśli data na którejś stronie nie zgadza się z komunikatem sklepu albo
+    z tekstem ustawy, napisz, na której stronie ją widzisz i skąd masz inną informację. Sprawdzimy to i poprawimy, jeśli trzeba.
+  </p>
+  <ul>
+    <li><strong>Błąd w dacie lub opisie</strong> – podaj adres strony i krótko opisz, co się nie zgadza.</li>
+    <li><strong>Zmiana przepisów</strong> – jeśli Sejm zmieni ustawę, a my jeszcze tego nie uwzględniliśmy, daj znać, najlepiej z numerem Dziennika Ustaw.</li>
+    <li><strong>Pomysł na artykuł</strong> – napisz, na jakie pytanie o zakupy w niedziele i święta nie znalazłeś odpowiedzi.</li>
+    <li><strong>Media i współpraca</strong> – nasze infografiki z datami możesz wykorzystać z linkiem do źródła; w innych sprawach napisz do nas.</li>
+    <li><strong>Twoje dane</strong> – prośby dotyczące danych osobowych (np. usunięcia korespondencji) obsługujemy zgodnie z <a href="/polityka-prywatnosci">polityką prywatności</a>.</li>
+  </ul>
+
+  <h2>Jak napisać zgłoszenie błędu</h2>
+  <p>
+    Im konkretniej, tym szybciej poprawimy treść. Dobre zgłoszenie mieści się w kilku zdaniach, na przykład: „Na stronie
+    niedziele handlowe 2027 jest 5 grudnia, a w komunikacie mojej sieci widzę inną datę – tu link do komunikatu”. Wystarczy adres
+    strony, informacja, co Twoim zdaniem jest nie tak, i źródło, jeśli je masz. Nie musisz podawać imienia ani nazwiska.
+    Po sprawdzeniu odpiszemy, co zmieniliśmy albo dlaczego zostawiamy treść bez zmian. Na stronach z listą dat na cały rok
+    widać też, kiedy ostatnio sprawdzaliśmy terminy.
+  </p>
+
+  <h2>Czego nie robimy</h2>
+  <p>
+    Nie jesteśmy kancelarią, więc nie udzielamy indywidualnych porad prawnych, np. w sprawie pracy w konkretnym sklepie albo kontroli
+    inspekcji pracy. W takich sprawach najlepiej zwrócić się do Państwowej Inspekcji Pracy albo do prawnika. Nie znamy też godzin
+    otwarcia poszczególnych sklepów – ustala je każda sieć i każdy sklep osobno, a podanie ich z pamięci mogłoby wprowadzić w błąd.
+    Nie reprezentujemy żadnej sieci handlowej i nie przekazujemy wiadomości do sklepów; reklamacje towarów kieruj do sprzedawcy.
+  </p>
+
+  <h2>Kto odpowiada</h2>
+  <p>
+    Serwis prowadzi <strong>{SITE.operator}</strong>. Na wiadomości odpowiadamy po polsku lub po angielsku. Więcej o tym, kim jesteśmy
+    i jak wyliczamy daty, przeczytasz na stronie <a href="/o-serwisie">o serwisie i metodologii</a>. Zasady korzystania ze strony
+    opisuje <a href="/regulamin">regulamin</a>, a ograniczenia odpowiedzialności – <a href="/zastrzezenia">zastrzeżenia prawne</a>.
+  </p>
+
+  <h2>Twoje dane w wiadomości</h2>
+  <p>
+    Kiedy do nas piszesz, widzimy Twój adres e-mail i to, co umieścisz w wiadomości. Używamy tych danych tylko po to, żeby odpowiedzieć,
+    nie zapisujemy ich na żadnej liście mailingowej i nie przekazujemy nikomu do celów marketingowych. Szczegóły, w tym Twoje prawa,
+    opisuje <a href="/polityka-prywatnosci">polityka prywatności</a>. Nie wysyłaj nam proszę danych, których nie potrzebujemy, np. numeru
+    PESEL czy danych o zdrowiu.
+  </p>
+
+  <h2>Zanim napiszesz</h2>
+  <p>
+    Na wiele pytań odpowiedź jest już w serwisie. Czy sklepy są dziś otwarte, sprawdzisz na <a href="/">stronie głównej</a>,
+    najbliższy termin na stronie <a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>, a wyjątki od zakazu
+    w poradniku <a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele</a>.
+  </p>
+</Base>

@@ -10,6 +10,11 @@ const years = [base, base + 1].filter(hasYear);
 const sat = (yr: number) => addDays(easter(yr), -1);
 const palm = (yr: number) => addDays(easter(yr), -7);
 const easterMonth = (yr: number) => Number(easter(yr).slice(5, 7));
+/** "5–6 kwietnia" or "31 marca – 1 kwietnia" (Easter Sunday + Monday) */
+const easterDays = (yr: number) => {
+  const a = easter(yr), b = addDays(a, 1);
+  return a.slice(5, 7) === b.slice(5, 7) ? `${Number(a.slice(8))}–${formatPL(b, false)}` : `${formatPL(a, false)} – ${formatPL(b, false)}`;
+};
 const faq = [
   { q: `Do której są otwarte sklepy w Wielką Sobotę ${y}?`, a: `Do 14:00. W ${y} r. Wielka Sobota wypada ${formatPL(sat(y))}. Po tej godzinie mogą sprzedawać już tylko miejsca objęte wyjątkami od zakazu handlu, np. stacje paliw i apteki.` },
   { q: 'Czy w Niedzielę Wielkanocną sklepy są otwarte?', a: 'Nie. Wielkanoc i Poniedziałek Wielkanocny to dni wolne od pracy i obowiązuje w nie zakaz handlu. Ostatnią niedzielą handlową przed świętami jest Niedziela Palmowa.' },
@@ -23,18 +28,13 @@ const faq = [
   </p>
 
   <h2>Kiedy wypada Wielka Sobota</h2>
-  <table class="tbl">
+  <table class="tbl wrap-th">
     <caption class="sr">Wielka Sobota, Niedziela Palmowa i Wielkanoc: daty</caption>
-    <thead><tr><th scope="col">Rok</th><th scope="col">Niedziela Palmowa (handlowa)</th><th scope="col">Wielka Sobota (do 14:00)</th><th scope="col">Wielkanoc (zakaz)</th></tr></thead>
+    <thead><tr><th scope="col">Dzień</th>{years.map((yr) => <th scope="col">{yr}</th>)}</tr></thead>
     <tbody>
-      {years.map((yr) => (
-        <tr>
-          <th scope="row">{yr}</th>
-          <td>{formatPL(palm(yr))}</td>
-          <td><strong>{formatPL(sat(yr))}</strong></td>
-          <td>{formatPL(easter(yr))} i {formatPL(addDays(easter(yr), 1))}</td>
-        </tr>
-      ))}
+      <tr><th scope="row">Niedziela Palmowa (handlowa)</th>{years.map((yr) => <td>{formatPL(palm(yr), false)}</td>)}</tr>
+      <tr><th scope="row">Wielka Sobota (do 14:00)</th>{years.map((yr) => <td><strong>{formatPL(sat(yr), false)}</strong></td>)}</tr>
+      <tr><th scope="row">Wielkanoc i poniedziałek (zakaz)</th>{years.map((yr) => <td>{easterDays(yr)}</td>)}</tr>
     </tbody>
   </table>
   <p>

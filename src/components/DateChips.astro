@@ -6,6 +6,7 @@ const today: ISODate = todayInPoland();
 const list = tradingSundays(year);
 const nextDate = nextTradingSunday(today).date;
 ---
+<!-- the year is in the section heading, so chips show day + month only (no awkward wrap on phones) -->
 <ol class="chips">
   {list.map((t) => {
     const m = Number(t.date.slice(5, 7));
@@ -13,7 +14,7 @@ const nextDate = nextTradingSunday(today).date;
     return (
       <li>
         <a class={cls} href={monthUrl(year, m)}>
-          <strong>{formatPL(t.date)}</strong>
+          <strong>{formatPL(t.date, false)}<span class="sr"> {year}</span></strong>
           <span>{t.reason}</span>
         </a>
       </li>

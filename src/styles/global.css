@@ -59,7 +59,15 @@ h3 { font-size: 1.1rem; margin: 1.2em 0 .4em; }
 .site-header nav { display: flex; gap: 4px; flex-wrap: wrap; }
 .site-header nav a { padding: 10px 10px; text-decoration: none; color: var(--text); font-size: .95rem; border-radius: 8px; }
 .site-header nav a:hover { background: var(--bg); }
-@media (max-width: 520px) { .logo span { display: none; } }
+@media (max-width: 520px) {
+  .logo span { display: none; }
+  /* one compact row: logo + menu; the menu scrolls sideways if it does not fit (small Android) */
+  .bar { flex-wrap: nowrap; gap: 6px; }
+  .logo { flex: none; }
+  .site-header nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 0; margin-right: -12px; padding-right: 12px; }
+  .site-header nav::-webkit-scrollbar { display: none; }
+  .site-header nav a { flex: none; white-space: nowrap; padding: 12px 8px; font-size: .92rem; }
+}
 
 .crumbs { font-size: .88rem; color: var(--muted); padding-top: 14px; display: flex; gap: 6px; flex-wrap: wrap; }
 .crumbs a { color: var(--muted); }
@@ -208,3 +216,20 @@ ul.inline li + li { border-left: 1px solid var(--line); margin-left: 10px; paddi
 .verified { margin-top: 10px; }
 .btn-ics { display: inline-block; margin-top: 6px; padding: 6px 12px; border: 1px solid var(--accent); border-radius: 999px; text-decoration: none; font-weight: 600; }
 .btn-ics::before { content: "📅 "; }
+
+/* mobile tap targets (WCAG 2.5.8: at least 24×24 px) and readable small text */
+@media (max-width: 520px) {
+  .crumbs a, .site-footer li a, .tbl th[scope="row"] a, ul.inline li a, .month h3 a, .legal-links a {
+    display: inline-block; padding-block: 4px; min-height: 24px; min-width: 24px;
+  }
+  .post-list h3 a, .more-link a { display: inline-block; padding-block: 3px; }
+  .site-footer li { padding: 1px 0; }
+  .tbl th { font-size: .78rem; }
+  .cal { font-size: .75rem; }
+}
+/* tables whose row headers are labels: let the label wrap, keep the dates on one line */
+.tbl.wrap-th th[scope="row"] { white-space: normal; }
+.tbl.wrap-th td { white-space: nowrap; }
+/* footer legal links wrap on phones: use spacing instead of divider lines (a wrapped row must not start with a divider) */
+ul.legal-links { gap: 2px 18px; }
+ul.legal-links li + li { border-left: 0; margin-left: 0; padding-left: 0; }

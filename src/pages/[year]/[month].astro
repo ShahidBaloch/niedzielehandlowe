@@ -98,7 +98,7 @@ const title = trading.length
         <tr>
           <th scope="row"><strong>{formatPL(s.date)}</strong></th>
           <td><span class={`tag ${s.trading ? 'yes' : 'no'}`}>{s.trading ? 'TAK' : 'NIE'}</span></td>
-          <td>{s.reason}</td>
+          <td>{s.trading ? s.reason.replace(/^niedziela /, '') : s.reason.includes('– święto') ? `święto: ${s.reason.split(' – ')[0]}` : 'zakaz handlu'}</td>
         </tr>
       ))}
     </tbody>

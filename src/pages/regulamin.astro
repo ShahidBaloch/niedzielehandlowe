@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, LEGAL_UPDATED } from '../lib/seo';
+import { formatPL } from '../lib/trading';
+---
+<Base
+  title="Regulamin serwisu – NiedzieleHandlowe.com.pl"
+  description="Regulamin serwisu NiedzieleHandlowe.com.pl: zasady korzystania ze strony, wymagania techniczne, prawa autorskie do treści i infografik oraz reklamacje."
+  crumbs={[{ name: 'Regulamin', url: '/regulamin' }]}
+>
+  <h1>Regulamin serwisu</h1>
+  <p class="small muted">Obowiązuje od <time datetime={LEGAL_UPDATED}>{formatPL(LEGAL_UPDATED)}</time>.</p>
+  <p class="lead">
+    Regulamin określa zasady korzystania z serwisu {SITE.name}. Jest to regulamin świadczenia usług drogą elektroniczną
+    w rozumieniu ustawy z dnia 18 lipca 2002 r. o świadczeniu usług drogą elektroniczną.
+  </p>
+
+  <h2>§ 1. Usługodawca</h2>
+  <p>
+    Serwis prowadzi <strong>{SITE.operator}</strong> (dalej: „usługodawca”). Kontakt: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+  </p>
+
+  <h2>§ 2. Usługi</h2>
+  <ol>
+    <li>Serwis udostępnia bezpłatnie informacje o niedzielach handlowych, świętach i zasadach ograniczenia handlu w Polsce, w tym kalendarze, odpowiedź „czy dziś / jutro sklepy są otwarte”, sprawdzarkę dat, artykuły oraz pliki do pobrania (kalendarz .ics, infografiki).</li>
+    <li>Korzystanie z serwisu nie wymaga rejestracji ani podawania danych. Umowa o świadczenie usług zostaje zawarta z chwilą otwarcia strony i rozwiązana z chwilą jej opuszczenia.</li>
+    <li>Serwis nie sprzedaje towarów ani usług i nie pośredniczy w sprzedaży.</li>
+  </ol>
+
+  <h2>§ 3. Wymagania techniczne</h2>
+  <p>
+    Do korzystania z serwisu wystarczy urządzenie z dostępem do internetu i aktualną przeglądarką internetową. Odpowiedź „na żywo”
+    i sprawdzarka dat wymagają włączonej obsługi JavaScriptu; pozostałe treści są dostępne także bez niego. Do zaimportowania pliku
+    .ics potrzebny jest program lub aplikacja kalendarza obsługująca ten format.
+  </p>
+
+  <h2>§ 4. Zasady korzystania</h2>
+  <ol>
+    <li>Z serwisu można korzystać w sposób zgodny z prawem i dobrymi obyczajami.</li>
+    <li>Zabronione jest podejmowanie działań, które mogą zakłócić działanie serwisu, w tym przeciążanie go zautomatyzowanymi zapytaniami.</li>
+    <li>Użytkownik nie zamieszcza w serwisie żadnych treści, dlatego nie dotyczy go obowiązek moderacji ani zakaz dostarczania treści bezprawnych w ramach serwisu.</li>
+  </ol>
+
+  <h2>§ 5. Prawa autorskie</h2>
+  <ol>
+    <li>Teksty, układ stron, infografiki i kod serwisu są chronione prawem autorskim i należą do usługodawcy.</li>
+    <li>Infografiki z datami niedziel handlowych oraz krótkie fragmenty tekstów możesz udostępniać i publikować pod warunkiem podania źródła z aktywnym linkiem do {SITE.name}.</li>
+    <li>Kopiowanie całych artykułów lub stron bez zgody usługodawcy jest zabronione.</li>
+    <li>Nazwy i znaki towarowe sieci handlowych należą do ich właścicieli i są używane wyłącznie w celach informacyjnych.</li>
+  </ol>
+
+  <h2>§ 6. Charakter informacji i odpowiedzialność</h2>
+  <p>
+    Informacje w serwisie mają charakter wyłącznie informacyjny i nie stanowią porady prawnej. Daty są wyliczane na podstawie
+    przepisów i regularnie weryfikowane, ale godziny otwarcia konkretnych sklepów ustalają ich właściciele. Szczegółowe ograniczenia
+    odpowiedzialności opisują <a href="/zastrzezenia">zastrzeżenia prawne</a>. Postanowienia regulaminu nie wyłączają ani nie ograniczają
+    odpowiedzialności usługodawcy w zakresie, w jakim nie pozwalają na to bezwzględnie obowiązujące przepisy prawa, w szczególności
+    przepisy chroniące konsumentów.
+  </p>
+
+  <h2>§ 7. Reklamacje</h2>
+  <p>
+    Uwagi i reklamacje dotyczące działania serwisu, w tym zgłoszenia błędnych informacji, można wysyłać na adres
+    {' '}<a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Zgłoszenie powinno zawierać adres strony i opis problemu. Odpowiadamy
+    w ciągu 14 dni od otrzymania zgłoszenia.
+  </p>
+
+  <h2>§ 8. Dane osobowe</h2>
+  <p>Zasady przetwarzania danych osobowych opisuje <a href="/polityka-prywatnosci">polityka prywatności</a>. Serwis nie używa plików cookies.</p>
+
+  <h2>§ 9. Postanowienia końcowe</h2>
+  <ol>
+    <li>Usługodawca może zmienić regulamin, np. z powodu zmiany przepisów lub zakresu usług. Zmiany obowiązują od daty podanej na górze strony.</li>
+    <li>W sprawach nieuregulowanych stosuje się prawo polskie. Konsument może skorzystać z pozasądowych sposobów rozpatrywania sporów, np. z pomocy miejskiego lub powiatowego rzecznika konsumentów.</li>
+    <li>Pytania dotyczące regulaminu możesz kierować przez stronę <a href="/kontakt">kontakt</a>.</li>
+  </ol>
+</Base>

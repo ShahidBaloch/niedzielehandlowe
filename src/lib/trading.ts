@@ -86,12 +86,16 @@ export function formatLongPL(s: ISODate): string {
   return `${WEEKDAYS[weekday(s)]}, ${formatPL(s)}`;
 }
 
+// Creating an Intl.DateTimeFormat is expensive on slow phones, so build it once and reuse it.
+let warsawFmt: Intl.DateTimeFormat | undefined;
+
 /** Today's date in Poland (Europe/Warsaw), independent of the device time zone. */
 export function todayInPoland(now: Date = new Date()): ISODate {
   // formatToParts does not depend on any locale's date layout.
-  const parts = new Intl.DateTimeFormat('en-US', {
+  warsawFmt ??= new Intl.DateTimeFormat('en-US', {
     timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit',
-  }).formatToParts(now);
+  });
+  const parts = warsawFmt.formatToParts(now);
   const get = (type: string) => parts.find((p) => p.type === type)!.value;
   return `${get('year')}-${get('month')}-${get('day')}`;
 }

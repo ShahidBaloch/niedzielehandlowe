@@ -24,7 +24,7 @@ const yearsLabel = years.join(' i ');
 
   {years.map((y) => (
     <>
-      <h2 id={`rok-${y}`}>Kalendarz niedziel handlowych {y}</h2>
+      <h2 id={`rok-${y}`}>{y}: kalendarz niedziel handlowych miesiąc po miesiącu</h2>
       <p>
         W {y} r. jest {tradingSundays(y).length} niedziel handlowych: {tradingSundays(y).map((t) => formatPL(t.date, false)).join(', ')}.
         Świąt z zakazem handlu jest {holidays(y).length}. <a href={yearUrl(y)}>Lista z wyjaśnieniem →</a>

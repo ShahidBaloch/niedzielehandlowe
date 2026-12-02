@@ -12,6 +12,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { YEARS, tradingSundays, formatPL, WEEKDAYS, weekday } from '../src/lib/trading.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
+// Only 480px is worth it: at 720/960px the downscaled text compresses worse than the 1200px lossless file (~20 KB).
+const SRCSET_WIDTHS = [480]; // keep in sync with the <img srcset> on year pages
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
   .find((p) => existsSync(p));
 if (!CHROME) throw new Error('Google Chrome not found');
@@ -45,8 +47,15 @@ for (const y of YEARS) {
   </body></html>`, join(ROOT, 'public', 'images', `niedziele-handlowe-${y}.png`), 1200, 630);
   const webp = join(ROOT, 'public', 'images', `niedziele-handlowe-${y}.webp`);
   // Lossless is the smallest option for flat text graphics (~20 KB vs ~60 KB PNG) and keeps the text sharp.
-  await sharp(join(ROOT, 'public', 'images', `niedziele-handlowe-${y}.png`)).webp({ lossless: true, effort: 6 }).toFile(webp);
+  const png = join(ROOT, 'public', 'images', `niedziele-handlowe-${y}.png`);
+  await sharp(png).webp({ lossless: true, effort: 6 }).toFile(webp);
   console.log('wrote', webp);
+  // Smaller copy for srcset on small screens (lossy q75 ≈ 10 KB).
+  for (const w of SRCSET_WIDTHS) {
+    const out = join(ROOT, 'public', 'images', `niedziele-handlowe-${y}-${w}.webp`);
+    await sharp(png).resize({ width: w }).webp({ quality: 75, effort: 6 }).toFile(out);
+    console.log('wrote', out);
+  }
 }
 
 shot(`<!doctype html><html><head><style>html,body{margin:0;width:512px;height:512px;background:transparent}svg{width:512px;height:512px;display:block}</style></head><body>${LOGO}</body></html>`,

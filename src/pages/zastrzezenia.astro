@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE, LEGAL_UPDATED, DATES_VERIFIED } from '../lib/seo';
+import { formatPL } from '../lib/trading';
+---
+<Base
+  title="Zastrzeżenia prawne – NiedzieleHandlowe.com.pl"
+  description="Zastrzeżenia prawne NiedzieleHandlowe.com.pl: informacje nie są poradą prawną, godziny sklepów ustalają sieci, a nazwy sklepów należą do ich właścicieli."
+  crumbs={[{ name: 'Zastrzeżenia prawne', url: '/zastrzezenia' }]}
+>
+  <h1>Zastrzeżenia prawne</h1>
+  <p class="small muted">Obowiązują od <time datetime={LEGAL_UPDATED}>{formatPL(LEGAL_UPDATED)}</time>.</p>
+  <p class="lead">
+    {SITE.name} to niezależny serwis informacyjny. Staramy się, żeby każda data była poprawna, ale prosimy o przeczytanie
+    poniższych zastrzeżeń, zanim oprzesz na nich ważną decyzję.
+  </p>
+
+  <h2>To nie jest porada prawna</h2>
+  <p>
+    Opisy przepisów, wyjątków od zakazu handlu i kar mają charakter ogólny i informacyjny. Nie zastępują porady prawnika ani
+    stanowiska organów państwa. Jeśli prowadzisz sklep albo pracujesz w handlu i masz wątpliwości, czy dany przepis dotyczy Twojej
+    sytuacji, skontaktuj się z prawnikiem lub z Państwową Inspekcją Pracy. Rozstrzygające znaczenie ma zawsze aktualny tekst ustawy
+    opublikowany w <a href="https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20180000305" rel="noopener">Internetowym Systemie Aktów Prawnych</a>.
+  </p>
+
+  <h2>Skąd pochodzą daty</h2>
+  <p>
+    Daty niedziel handlowych i świąt wylicza program na podstawie ustawy o ograniczeniu handlu w niedziele i święta oraz ustawy
+    o dniach wolnych od pracy. Ostatni raz sprawdziliśmy wyliczenia z tekstem jednolitym ustawy i publikowanymi wykazami
+    {' '}<time datetime={DATES_VERIFIED}>{formatPL(DATES_VERIFIED)}</time>. Jeżeli przepisy się zmienią, a my nie zdążymy zaktualizować
+    serwisu, pierwszeństwo mają przepisy. Sposób liczenia dat opisujemy na stronie <a href="/o-serwisie">o serwisie i metodologii</a>.
+  </p>
+
+  <h2>Daty na przyszłe lata</h2>
+  <p>
+    Terminy na kolejne lata wyliczamy według przepisów obowiązujących dzisiaj. Sejm może jednak zmienić ustawę – tak było
+    na przykład z Wigilią, która od 2025 roku jest dniem wolnym od pracy. Dlatego daty na lata, które jeszcze nie nadeszły, traktuj
+    jako prognozę zgodną z aktualnym prawem, a nie gwarancję. Gdy przepisy się zmieniają, aktualizujemy wyliczenia i opisujemy zmianę
+    w poradniku o zakazie handlu. Strony lat dodajemy z wyprzedzeniem, ale zawsze po sprawdzeniu, czy nie zapowiedziano nowelizacji.
+  </p>
+
+  <h2>Godziny otwarcia sklepów</h2>
+  <p>
+    Informacja, że dana niedziela jest handlowa, oznacza tylko, że prawo pozwala wtedy na handel. Nie oznacza, że każdy sklep będzie
+    otwarty ani że będzie działał w określonych godzinach. O tym decyduje każda sieć i każdy sklep. Opisy sieci na naszych stronach
+    przedstawiają ogólne zasady, a nie godziny konkretnych placówek – te sprawdzaj w oficjalnych kanałach sprzedawcy.
+  </p>
+
+  <h2>Nazwy sklepów i znaki towarowe</h2>
+  <p>
+    Serwis nie jest powiązany z żadną siecią handlową, nie jest przez nie sponsorowany i nie działa w ich imieniu. Nazwy takie jak
+    Biedronka, Lidl, Żabka, Kaufland czy IKEA są znakami towarowymi ich właścicieli i występują w serwisie wyłącznie po to, aby
+    opisać, czy sklepy tych sieci są otwarte w niedziele. Nie używamy logotypów sieci.
+  </p>
+
+  <h2>Linki zewnętrzne</h2>
+  <p>
+    Linkujemy do stron, które uważamy za wiarygodne źródła, przede wszystkim do oficjalnych publikacji aktów prawnych. Nie odpowiadamy
+    za treść i dostępność stron prowadzonych przez inne podmioty.
+  </p>
+
+  <h2>Odpowiedzialność</h2>
+  <p>
+    Dokładamy starań, aby informacje były aktualne i poprawne, jednak w granicach dopuszczalnych przez prawo nie odpowiadamy za skutki
+    decyzji podjętych wyłącznie na ich podstawie, np. za niezrealizowane zakupy w dniu, w którym sklep był zamknięty. Nie wyłącza to
+    odpowiedzialności, której zgodnie z prawem wyłączyć nie można. Zasady korzystania z serwisu opisuje <a href="/regulamin">regulamin</a>.
+  </p>
+
+  <h2>Zauważyłeś błąd?</h2>
+  <p>
+    Napisz do nas przez stronę <a href="/kontakt">kontakt</a> albo bezpośrednio na <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+    Każde zgłoszenie sprawdzamy i poprawiamy treść, jeśli to konieczne.
+  </p>
+</Base>

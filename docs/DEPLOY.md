@@ -82,3 +82,17 @@ Titles, meta descriptions and "najbliższa niedziela handlowa" in the static HTM
 - Every autumn, check gov.pl / isap.sejm.gov.pl for any change to the trading-Sunday law. If the rules change, edit `src/lib/trading.ts`, which is the only place they live.
 - Year pages are fixed to 2025–2027 (`YEARS` in `src/lib/trading.ts`). Add 2028 there by hand when you decide to.
 - After re-checking dates against the act and published lists, update `DATES_VERIFIED` in `src/lib/seo.ts` (shown on year pages).
+
+## Contact e-mail (Cloudflare Email Routing)
+
+The Contact page, privacy policy, terms and Organization schema show `kontakt@niedzielehandlowe.com.pl`
+(`SITE.email` in `src/lib/seo.ts`). It only receives mail after you turn on forwarding:
+
+1. Cloudflare dashboard → the domain → **Email** → **Email Routing** → **Get started**.
+2. Let Cloudflare add the MX and SPF (TXT) records it proposes.
+3. **Routing rules** → **Create address**: custom address `kontakt`, action *Send to an email*, destination = your own inbox.
+4. Confirm the verification e-mail Cloudflare sends to that inbox.
+5. Send a test message to kontakt@niedzielehandlowe.com.pl.
+
+To publish a different address instead, change `SITE.email` (one place) and rebuild. The site operator name is `SITE.operator`;
+the date on the legal pages is `LEGAL_UPDATED` – change it whenever you edit regulamin, polityka prywatności or zastrzeżenia.

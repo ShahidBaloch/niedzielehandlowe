@@ -6,7 +6,14 @@ export const SITE = {
   lang: 'pl',
   /** Updated automatically at every build – in Polish time (builds run just after midnight in Poland). */
   buildDate: todayInPoland(),
+  /** Site operator (administrator danych in the privacy policy). */
+  operator: 'Muhammad Shahid',
+  /** Public contact address – needs Cloudflare Email Routing on the domain (see docs/DEPLOY.md). */
+  email: 'kontakt@niedzielehandlowe.com.pl',
 };
+
+/** Date the legal pages (regulamin, polityka prywatności, zastrzeżenia) were last changed. */
+export const LEGAL_UPDATED = '2026-12-02';
 
 /** Set by hand after re-checking the computed dates against the act and published lists. Never bump it without checking. */
 export const DATES_VERIFIED = '2026-12-02';
@@ -37,6 +44,19 @@ export const organizationLd = () => ({
   name: SITE.name,
   url: SITE.url,
   logo: { '@type': 'ImageObject', url: `${SITE.url}/logo-512.png`, width: 512, height: 512 },
+  email: SITE.email,
+  founder: { '@type': 'Person', name: SITE.operator },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SITE.email, availableLanguage: ['pl', 'en'] },
+});
+
+/** AboutPage / ContactPage markup for the about and contact pages. */
+export const pageTypeLd = (type: 'AboutPage' | 'ContactPage', url: string, name: string) => ({
+  '@context': 'https://schema.org',
+  '@type': type,
+  url: `${SITE.url}${url}`,
+  name,
+  inLanguage: 'pl-PL',
+  isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.url },
 });
 
 export const websiteLd = () => ({

@@ -30,11 +30,12 @@ const faq = [
   <h2>Ile jest dni bez zakupów w roku?</h2>
   <table class="tbl">
     <caption class="sr">Dni wolne od handlu: podsumowanie roczne</caption>
-    <thead><tr><th scope="col">Rok</th><th scope="col">Niedziele w roku</th><th scope="col">Niedziele handlowe</th><th scope="col">Święta poza niedzielą</th><th scope="col">Razem dni bez zakupów</th></tr></thead>
+    <thead><tr><th scope="col">Liczba dni</th>{years.map((yr) => <th scope="col">{yr}</th>)}</tr></thead>
     <tbody>
-      {years.map((yr) => { const s = stats(yr); return (
-        <tr><th scope="row">{yr}</th><td>{s.sundays}</td><td>{s.trading}</td><td>{s.weekdayHolidays}</td><td><strong>{s.total}</strong></td></tr>
-      ); })}
+      <tr><th scope="row">Niedziele w roku</th>{years.map((yr) => <td>{stats(yr).sundays}</td>)}</tr>
+      <tr><th scope="row">Niedziele handlowe</th>{years.map((yr) => <td>{stats(yr).trading}</td>)}</tr>
+      <tr><th scope="row">Święta poza niedzielą</th>{years.map((yr) => <td>{stats(yr).weekdayHolidays}</td>)}</tr>
+      <tr><th scope="row">Razem dni bez zakupów</th>{years.map((yr) => <td><strong>{stats(yr).total}</strong></td>)}</tr>
     </tbody>
   </table>
   <p>

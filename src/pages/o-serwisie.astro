@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { SITE } from '../lib/seo';
+import { SITE, pageTypeLd } from '../lib/seo';
 ---
 <Base
   title="O serwisie i metodologii – NiedzieleHandlowe.com.pl"
   description="Jak wyliczamy niedziele handlowe: podstawa prawna, zasady, źródła i aktualizacje serwisu NiedzieleHandlowe.com.pl."
   crumbs={[{ name: 'O serwisie', url: '/o-serwisie' }]}
+  jsonLd={[pageTypeLd('AboutPage', '/o-serwisie', 'O serwisie i metodologii')]}
 >
   <h1>O serwisie</h1>
   <p class="lead">{SITE.name} to niezależny serwis, który w prosty sposób odpowiada na pytanie, czy dana niedziela jest handlowa.</p>
@@ -34,7 +35,7 @@ import { SITE } from '../lib/seo';
   <h2>Aktualizacje</h2>
   <p>
     Serwis jest automatycznie przebudowywany każdego dnia, dlatego daty „najbliższej niedzieli” i podsumowania są zawsze aktualne.
-    Strony kolejnych lat pojawiają się automatycznie. Jeśli przepisy się zmienią, zaktualizujemy zasady wyliczania dat i opiszemy
+    Strony kolejnych lat dodajemy, gdy zbliża się nowy rok. Jeśli przepisy się zmienią, zaktualizujemy zasady wyliczania dat i opiszemy
     zmianę na stronie o zakazie handlu.
   </p>
 
@@ -50,12 +51,22 @@ import { SITE } from '../lib/seo';
   <h2>Dokładność danych</h2>
   <p>
     Każda data w serwisie wynika z tych samych reguł, więc strona roku, strona miesiąca, kalendarz i odpowiedź „na żywo” zawsze
-    są ze sobą zgodne. Przed publikacją porównaliśmy wyliczenia z datami ogłaszanymi dla lat 2024–2026. Mimo to zawsze warto
+    są ze sobą zgodne. Wyliczenia porównaliśmy z tekstem jednolitym ustawy (Dz.U. 2025 poz. 301) oraz z datami publikowanymi dla lat 2024–2027. Mimo to zawsze warto
     sprawdzić godziny otwarcia konkretnego sklepu u sprzedawcy, bo te ustala każda sieć samodzielnie. Jeżeli zauważysz rozbieżność między naszymi informacjami a stanem faktycznym, potraktuj jako rozstrzygające komunikaty sprzedawcy i aktualny tekst ustawy.
   </p>
 
-  <h2>Prywatność</h2>
-  <p>Serwis nie używa plików cookies, nie śledzi użytkowników i nie ładuje skryptów firm trzecich.</p>
-  <h2>Zastrzeżenie</h2>
-  <p>Treści mają charakter informacyjny. Serwis nie jest powiązany z żadną siecią handlową; nazwy sklepów służą wyłącznie celom informacyjnym. Godziny otwarcia sprawdzaj u sprzedawcy.</p>
+  <h2>Kto prowadzi serwis</h2>
+  <p>
+    Serwis prowadzi <strong>{SITE.operator}</strong>. Zaczęło się od prostego problemu: co tydzień to samo pytanie, czy w niedzielę da się
+    zrobić zakupy, i odpowiedzi rozrzucone po artykułach pełnych reklam. Dlatego postawiliśmy na jedną rzecz: szybką i sprawdzoną odpowiedź.
+    Serwis jest niezależny – nie współpracuje z sieciami handlowymi, nie publikuje reklam i nie jest sponsorowany. Uwagi i zgłoszenia błędów
+    przyjmujemy przez stronę <a href="/kontakt">kontakt</a>.
+  </p>
+
+  <h2>Prywatność i zasady</h2>
+  <p>
+    Serwis nie używa plików cookies, nie śledzi użytkowników i nie ładuje skryptów firm trzecich – szczegóły w
+    {' '}<a href="/polityka-prywatnosci">polityce prywatności</a>. Zasady korzystania ze strony opisuje <a href="/regulamin">regulamin</a>,
+    a ograniczenia odpowiedzialności i informacje o znakach towarowych – <a href="/zastrzezenia">zastrzeżenia prawne</a>.
+  </p>
 </Base>

@@ -69,6 +69,8 @@ const faq = [
 
   <figure class="infographic">
     <img src={`/images/niedziele-handlowe-${year}.webp`} width="1200" height="630" loading="lazy" decoding="async"
+      srcset={`/images/niedziele-handlowe-${year}-480.webp 480w, /images/niedziele-handlowe-${year}.webp 1200w`}
+      sizes="(max-width: 980px) calc(100vw - 36px), 944px"
       alt={`Niedziele handlowe ${year}: ${fmtList}`} />
     <figcaption>Wszystkie daty {year} na jednej grafice – możesz ją zapisać lub udostępnić.</figcaption>
   </figure>

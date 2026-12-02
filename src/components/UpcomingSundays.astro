@@ -8,7 +8,8 @@ const rows = Array.from({ length: count }, (_, i) => {
   const d = addDays(s, i * 7);
   const t = isTradingSunday(d);
   const h = holidayOn(d);
-  return { d, t, why: t ? t.reason : h ? `${h.name} – święto, sklepy zamknięte` : 'niedziela niehandlowa – sklepy zamknięte' };
+  // short notes: the TAK/NIE tag already says whether shops are open (long notes made every row 3–4 lines tall on phones)
+  return { d, t, why: t ? t.reason.replace(/^niedziela /, '') : h ? `święto: ${h.name}` : 'zakaz handlu' };
 });
 ---
 <table class="tbl">
