@@ -8,7 +8,7 @@ const dec = tradingSundays(y).filter((t) => t.date.slice(5, 7) === '12');
 const eve = iso(y, 12, 24);
 const faq = [
   { q: `Czy sklepy w Wigilię ${y} będą otwarte?`, a: `Nie. ${formatPL(eve)} to ${WEEKDAYS[weekday(eve)]}, ale też dzień ustawowo wolny od pracy, więc obowiązuje zakaz handlu. Otwarte będą tylko miejsca objęte wyjątkami: stacje paliw, apteki i małe sklepy, w których sprzedaje sam właściciel.` },
-  { q: 'Do której były otwarte sklepy w Wigilię przed 2025 rokiem?', a: 'Do 14:00. Tak było do 2024 r. włącznie. Od 2025 r. Wigilia jest wolna od pracy i sklepy nie otwierają się wcale.' },
+  { q: 'Do której były otwarte sklepy w Wigilię przed 2025 rokiem?', a: 'Do 14:00. Tak było do 2024 r. włącznie. Od 2025 r. Wigilia jest wolna od pracy, więc sklepy są zamknięte przez cały dzień – poza miejscami objętymi wyjątkami, jak stacje paliw czy apteki.' },
   { q: 'Czy Żabka jest otwarta w Wigilię?', a: 'Część sklepów tak, bo prowadzą je franczyzobiorcy, a właściciel może stanąć za ladą sam. Każdy sklep decyduje o tym osobno, więc godziny najlepiej sprawdzić w aplikacji sieci albo na drzwiach.' },
   { q: 'Kiedy zrobić świąteczne zakupy?', a: `W ${y} r. masz do dyspozycji niedziele handlowe ${joinPL(dec.map((t) => formatPL(t.date, false)))} oraz wszystkie dni robocze do ${formatPL(iso(y, 12, 23), false)} włącznie.` },
 ];

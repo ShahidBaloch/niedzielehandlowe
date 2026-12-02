@@ -40,7 +40,7 @@ const faq = [
   <p>Sprawdź także następne tygodnie – zielone niedziele to te, w które otwarte są duże sklepy.</p>
   <UpcomingSundays count={6} from={today} />
 
-  <h2>Najbliższe święta – sklepy zamknięte</h2>
+  <h2>Najbliższe święta i dni ze skróconym handlem</h2>
   <p>Zakaz handlu obowiązuje nie tylko w niedziele, ale też w każde święto ustawowo wolne od pracy, nawet w środku tygodnia:</p>
   <ul>
     {upcomingDays.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}</li>)}
