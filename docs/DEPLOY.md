@@ -96,3 +96,16 @@ The Contact page, privacy policy, terms and Organization schema show `kontakt@ni
 
 To publish a different address instead, change `SITE.email` (one place) and rebuild. The site operator name is `SITE.operator`;
 the date on the legal pages is `LEGAL_UPDATED` – change it whenever you edit regulamin, polityka prywatności or zastrzeżenia.
+
+## Live setup (done on 2 December 2026)
+
+- **Worker:** `niedzielehandlowe` in the Cloudflare account (deployed with `npx wrangler deploy`).
+- **Custom domains:** `niedzielehandlowe.com.pl` and `www.niedzielehandlowe.com.pl` (`routes` in `wrangler.jsonc`;
+  Cloudflare creates the DNS records and certificates). The `workers.dev` URL is disabled on purpose (no duplicate site).
+- **Zone:** `niedzielehandlowe.com.pl` on the Free plan. Dynadot parking records (A 185.53.179.149) were removed.
+- **Nameservers to set at Dynadot:** `aria.ns.cloudflare.com` and `johnathan.ns.cloudflare.com`.
+  Turn DNSSEC off at Dynadot before switching (it can be re-enabled in Cloudflare later).
+- **Redirect Rule:** "Redirect from WWW to root" – `https://www.*` → `https://${1}`, 301, query string kept.
+- **SSL/TLS:** Always Use HTTPS on, minimum TLS 1.2. HSTS is sent by `public/_headers`, so the dashboard HSTS stays off.
+- **Daily rebuild (GitHub Actions):** needs repository secrets `CLOUDFLARE_API_TOKEN` (token from the
+  "Edit Cloudflare Workers" template) and `CLOUDFLARE_ACCOUNT_ID`. Create the token yourself in Cloudflare → My Profile → API Tokens.

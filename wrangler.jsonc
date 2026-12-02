@@ -2,6 +2,12 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "niedzielehandlowe",
   "compatibility_date": "2026-12-01",
+  // Custom domains: Cloudflare creates the DNS records and certificates for these automatically.
+  // www is redirected to the apex by a Redirect Rule in the dashboard (see docs/DEPLOY.md).
+  "routes": [
+    { "pattern": "niedzielehandlowe.com.pl", "custom_domain": true },
+    { "pattern": "www.niedzielehandlowe.com.pl", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "html_handling": "drop-trailing-slash",
