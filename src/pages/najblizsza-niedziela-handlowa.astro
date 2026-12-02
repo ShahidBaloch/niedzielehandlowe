@@ -16,7 +16,7 @@ const following = tradingSundays(realYear).concat(tradingSundays(realYear + 1)).
 const faq = [
   { q: 'Kiedy jest najbliższa niedziela handlowa?', a: `Najbliższa niedziela handlowa to ${formatLongPL(nxt.date)} (${nxt.reason}).` },
   { q: 'Kiedy będzie następna niedziela z otwartymi sklepami?', a: `Kolejne terminy: ${following.map((t) => formatPL(t.date)).join(', ')}.` },
-  { q: 'Kiedy wypada niedziela handlowa?', a: 'W ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Bożym Narodzeniem.' },
+  { q: 'Kiedy wypada niedziela handlowa?', a: 'W ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Wigilią Bożego Narodzenia.' },
   { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny. Duże sieci pracują zwykle krócej niż w dni robocze – dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
 ];
 ---
@@ -46,8 +46,8 @@ const faq = [
   <p>
     Terminy wynikają bezpośrednio z ustawy o ograniczeniu handlu w niedziele i święta. Handel jest dozwolony w ostatnią niedzielę
     stycznia (zimowe wyprzedaże), kwietnia, czerwca (początek wakacji) i sierpnia (zakupy przed rokiem szkolnym), a także w niedzielę
-    przed Wielkanocą i w trzy niedziele przed Bożym Narodzeniem. Jeśli ostatnia niedziela miesiąca wypada w święto, sklepy są
-    otwarte tydzień wcześniej.
+    przed Wielkanocą i w trzy niedziele przed Wigilią. Jeśli ostatnia niedziela miesiąca wypada w święto, sklepy są
+    zamknięte, a handlu nie przenosi się na inną niedzielę.
   </p>
   <p>
     Między sierpniem a grudniem jest najdłuższa przerwa – przez wrzesień, październik i listopad wszystkie niedziele są

@@ -23,7 +23,7 @@ const faq = [
   { q: `Ile jest niedziel handlowych w ${year} roku?`,
     a: `W ${year} roku jest ${list.length} niedziel handlowych: ${list.map((t) => formatPL(t.date, false)).join(', ')}.` },
   { q: 'Która niedziela jest handlowa?',
-    a: 'Handlowe są: ostatnia niedziela stycznia, kwietnia, czerwca i sierpnia, niedziela przed Wielkanocą (Niedziela Palmowa) oraz trzy niedziele poprzedzające Boże Narodzenie. Pozostałe niedziele są niehandlowe.' },
+    a: 'Handlowe są: ostatnia niedziela stycznia, kwietnia, czerwca i sierpnia, niedziela przed Wielkanocą (Niedziela Palmowa) oraz trzy niedziele poprzedzające Wigilię Bożego Narodzenia. Pozostałe niedziele są niehandlowe.' },
   { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?',
     a: 'Otwarte mogą być m.in. sklepy, w których za ladą stoi właściciel (np. wiele sklepów Żabka), stacje paliw, apteki, piekarnie, kwiaciarnie, sklepy na dworcach i lotniskach oraz sklepy internetowe. <a href="/sklepy-otwarte-w-niedziele">Pełna lista wyjątków</a>.' },
   { q: 'Czy niedziela, która wypada w święto, może być handlowa?',
@@ -92,10 +92,10 @@ const faq = [
   <ul>
     <li>ostatnią niedzielę <strong>stycznia</strong>, <strong>kwietnia</strong>, <strong>czerwca</strong> i <strong>sierpnia</strong>,</li>
     <li>niedzielę bezpośrednio przed <strong>Wielkanocą</strong> (Niedziela Palmowa),</li>
-    <li>trzy kolejne niedziele przed <strong>Bożym Narodzeniem</strong> (od 2025 r., wcześniej dwie).</li>
+    <li>trzy kolejne niedziele przed <strong>Wigilią</strong> (od 2025 r.; wcześniej dwie niedziele przed Bożym Narodzeniem).</li>
   </ul>
   <p>
-    Jeżeli ostatnia niedziela miesiąca wypada w święto (np. w Wielkanoc), handlowa staje się niedziela wcześniejsza.
+    Jeżeli ostatnia niedziela miesiąca wypada w święto (np. w Wielkanoc), nie jest handlowa i nie przenosi się jej na inny termin.
     Od 2025 roku Wigilia (24 grudnia) jest dniem wolnym od pracy, a sklepy są w tym dniu zamknięte.
     Szczegóły wyliczeń znajdziesz na stronie <a href="/o-serwisie">o serwisie i metodologii</a>.
   </p>

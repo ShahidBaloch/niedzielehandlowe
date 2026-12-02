@@ -75,9 +75,10 @@ Titles, meta descriptions and "najbliższa niedziela handlowa" in the static HTM
 
 ## Yearly maintenance
 
-- **Years where 24 December falls on a Sunday (2028, 2034):** Wigilia is a public holiday, so the site does *not* list it as a trading Sunday
-  and shows only two December dates. Check the official announcement for that year. If the third trading Sunday is moved a week earlier,
-  update the December rule in `src/lib/trading.ts`.
+- **Rules are checked against the consolidated act** (Dz.U. 2025 poz. 301, fetched from the Sejm ELI API
+  `https://api.sejm.gov.pl/eli/acts/DU/2025/301/text.pdf`). Art. 7: three Sundays *before Wigilia* (so in 2028, when 24 Dec is a Sunday,
+  they are 3, 10 and 17 Dec), and a last Sunday of Jan/Apr/Jun/Aug that falls on a holiday is simply not a trading Sunday (no replacement).
 
 - Every autumn, check gov.pl / isap.sejm.gov.pl for any change to the trading-Sunday law. If the rules change, edit `src/lib/trading.ts`, which is the only place they live.
-- Year pages are fixed to 2025–2027 (`YEARS` in `src/lib/trading.ts`). Add 2028 there by hand once its dates are confirmed.
+- Year pages are fixed to 2025–2027 (`YEARS` in `src/lib/trading.ts`). Add 2028 there by hand when you decide to.
+- After re-checking dates against the act and published lists, update `DATES_VERIFIED` in `src/lib/seo.ts` (shown on year pages).

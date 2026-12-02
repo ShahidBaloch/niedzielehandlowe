@@ -53,8 +53,7 @@ export const inMonthPL = (m: number, cap = false) => {
 export const WEEKDAYS = ['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'];
 
 /**
- * Years that get their own pages. Fixed on purpose: 2028 will be added by hand once its
- * dates are officially confirmed (24 Dec 2028 falls on a Sunday – see the note in tradingSundays).
+ * Years that get their own pages. Fixed on purpose; add the next year by hand (the owner decides when).
  */
 export const YEARS: readonly number[] = [2025, 2026, 2027];
 export const LAST_YEAR = YEARS[YEARS.length - 1];
@@ -152,11 +151,6 @@ function lastSundayOf(y: number, m: number): ISODate {
   while (weekday(s) !== 0) s = addDays(s, -1);
   return s;
 }
-function shiftIfHoliday(s: ISODate): ISODate {
-  let d = s;
-  while (holidayOn(d)) d = addDays(d, -7);
-  return d;
-}
 
 const cache = new Map<number, TradingSunday[]>();
 
@@ -164,14 +158,15 @@ export function tradingSundays(y: number): TradingSunday[] {
   const hit = cache.get(y);
   if (hit) return hit;
   const out: TradingSunday[] = [];
-  out.push({ date: shiftIfHoliday(lastSundayOf(y, 1)), reason: 'ostatnia niedziela stycznia' });
+  out.push({ date: lastSundayOf(y, 1), reason: 'ostatnia niedziela stycznia' });
   out.push({ date: addDays(easter(y), -7), reason: 'niedziela przed Wielkanocą (Niedziela Palmowa)' });
-  out.push({ date: shiftIfHoliday(lastSundayOf(y, 4)), reason: 'ostatnia niedziela kwietnia' });
-  out.push({ date: shiftIfHoliday(lastSundayOf(y, 6)), reason: 'ostatnia niedziela czerwca' });
-  out.push({ date: shiftIfHoliday(lastSundayOf(y, 8)), reason: 'ostatnia niedziela sierpnia' });
+  out.push({ date: lastSundayOf(y, 4), reason: 'ostatnia niedziela kwietnia' });
+  out.push({ date: lastSundayOf(y, 6), reason: 'ostatnia niedziela czerwca' });
+  out.push({ date: lastSundayOf(y, 8), reason: 'ostatnia niedziela sierpnia' });
 
-  // Sundays before Christmas (25 Dec), counted backwards from the last Sunday before it.
-  let s = addDays(iso(y, 12, 25), -1);
+  // Art. 7 ust. 1 pkt 1 (from 2025): "kolejne trzy niedziele poprzedzające Wigilię Bożego Narodzenia" – the Sundays
+  // before 24 Dec. Until 2024: two Sundays before the first day of Christmas (25 Dec).
+  let s = addDays(iso(y, 12, y >= 2025 ? 24 : 25), -1);
   while (weekday(s) !== 0) s = addDays(s, -1);
   const count = y >= 2025 ? 3 : 2;
   const dec: TradingSunday[] = [];
@@ -181,10 +176,8 @@ export function tradingSundays(y: number): TradingSunday[] {
   }
   out.push(...dec);
 
-  // A public holiday is never a trading day. This matters from 2025 on, when 24 Dec (Wigilia)
-  // became a holiday: in years where it falls on a Sunday (2028, 2034…) the third pre-Christmas
-  // Sunday is dropped rather than shown as open. NOTE: verify against the official announcement
-  // for such a year – the legislator may instead move it a week earlier.
+  // Art. 7 ust. 2: if the last Sunday of Jan/Apr/Jun/Aug falls on a holiday, the ban applies (art. 5) –
+  // it is NOT moved to another Sunday. Checked against the consolidated text, Dz.U. 2025 poz. 301.
   const allowed = out.filter((t) => !holidayOn(t.date));
 
   // de-duplicate (Palm Sunday can coincide with the last Sunday of April) and sort

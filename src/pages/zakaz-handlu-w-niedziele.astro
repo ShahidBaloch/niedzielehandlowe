@@ -7,7 +7,7 @@ const year = Number(todayInPoland().slice(0, 4));
 const nxt = nextTradingSunday(todayInPoland());
 const faq = [
   { q: 'Od kiedy obowiązuje zakaz handlu w niedziele?', a: 'Ustawa weszła w życie 1 marca 2018 r. Zakaz wprowadzano stopniowo: w 2018 r. handlowe były dwie niedziele w miesiącu, w 2019 r. jedna, a od 2020 r. obowiązuje obecny, najszerszy zakaz.' },
-  { q: 'Jaka jest kara za handel w niedzielę niehandlową?', a: 'Za powierzenie pracownikowi pracy w handlu w dniu objętym zakazem grozi grzywna od 1 000 do 100 000 zł. Uporczywe naruszanie zakazu jest przestępstwem zagrożonym grzywną albo karą ograniczenia wolności.' },
+  { q: 'Jaka jest kara za handel w niedzielę niehandlową?', a: 'Za powierzenie pracownikowi pracy w handlu w dniu objętym zakazem grozi grzywna od 1 000 do 100 000 zł. Tę samą karę przewidziano za handel po 14:00 w Wielką Sobotę. Sprawy rozpatruje sąd w trybie przepisów o wykroczeniach.' },
   { q: 'Czy zakaz handlu dotyczy świąt?', a: 'Tak. Zakaz obejmuje wszystkie dni ustawowo wolne od pracy, nawet jeśli wypadają w tygodniu. Od 2025 r. dotyczy to także Wigilii (24 grudnia).' },
   { q: 'Czy sklepy w Wielką Sobotę są otwarte?', a: 'Tak, ale tylko do godziny 14:00. Do 2024 r. tak samo było w Wigilię – od 2025 r. Wigilia jest dniem wolnym od pracy i sklepy są zamknięte.' },
   { q: 'Czy zakaz handlu obejmuje sklepy internetowe?', a: 'Nie. Sprzedaż przez internet, telefon i korespondencyjnie jest dozwolona przez cały tydzień.' },
@@ -31,16 +31,16 @@ const faq = [
   <ul>
     <li>w ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia,</li>
     <li>w niedzielę bezpośrednio poprzedzającą Wielkanoc,</li>
-    <li>w trzy kolejne niedziele poprzedzające Boże Narodzenie (od 2025 r.; wcześniej dwie).</li>
+    <li>w trzy kolejne niedziele poprzedzające Wigilię Bożego Narodzenia (od 2025 r.; wcześniej dwie niedziele przed Bożym Narodzeniem).</li>
   </ul>
-  <p>Gdy ostatnia niedziela miesiąca wypada w święto, handel jest dozwolony w niedzielę wcześniejszą. Aktualne daty: <a href={yearUrl(siteYear())}>niedziele handlowe {siteYear()}</a>.</p>
+  <p>Gdy ostatnia niedziela stycznia, kwietnia, czerwca lub sierpnia wypada w święto, obowiązuje zakaz handlu – ustawa nie przewiduje niedzieli zastępczej (art. 7 ust. 2). Aktualne daty: <a href={yearUrl(siteYear())}>niedziele handlowe {siteYear()}</a>.</p>
 
   <h2>Najważniejsze wyjątki od zakazu</h2>
   <p>Zakaz nie dotyczy m.in.:</p>
   <ul>
-    <li>placówek, w których handel prowadzi osobiście przedsiębiorca będący osobą fizyczną we własnym imieniu (oraz członkowie jego rodziny),</li>
+    <li>placówek, w których handel prowadzi wyłącznie osobiście przedsiębiorca będący osobą fizyczną, we własnym imieniu i na własny rachunek (może mu nieodpłatnie pomagać najbliższa rodzina),</li>
     <li>stacji paliw, aptek i punktów aptecznych,</li>
-    <li>kwiaciarni oraz placówek, w których przeważa sprzedaż wyrobów piekarskich, cukierniczych i lodów,</li>
+    <li>kwiaciarni oraz piekarni, cukierni i lodziarni, w których przeważa sprzedaż wyrobów piekarniczych i cukierniczych (co najmniej 40% miesięcznego przychodu),</li>
     <li>sprzedaży prasy, biletów komunikacji miejskiej, wyrobów tytoniowych i kuponów gier losowych,</li>
     <li>sklepów na dworcach, lotniskach, w portach, w hotelach, zakładach leczniczych i strefach wolnocłowych,</li>
     <li>placówek pocztowych spełniających ustawowe warunki,</li>
