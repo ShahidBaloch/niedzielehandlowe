@@ -9,8 +9,10 @@ import { todayInPoland, nextTradingSunday, formatPL, formatLongPL, holidays, sho
 const today = todayInPoland();
 const year = Number(today.slice(0, 4));
 const nxt = nextTradingSunday(today);
-const upcomingHol = [...holidays(year), ...holidays(year + 1)].filter((h) => h.date > today).slice(0, 4);
-const upcomingShort = [...shortDays(year), ...shortDays(year + 1)].filter((h) => h.date > today).slice(0, 1);
+// Next closed / short days in date order, so no holiday is skipped (e.g. 6 January before Wielka Sobota).
+const upcomingDays = [...holidays(year), ...holidays(year + 1), ...shortDays(year), ...shortDays(year + 1)]
+  .filter((h) => h.date > today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
+const upcomingHol = upcomingDays.filter((h) => !h.name.includes('do 14:00'));
 const faq = [
   { q: 'Czy jutro jest niedziela handlowa?', a: `Odpowiedź na górze strony aktualizuje się codziennie o północy czasu polskiego. Najbliższa niedziela z otwartymi sklepami to ${formatLongPL(nxt.date)}.` },
   { q: 'Czy w sobotę sklepy są dłużej otwarte?', a: 'Godziny sobotnie ustala każda sieć. Wydłużone godziny w sobotę zdarzają się głównie przed świętami i w grudniu – sprawdź wyszukiwarkę sklepów swojej sieci.' },
@@ -41,8 +43,7 @@ const faq = [
   <h2>Najbliższe święta – sklepy zamknięte</h2>
   <p>Zakaz handlu obowiązuje nie tylko w niedziele, ale też w każde święto ustawowo wolne od pracy, nawet w środku tygodnia:</p>
   <ul>
-    {upcomingHol.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}</li>)}
-    {upcomingShort.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}</li>)}
+    {upcomingDays.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}</li>)}
   </ul>
 
   <h2>Gdy jutro nie jest niedziela handlowa – co jest otwarte?</h2>

@@ -10,7 +10,7 @@ const faq = [
   { q: `Czy sklepy w Wigilię ${y} będą otwarte?`, a: `Nie. ${formatPL(eve)} to ${WEEKDAYS[weekday(eve)]}, ale też dzień ustawowo wolny od pracy, więc obowiązuje zakaz handlu. Otwarte będą tylko miejsca objęte wyjątkami: stacje paliw, apteki i małe sklepy, w których sprzedaje sam właściciel.` },
   { q: 'Do której były otwarte sklepy w Wigilię przed 2025 rokiem?', a: 'Do 14:00. Tak było do 2024 r. włącznie. Od 2025 r. Wigilia jest wolna od pracy i sklepy nie otwierają się wcale.' },
   { q: 'Czy Żabka jest otwarta w Wigilię?', a: 'Część sklepów tak, bo prowadzą je franczyzobiorcy, a właściciel może stanąć za ladą sam. Każdy sklep decyduje o tym osobno, więc godziny najlepiej sprawdzić w aplikacji sieci albo na drzwiach.' },
-  { q: 'Kiedy zrobić świąteczne zakupy?', a: `W ${y} r. masz do dyspozycji niedziele handlowe ${joinPL(dec.map((t) => formatPL(t.date, false)))} grudnia i wszystkie dni robocze do ${formatPL(iso(y, 12, 23), false)} włącznie.` },
+  { q: 'Kiedy zrobić świąteczne zakupy?', a: `W ${y} r. masz do dyspozycji niedziele handlowe ${joinPL(dec.map((t) => formatPL(t.date, false)))} oraz wszystkie dni robocze do ${formatPL(iso(y, 12, 23), false)} włącznie.` },
 ];
 ---
 <BlogPost slug="sklepy-w-wigilie" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele i święta: przepisy, wyjątki i kary' }}>
@@ -71,7 +71,7 @@ const faq = [
     w zestawieniu <a href={yearUrl(y)}>niedziele handlowe {y}</a>.
   </p>
   <p>
-    Z doświadczenia: pierwsza grudniowa niedziela jest jeszcze spokojna, więc to dobry dzień na napoje, słodycze, przyprawy
+    Pierwsza grudniowa niedziela jest zwykle spokojniejsza niż kolejne, więc to dobry dzień na napoje, słodycze, przyprawy
     i chemię. Ryby, pieczywo, warzywa i nabiał zostaw na 22–23 grudnia, nawet jeśli trzeba będzie postać w kolejce. Ciasto, pierogi
     czy karpia wiele sklepów i restauracji przyjmuje na zamówienie z odbiorem tuż przed świętami, i to często oszczędza najwięcej
     nerwów. Godziny w ostatnich dniach przed Wigilią każda sieć ustala sama, więc sprawdź je w aplikacji lub na stronie sklepu.

@@ -40,16 +40,24 @@ const faq = [
   <ul>
     <li>placówek, w których handel prowadzi wyłącznie osobiście przedsiębiorca będący osobą fizyczną, we własnym imieniu i na własny rachunek (może mu nieodpłatnie pomagać najbliższa rodzina),</li>
     <li>stacji paliw, aptek i punktów aptecznych,</li>
-    <li>kwiaciarni oraz piekarni, cukierni i lodziarni, w których przeważa sprzedaż wyrobów piekarniczych i cukierniczych (co najmniej 40% miesięcznego przychodu),</li>
-    <li>sprzedaży prasy, biletów komunikacji miejskiej, wyrobów tytoniowych i kuponów gier losowych,</li>
-    <li>sklepów na dworcach, lotniskach, w portach, w hotelach, zakładach leczniczych i strefach wolnocłowych,</li>
+    <li>kwiaciarni, piekarni, cukierni i lodziarni – jeśli sprzedaż kwiatów albo wyrobów piekarniczych i cukierniczych jest ich przeważającą działalnością (co najmniej 40% miesięcznego przychodu),</li>
+    <li>placówek, w których przeważa sprzedaż prasy, biletów komunikacji miejskiej, wyrobów tytoniowych i kuponów gier losowych (również próg 40%),</li>
+    <li>sklepów na dworcach i w portach (w zakresie bezpośredniej obsługi podróżnych), na lotniskach, w hotelach, zakładach leczniczych i strefach wolnocłowych,</li>
     <li>placówek pocztowych spełniających ustawowe warunki,</li>
-    <li>handlu przez internet i sprzedaży na targowiskach przez rolników (płody rolne).</li>
+    <li>sklepów internetowych oraz rolniczego handlu detalicznego (sprzedaż przez rolników żywności z własnej produkcji).</li>
   </ul>
   <p>Zakaz dotyczy handlu, a nie usług – w niedzielę niehandlową mogą działać m.in. restauracje, kina, siłownie, fryzjerzy i myjnie.</p>
 
   <h2>Kary za złamanie zakazu</h2>
   <p>Przedsiębiorcy, który powierza pracownikowi pracę w handlu w dniu objętym zakazem, grozi <strong>grzywna od 1 000 do 100 000 zł</strong>. Przestrzeganie przepisów kontroluje Państwowa Inspekcja Pracy.</p>
+
+  <h2>Praca w handlu w niedzielę – prawa pracownika</h2>
+  <ul>
+    <li>W grudniu, gdy przed Wigilią są trzy niedziele handlowe, jeden pracownik może pracować najwyżej w dwie z nich (art. 7 ust. 1b ustawy).</li>
+    <li>Za pracę w niedzielę pracodawca musi dać inny dzień wolny w ciągu 6 dni przed lub po tej niedzieli, a za pracę w święto – inny dzień wolny w okresie rozliczeniowym (art. 151<sup>11</sup> Kodeksu pracy).</li>
+    <li>Jeśli wolnego dnia za pracę w niedzielę nie da się udzielić w tym czasie, przysługuje dodatek w wysokości 100% wynagrodzenia za każdą godzinę takiej pracy.</li>
+  </ul>
+  <p>W razie naruszeń można zgłosić się do <a href="https://www.pip.gov.pl/" rel="noopener">Państwowej Inspekcji Pracy</a>.</p>
 
   <h2>Święta z zakazem handlu w {year}</h2>
   <ul>{holidays(year).map((h) => <li>{formatLongPL(h.date)} – {h.name}</li>)}</ul>
@@ -58,6 +66,14 @@ const faq = [
   <h2>Zmiany od 2025 roku</h2>
   <p>Na mocy nowelizacji obowiązującej od 2025 r. <strong>Wigilia (24 grudnia) stała się dniem wolnym od pracy</strong>, a liczba niedziel handlowych przed Bożym Narodzeniem wzrosła z dwóch do trzech. Co to oznacza dla zakupów, wyjaśniamy w artykule <a href="/blog/sklepy-w-wigilie">czy sklepy w Wigilię są otwarte</a>, a wcześniejsze etapy opisuje <a href="/blog/historia-zakazu-handlu">historia zakazu handlu w Polsce</a>.</p>
 
+  <h2>Czy przepisy się zmienią?</h2>
+  <p>
+    W Sejmie jest poselski projekt zmian (<a href="https://www.sejm.gov.pl/Sejm10.nsf/PrzebiegProc.xsp?nr=384" rel="noopener">druk nr 384 z 2024 r.</a>),
+    który przewiduje m.in. handel w pierwszą i trzecią niedzielę każdego miesiąca oraz wyższe wynagrodzenie za pracę w niedzielę.
+    Projekt przeszedł pierwsze czytanie, ale <strong>nie jest obowiązującym prawem</strong>. Daty w serwisie wynikają z przepisów, które
+    obowiązują dziś – jeśli zmiany zostaną uchwalone, zaktualizujemy kalendarz.
+  </p>
+
   <Faq items={faq} />
-  <p class="small muted">Ten tekst ma charakter informacyjny i nie stanowi porady prawnej. Aktualny tekst ustawy znajdziesz w <a href="https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20180000305" rel="noopener">Internetowym Systemie Aktów Prawnych (Dz.U. 2018 poz. 305)</a>. Jak na tej podstawie wyliczamy daty, opisujemy na stronie <a href="/o-serwisie">o serwisie i metodologii</a>.</p>
+  <p class="small muted">Ten tekst ma charakter informacyjny i nie stanowi porady prawnej. Ustawę znajdziesz w Internetowym Systemie Aktów Prawnych: <a href="https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20180000305" rel="noopener">tekst pierwotny (Dz.U. 2018 poz. 305)</a> i <a href="https://isap.sejm.gov.pl/isap.nsf/DocDetails.xsp?id=WDU20250000301" rel="noopener">tekst jednolity (Dz.U. 2025 poz. 301)</a>. Jak na tej podstawie wyliczamy daty, opisujemy na stronie <a href="/o-serwisie">o serwisie i metodologii</a>.</p>
 </Base>

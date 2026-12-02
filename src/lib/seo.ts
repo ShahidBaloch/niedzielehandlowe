@@ -92,6 +92,6 @@ export const blogPostingLd = (p: { url: string; headline: string; description: s
   datePublished: p.published,
   dateModified: p.modified,
   image: `${SITE.url}${p.image}`,
-  author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+  author: { '@type': 'Person', name: SITE.operator, url: `${SITE.url}/o-serwisie` },
   publisher: { '@type': 'Organization', name: SITE.name, url: SITE.url, logo: { '@type': 'ImageObject', url: `${SITE.url}/logo-512.png` } },
 });

@@ -1,7 +1,7 @@
 ---
 import Base from './Base.astro';
 import Faq from '../components/Faq.astro';
-import { blogPostingLd, type QA } from '../lib/seo';
+import { SITE, blogPostingLd, type QA } from '../lib/seo';
 import { POSTS, postBySlug, postUrl, postDate } from '../lib/blog';
 
 interface Props {
@@ -20,6 +20,8 @@ const others = POSTS.filter((p) => p.slug !== slug);
   description={post.description}
   crumbs={[{ name: 'Blog', url: '/blog' }, { name: post.h1, url }]}
   faq={faq}
+  ogType="article"
+  articleDates={{ published: post.published, modified: post.modified }}
   jsonLd={[blogPostingLd({ url, headline: post.h1, description: post.description, published: post.published, modified: post.modified, image: '/og-image.png' })]}
 >
   <article class="post">
@@ -27,7 +29,7 @@ const others = POSTS.filter((p) => p.slug !== slug);
     <p class="small muted post-meta">
       Opublikowano <time datetime={post.published}>{postDate(post.published)}</time>
       {post.modified !== post.published && <><span class="sep" aria-hidden="true"> · </span>Zaktualizowano <time datetime={post.modified}>{postDate(post.modified)}</time></>}
-      <span class="sep" aria-hidden="true"> · </span>Redakcja {`NiedzieleHandlowe.com.pl`}
+      <span class="sep" aria-hidden="true"> · </span>Autor: <a href="/o-serwisie">{SITE.operator}</a>
     </p>
     <slot />
     {faq.length > 0 && <Faq items={faq} />}

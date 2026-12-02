@@ -66,7 +66,7 @@ const title = trading.length
 <Base
   title={title}
   description={trading.length
-    ? `${kw}: ${dates}. Sprawdź wszystkie niedziele ${M.gen} ${y}, święta i godziny otwarcia sklepów.`
+    ? `${kw}: ${dates}. Sprawdź wszystkie niedziele ${M.gen} ${y}, święta i to, co jest otwarte.`
     : `${kw}: brak niedzieli handlowej. Najbliższa: ${formatPL(nextAfterMonth.date)}. Sprawdź święta i otwarte sklepy.`}
   crumbs={[{ name: `Niedziele handlowe ${y}`, url: yearUrl(y) }, { name: `${M.cap} ${y}`, url: monthUrl(y, m) }]}
   faq={faq}

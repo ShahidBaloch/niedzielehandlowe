@@ -74,7 +74,7 @@ h3 { font-size: 1.1rem; margin: 1.2em 0 .4em; }
 
 /* answer card */
 .answer { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin: 18px 0; display: grid; gap: 6px; }
-.answer .daynote { margin: 0 0 6px; display: inline-block; justify-self: start; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: .92rem; font-weight: 600; color: var(--text); }
+.answer .daynote { margin: 0 0 6px; display: inline-block; justify-self: start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 5px 12px; font-size: .92rem; font-weight: 600; color: var(--text); line-height: 1.4; }
 .answer .q { margin: 0; font-size: 1rem; color: var(--muted); font-weight: 500; }
 .answer .verdict { font-size: clamp(2.6rem, 11vw, 4.2rem); font-weight: 800; line-height: 1; letter-spacing: -.03em; display: flex; align-items: center; gap: 12px; }
 .answer.yes { border-color: var(--yes); background: var(--yes-bg); }
@@ -233,3 +233,17 @@ ul.inline li + li { border-left: 1px solid var(--line); margin-left: 10px; paddi
 /* footer legal links wrap on phones: use spacing instead of divider lines (a wrapped row must not start with a divider) */
 ul.legal-links { gap: 2px 18px; }
 ul.legal-links li + li { border-left: 0; margin-left: 0; padding-left: 0; }
+
+/* very small phones (≤400px): every menu item visible without sideways scrolling, tables never wider than the screen */
+@media (max-width: 400px) {
+  .wrap { padding: 0 14px; }
+  .bar { gap: 4px; }
+  .logo svg { width: 24px; height: 24px; }
+  .site-header nav a { padding: 12px 5px; font-size: .85rem; }
+  .tbl th, .tbl td { padding: 8px 6px; }
+  .tbl tbody th, .tbl td:first-child { white-space: normal; }
+  .tag { padding: 2px 7px; font-size: .82rem; }
+}
+@media (max-width: 340px) {
+  .site-header nav a { padding: 12px 4px; font-size: .8rem; }
+}

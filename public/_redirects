@@ -1,0 +1,2 @@
+# Some tools still ask for /sitemap.xml – the sitemap index lives at /sitemap-index.xml
+/sitemap.xml /sitemap-index.xml 301
