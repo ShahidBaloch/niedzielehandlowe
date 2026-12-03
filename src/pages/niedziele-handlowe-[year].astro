@@ -48,12 +48,12 @@ const faq = [
   </p>
 
   <div class="live-notes" data-live="year-notes" data-year={year}>
-    {!past && !upcoming && (
-      <p class="note">
-        Najbliższa niedziela handlowa wypada jeszcze wcześniej: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a>{' '}
-        ({nxt.reason}).
-      </p>
-    )}
+    {!past && !upcoming && (nxt.date > `${year}-12-31`
+      ? <p class="note">Wszystkie niedziele handlowe {year} już minęły. Najbliższa: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a> ({nxt.reason}).</p>
+      : <p class="note">
+          Najbliższa niedziela handlowa wypada jeszcze wcześniej: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a>{' '}
+          ({nxt.reason}).
+        </p>)}
     {past && (
       <p class="note">
         Ten rok już się zakończył. Aktualne daty: <a href={yearUrl(siteYear(today))}><strong>niedziele handlowe {siteYear(today)}</strong></a>{" "}

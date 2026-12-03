@@ -157,9 +157,11 @@ export function render(today: ISODate) {
     const link = `<a href="/najblizsza-niedziela-handlowa"><strong>${formatLongPL(nxt.date)}</strong></a>`;
     box.innerHTML = y < realYear
       ? `<p class="note">Ten rok już się zakończył. Aktualne daty: <a href="${yearUrl(year)}"><strong>niedziele handlowe ${year}</strong></a> <span aria-hidden="true">·</span> najbliższa: ${link}.</p>`
-      : y !== nxtY
-        ? `<p class="note">Najbliższa niedziela handlowa wypada jeszcze wcześniej: ${link} (${esc(nxt.reason)}).</p>`
-        : '';
+      : nxtY > y
+        ? `<p class="note">Wszystkie niedziele handlowe ${y} już minęły. Najbliższa: ${link} (${esc(nxt.reason)}).</p>`
+        : nxtY < y
+          ? `<p class="note">Najbliższa niedziela handlowa wypada jeszcze wcześniej: ${link} (${esc(nxt.reason)}).</p>`
+          : '';
   });
 
   // ---- store page: "this Sunday" card --------------------------------------------------------------------------

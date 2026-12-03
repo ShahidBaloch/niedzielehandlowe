@@ -34,7 +34,7 @@ const yearsLabel = years.join(' i ');
   ))}
 
   <h2>Sprawdź konkretny dzień</h2>
-  <DateChecker client:visible initial={todayInPoland()} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
+  <DateChecker client:visible followToday initial={todayInPoland()} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
 
   <h2>Jak czytać kalendarz niedziel handlowych?</h2>
   <ul>

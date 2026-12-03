@@ -48,7 +48,7 @@ const faq = [
 
   <h2>Sprawdź konkretny dzień</h2>
   <p>Chcesz wiedzieć, czy np. 28 grudnia lub inna data jest handlowa? Wybierz dzień z kalendarza:</p>
-  <DateChecker client:visible initial={today} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
+  <DateChecker client:visible followToday initial={today} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
 
   <section data-year-block={year}>
     <h2>Wszystkie daty w {year} roku</h2>
