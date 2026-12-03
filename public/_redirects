@@ -3,5 +3,5 @@
 
 # Pages are served without .html / index.html – answer typed or old variants with a permanent redirect (the asset router alone would answer 307). Order matters: first match wins.
 /index.html / 301
-/*/index.html /:splat 301
+/blog/index.html /blog 301
 /*.html /:splat 301
