@@ -13,7 +13,7 @@ export const SITE = {
 };
 
 /** Date the legal pages (regulamin, polityka prywatności, zastrzeżenia) were last changed. */
-export const LEGAL_UPDATED = '2026-12-02';
+export const LEGAL_UPDATED = '2026-12-03';
 
 /** Set by hand after re-checking the computed dates against the act and published lists. Never bump it without checking. */
 export const DATES_VERIFIED = '2026-12-02';

@@ -5,14 +5,15 @@ import { formatPL } from '../lib/trading';
 ---
 <Base
   title="Polityka prywatności – NiedzieleHandlowe.com.pl"
-  description="Polityka prywatności serwisu NiedzieleHandlowe.com.pl: bez cookies i bez śledzenia. Kto jest administratorem, jakie dane przetwarzamy i jakie masz prawa (RODO)."
+  description="Polityka prywatności serwisu NiedzieleHandlowe.com.pl: Google Analytics, cookies, logi serwera. Kto jest administratorem i jakie masz prawa (RODO)."
   crumbs={[{ name: 'Polityka prywatności', url: '/polityka-prywatnosci' }]}
 >
   <h1>Polityka prywatności</h1>
   <p class="small muted">Obowiązuje od <time datetime={LEGAL_UPDATED}>{formatPL(LEGAL_UPDATED)}</time>.</p>
   <p class="lead">
-    W skrócie: <strong>serwis nie używa plików cookies, nie śledzi odwiedzających i nie ładuje skryptów reklamowych ani analitycznych</strong>.
-    Twoje dane przetwarzamy tylko wtedy, gdy wysyłasz nam e-mail, oraz w zakresie technicznych logów serwera.
+    W skrócie: <strong>serwis korzysta z Google Analytics 4, który zapisuje pliki cookies, aby liczyć odwiedziny</strong>.
+    Nie używamy skryptów reklamowych. Poza statystykami przetwarzamy dane tylko w technicznych logach serwera
+    i wtedy, gdy wysyłasz nam e-mail.
   </p>
 
   <h2>1. Administrator danych</h2>
@@ -24,13 +25,30 @@ import { formatPL } from '../lib/trading';
 
   <h2>2. Przeglądanie serwisu</h2>
   <p>
-    Strony są statyczne. Nie zakładamy kont, nie mamy formularzy, nie zapisujemy niczego w pamięci Twojej przeglądarki
-    (cookies, localStorage) i nie korzystamy z narzędzi analitycznych ani reklamowych. Odpowiedź „czy dziś jest niedziela handlowa”
+    Strony są statyczne. Nie zakładamy kont i nie mamy formularzy. Jedyne pliki cookies to cookies Google Analytics
+    (opisane w punkcie 3); sam serwis nie zapisuje niczego innego w pamięci Twojej przeglądarki. Odpowiedź „czy dziś jest niedziela handlowa”
     i sprawdzarka dat działają w całości w Twojej przeglądarce – wybrana data nie jest nigdzie wysyłana. Plik kalendarza (.ics)
     jest zwykłym plikiem do pobrania, który dodajesz do swojego kalendarza samodzielnie.
   </p>
 
-  <h2>3. Logi serwera (Cloudflare)</h2>
+  <h2>3. Statystyki odwiedzin (Google Analytics 4)</h2>
+  <p>
+    Korzystamy z Google Analytics 4, usługi Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irlandia), aby wiedzieć,
+    ile osób odwiedza serwis i które strony są najczęściej czytane. Skrypt Google Analytics działa tylko na domenie
+    niedzielehandlowe.com.pl. Zapisuje w Twojej przeglądarce pliki cookies (<code>_ga</code> i <code>_ga_*</code>, ważne do 2 lat)
+    i przesyła do Google dane techniczne: adres otwieranej strony, stronę, z której przychodzisz, typ urządzenia i przeglądarki,
+    przybliżoną lokalizację ustaloną na podstawie adresu IP oraz identyfikator cookie. Google Analytics 4 nie zapisuje pełnych
+    adresów IP. Widzimy wyłącznie zbiorcze statystyki – nie ustalamy na ich podstawie tożsamości odwiedzających.
+  </p>
+  <p>
+    Google przetwarza te dane jako podmiot przetwarzający. Jeśli trafiają one poza Europejski Obszar Gospodarczy, odbywa się to
+    na podstawie decyzji Komisji Europejskiej w sprawie EU-US Data Privacy Framework lub standardowych klauzul umownych.
+    Możesz zablokować lub usunąć cookies w ustawieniach przeglądarki albo zainstalować dodatek
+    {' '}<a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics Opt-out</a>. Serwis działa wtedy normalnie.
+    Więcej o tym, jak Google wykorzystuje dane: <a href="https://policies.google.com/technologies/partner-sites?hl=pl" rel="noopener">policies.google.com</a>.
+  </p>
+
+  <h2>4. Logi serwera (Cloudflare)</h2>
   <p>
     Serwis działa na infrastrukturze Cloudflare, Inc., która dostarcza strony i chroni je przed atakami. Przy każdym wejściu na stronę
     serwer automatycznie zapisuje dane techniczne: adres IP, datę i godzinę, adres otwieranej strony, typ przeglądarki oraz kod
@@ -41,7 +59,7 @@ import { formatPL } from '../lib/trading';
     odwiedzających ani do profilowania.
   </p>
 
-  <h2>4. Kontakt e-mail</h2>
+  <h2>5. Kontakt e-mail</h2>
   <p>
     Gdy piszesz na adres {SITE.email}, przetwarzamy Twój adres e-mail, podpis i treść wiadomości, aby odpowiedzieć i ewentualnie
     poprawić treść serwisu. Podstawą jest prawnie uzasadniony interes administratora polegający na prowadzeniu korespondencji
@@ -50,7 +68,7 @@ import { formatPL } from '../lib/trading';
     poczty w Cloudflare i skrzynkę administratora), którzy działają jako podmioty przetwarzające.
   </p>
 
-  <h2>5. Twoje prawa</h2>
+  <h2>6. Twoje prawa</h2>
   <p>W zakresie przewidzianym przez RODO masz prawo do:</p>
   <ul>
     <li>dostępu do swoich danych i otrzymania ich kopii,</li>
@@ -61,21 +79,21 @@ import { formatPL } from '../lib/trading';
   </ul>
   <p>Aby skorzystać z tych praw, napisz na <a href={`mailto:${SITE.email}`}>{SITE.email}</a>. Odpowiemy bez zbędnej zwłoki, najpóźniej w ciągu miesiąca.</p>
 
-  <h2>6. Czego nie robimy</h2>
+  <h2>7. Czego nie robimy</h2>
   <p>
-    Nie sprzedajemy ani nie udostępniamy danych do celów marketingowych, nie wysyłamy newslettera, nie profilujemy i nie podejmujemy
+    Nie sprzedajemy ani nie udostępniamy danych do celów marketingowych, nie wysyłamy newslettera, nie wyświetlamy reklam, nie profilujemy i nie podejmujemy
     wobec nikogo zautomatyzowanych decyzji. Podanie danych w wiadomości jest dobrowolne, ale bez adresu e-mail nie będziemy mogli odpowiedzieć.
   </p>
 
-  <h2>7. Linki do innych stron</h2>
+  <h2>8. Linki do innych stron</h2>
   <p>
     W tekstach linkujemy do zewnętrznych stron, np. do Internetowego Systemu Aktów Prawnych. Po przejściu na taką stronę obowiązują
     zasady prywatności jej właściciela.
   </p>
 
-  <h2>8. Zmiany polityki</h2>
+  <h2>9. Zmiany polityki</h2>
   <p>
-    Jeśli zaczniemy przetwarzać dane w inny sposób (np. dodamy statystyki odwiedzin), najpierw zaktualizujemy ten dokument i datę
+    Jeśli zaczniemy przetwarzać dane w inny sposób, najpierw zaktualizujemy ten dokument i datę
     na górze strony. Pozostałe zasady korzystania z serwisu opisuje <a href="/regulamin">regulamin</a>, a w razie pytań zapraszamy
     na stronę <a href="/kontakt">kontakt</a>.
   </p>

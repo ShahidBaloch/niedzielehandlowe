@@ -33,7 +33,18 @@ export default defineConfig({
   security: {
     csp: {
       algorithm: 'SHA-256',
-      directives: ["default-src 'self'", "img-src 'self' data:", "base-uri 'self'", "form-action 'self'", "object-src 'none'", 'upgrade-insecure-requests'],
+      // Google Analytics 4 hosts are exactly Google's "Google Analytics (without Ads features)" set:
+      // https://developers.google.com/tag-platform/security/guides/csp
+      directives: [
+        "default-src 'self'",
+        "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com",
+        "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "object-src 'none'",
+        'upgrade-insecure-requests',
+      ],
+      scriptDirective: { resources: ["'self'", 'https://www.googletagmanager.com'] },
     },
   },
 });
