@@ -16,3 +16,4 @@ npm run deploy     # build + deploy (needs `npx wrangler login` once)
 - `public/_headers`: security and cache headers.
 - `docs/PLAN.md`: the plan, broken down by role (analyst, UX, architect, UI, security, SEO, content, PM, speed).
 - `docs/DEPLOY.md`: step-by-step setup for Cloudflare, Dynadot and Search Console.
+- `src/layouts/Base.astro`: also loads Google Analytics 4 (`G-TQX4XGHH2C`), only on the production domain.
