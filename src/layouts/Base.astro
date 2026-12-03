@@ -18,10 +18,13 @@ interface Props {
   ogType?: 'website' | 'article';
   /** ISO dates for article:published_time / article:modified_time. */
   articleDates?: { published: string; modified: string };
+  /** Title / meta description templates filled in the browser ({next}, {next-long}, {year}) – the static title stays date-free. */
+  liveTitle?: string;
+  liveDesc?: string;
   /** Set only on pages whose content changes daily. */
   daily?: boolean;
 }
-const { title, description, crumbs = [], faq, jsonLd = [], noindex = false, ogImage = '/og-image.png', ogImageAlt = 'NiedzieleHandlowe.com.pl – czy dziś jest niedziela handlowa?', daily = false, ogType = 'website', articleDates } = Astro.props;
+const { title, description, crumbs = [], faq, jsonLd = [], noindex = false, ogImage = '/og-image.png', ogImageAlt = 'NiedzieleHandlowe.com.pl – czy dziś jest niedziela handlowa?', daily = false, ogType = 'website', articleDates, liveTitle, liveDesc } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '') || '/';
 const canonical = SITE.url + (path === '/' ? '' : path.replace(/\/$/, ''));
 const curYear = siteYear();
@@ -33,7 +36,7 @@ if (crumbs.length) ld.push(breadcrumbLd([{ name: 'Strona główna', url: '/' }, 
 if (faq?.length) ld.push(faqLd(faq));
 ---
 <!doctype html>
-<html lang="pl">
+<html lang="pl" data-live-title={liveTitle} data-live-desc={liveDesc}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -70,7 +73,7 @@ if (faq?.length) ld.push(faqLd(faq));
           <span>Niedziele<b>Handlowe</b></span>
         </a>
         <nav aria-label="Główna nawigacja">
-          <a href={yearUrl(curYear)}>{curYear}</a>
+          <a href={yearUrl(curYear)} data-live="year-link" data-text="{year}">{curYear}</a>
           <a href="/najblizsza-niedziela-handlowa">Najbliższa</a>
           <a href="/kalendarz">Kalendarz</a>
           <a href="/sklepy-otwarte-w-niedziele">Sklepy</a>
@@ -112,8 +115,8 @@ if (faq?.length) ld.push(faqLd(faq));
           </ul>
         </div>
         <div>
-          <h2>Miesiące {curYear}</h2>
-          <ul class="cols">{MONTHS.map((m, i) => <li><a href={monthUrl(curYear, i + 1)}>{m.cap}</a></li>)}</ul>
+          <h2>Miesiące <span data-live="year">{curYear}</span></h2>
+          <ul class="cols" data-live="months">{MONTHS.map((m, i) => <li><a href={monthUrl(curYear, i + 1)}>{m.cap}</a></li>)}</ul>
         </div>
         <div>
           <h2>Sklepy w niedzielę</h2>
@@ -135,8 +138,9 @@ if (faq?.length) ld.push(faqLd(faq));
             <li><a href="/zastrzezenia">Zastrzeżenia prawne</a></li>
           </ul>
         </nav>
-        <p>© {calYear} {SITE.name}</p>
+        <p>© <span data-live="real-year">{calYear}</span> {SITE.name}</p>
       </div>
     </footer>
+    <script>import '../scripts/live.ts';</script>
   </body>
 </html>

@@ -247,3 +247,7 @@ ul.legal-links li + li { border-left: 0; margin-left: 0; padding-left: 0; }
 @media (max-width: 340px) {
   .site-header nav a { padding: 12px 4px; font-size: .8rem; }
 }
+
+/* elements toggled by the live updater */
+[hidden] { display: none !important; }
+.live-notes { display: contents; }

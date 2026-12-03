@@ -18,8 +18,8 @@ const nxt = nextTradingSunday(today);
 const showNextYear = month >= 10 && realYear === year && hasYear(year + 1);
 
 const faq = [
-  { q: 'Czy dzisiaj jest niedziela handlowa?',
-    a: `Odpowiedź na górze strony aktualizuje się automatycznie według czasu polskiego. Najbliższa niedziela handlowa to <strong>${formatPL(nxt.date)}</strong>.` },
+  { q: 'Czy dzisiaj jest niedziela handlowa?', live: true,
+    a: `Odpowiedź na górze strony aktualizuje się automatycznie według czasu polskiego. Najbliższa niedziela handlowa to <strong data-live="next">${formatPL(nxt.date)}</strong>.` },
   { q: `Ile jest niedziel handlowych w ${year} roku?`,
     a: `W ${year} roku jest ${list.length} niedziel handlowych: ${list.map((t) => formatPL(t.date, false)).join(', ')}.` },
   { q: 'Która niedziela jest handlowa?',
@@ -33,12 +33,13 @@ const faq = [
 <Base
   daily
   title="Czy dziś jest niedziela handlowa? Sprawdź na żywo"
-  description={`Czy dziś jest niedziela handlowa? Odpowiedź na żywo, najbliższa data (${formatPL(nxt.date)}), lista na ${year} r. i sklepy otwarte w niedzielę.`}
+  description="Czy dziś jest niedziela handlowa? Odpowiedź na żywo według czasu polskiego, odliczanie do najbliższego terminu, wszystkie daty i otwarte sklepy."
+  liveDesc="Czy dziś jest niedziela handlowa? Odpowiedź na żywo, najbliższa data ({next}), lista na {year} r. i sklepy otwarte w niedzielę."
   faq={faq}
 >
   <h1>Czy dziś jest niedziela handlowa?</h1>
   <LiveStatus client:load mode="today" buildDate={today} />
-  <p class="small muted updated">Dane aktualne na dzień <time datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
+  <p class="small muted updated">Dane aktualne na dzień <time data-live="today" datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
 
   <h2>Najbliższe niedziele – czy sklepy będą otwarte?</h2>
   <p>Tabela pokazuje kolejne sześć niedziel. Zielone oznaczają, że duże sklepy będą otwarte, czerwone – że obowiązuje zakaz handlu.</p>
@@ -49,24 +50,26 @@ const faq = [
   <p>Chcesz wiedzieć, czy np. 28 grudnia lub inna data jest handlowa? Wybierz dzień z kalendarza:</p>
   <DateChecker client:visible initial={today} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
 
-  <h2>Wszystkie daty w {year} roku</h2>
-  <p>W {year} roku jest <strong>{list.length} niedziel handlowych</strong>. Kliknij datę, aby zobaczyć cały miesiąc.</p>
-  <DateChips year={year} />
-  <p><a href={yearUrl(year)}>Wszystkie niedziele handlowe {year} z wyjaśnieniem →</a></p>
+  <section data-year-block={year}>
+    <h2>Wszystkie daty w {year} roku</h2>
+    <p>W {year} roku jest <strong>{list.length} niedziel handlowych</strong>. Kliknij datę, aby zobaczyć cały miesiąc.</p>
+    <DateChips year={year} />
+    <p><a href={yearUrl(year)}>Wszystkie niedziele handlowe {year} z wyjaśnieniem →</a></p>
+  </section>
 
-  {showNextYear && (
-    <>
+  {hasYear(year + 1) && (
+    <section data-year-block={year + 1} data-show-next-from="10" hidden={!showNextYear}>
       <h2>Daty na {year + 1} rok</h2>
       <DateChips year={year + 1} />
       <p><a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1} – szczegóły →</a></p>
-    </>
+    </section>
   )}
 
   <h2>Sprawdź szybko</h2>
   <div class="grid">
     <a class="card" href="/czy-jutro-jest-niedziela-handlowa"><h3>Czy jutro jest niedziela handlowa?</h3><p class="muted">Sprawdź, zanim zaplanujesz zakupy na weekend.</p></a>
-    <a class="card" href="/najblizsza-niedziela-handlowa"><h3>Najbliższa niedziela handlowa</h3><p class="muted">{formatPL(nxt.date)} – odliczanie dni.</p></a>
-    {hasYear(realYear) && <a class="card" href={monthUrl(year, month)}><h3>Ten miesiąc</h3><p class="muted">Wszystkie niedziele miesiąca z odpowiedzią TAK/NIE.</p></a>}
+    <a class="card" href="/najblizsza-niedziela-handlowa"><h3>Najbliższa niedziela handlowa</h3><p class="muted"><span data-live="next">{formatPL(nxt.date)}</span> – odliczanie dni.</p></a>
+    <a class="card" href={monthUrl(year, month)} data-live="month-link" hidden={!hasYear(realYear)}><h3>Ten miesiąc</h3><p class="muted">Wszystkie niedziele miesiąca z odpowiedzią TAK/NIE.</p></a>
     <a class="card" href="/sklepy-otwarte-w-niedziele"><h3>Jakie sklepy są otwarte?</h3><p class="muted">Żabka, stacje paliw, apteki i inne wyjątki.</p></a>
     <a class="card" href="/kalendarz"><h3>Kalendarz niedziel handlowych</h3><p class="muted">Cały rok na jednej stronie.</p></a>
     <a class="card" href="/zakaz-handlu-w-niedziele"><h3>Zakaz handlu w niedziele</h3><p class="muted">Przepisy, wyjątki i kary w prostych słowach.</p></a>

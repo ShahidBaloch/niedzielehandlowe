@@ -19,7 +19,8 @@ export const LEGAL_UPDATED = '2026-12-02';
 export const DATES_VERIFIED = '2026-12-02';
 
 export interface Crumb { name: string; url: string }
-export interface QA { q: string; a: string }
+/** live: the answer contains data that changes daily (filled in the browser), so it stays out of the FAQPage JSON-LD. */
+export interface QA { q: string; a: string; live?: boolean }
 
 export const breadcrumbLd = (crumbs: Crumb[]) => ({
   '@context': 'https://schema.org',
@@ -32,7 +33,7 @@ export const breadcrumbLd = (crumbs: Crumb[]) => ({
 export const faqLd = (faq: QA[]) => ({
   '@context': 'https://schema.org',
   '@type': 'FAQPage',
-  mainEntity: faq.map((f) => ({
+  mainEntity: faq.filter((f) => !f.live).map((f) => ({
     '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a.replace(/<[^>]+>/g, '') },
   })),
 });

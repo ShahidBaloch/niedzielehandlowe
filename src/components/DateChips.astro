@@ -13,7 +13,7 @@ const nextDate = nextTradingSunday(today).date;
     const cls = ['chip', t.date < today ? 'past' : '', t.date === nextDate ? 'soon' : ''].join(' ').trim();
     return (
       <li>
-        <a class={cls} href={monthUrl(year, m)}>
+        <a class={cls} href={monthUrl(year, m)} data-date={t.date}>
           <strong>{formatPL(t.date, false)}<span class="sr"> {year}</span></strong>
           <span>{t.reason}</span>
         </a>

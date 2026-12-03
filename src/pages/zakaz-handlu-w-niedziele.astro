@@ -25,7 +25,7 @@ const faq = [
     Zakazuje ona handlu i wykonywania czynności związanych z handlem w placówkach handlowych w niedziele i święta – z wyjątkiem kilku niedziel handlowych w roku.
   </p>
 
-  <p class="note">Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a><span class="sep" aria-hidden="true"> · </span><a href="/">czy dziś sklepy są otwarte?</a></p>
+  <p class="note">Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa"><strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong></a><span class="sep" aria-hidden="true"> · </span><a href="/">czy dziś sklepy są otwarte?</a></p>
 
   <h2>Kiedy handel jest dozwolony?</h2>
   <ul>
@@ -60,8 +60,12 @@ const faq = [
   </ul>
   <p>W razie naruszeń można zgłosić się do <a href="https://www.pip.gov.pl/" rel="noopener">Państwowej Inspekcji Pracy</a>.</p>
 
-  <h2>Święta z zakazem handlu w {year}</h2>
-  <ul>{holidays(year).map((h) => <li>{formatLongPL(h.date)} – {h.name}</li>)}</ul>
+  {[year, year + 1].map((y) => (
+    <section data-year-block={y} hidden={y !== year}>
+      <h2>Święta z zakazem handlu w {y}</h2>
+      <ul>{holidays(y).map((h) => <li>{formatLongPL(h.date)} – {h.name}</li>)}</ul>
+    </section>
+  ))}
   <p>Zestawienie na dwa lata z liczbą dni bez zakupów znajdziesz w artykule <a href="/blog/dni-wolne-od-handlu">dni wolne od handlu – lista świąt</a>. Wyjątkiem jest Wielka Sobota, gdy sklepy działają do 14:00 – szczegóły w tekście <a href="/blog/sklepy-w-wielka-sobote">sklepy w Wielką Sobotę</a>.</p>
 
   <h2>Zmiany od 2025 roku</h2>

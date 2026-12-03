@@ -29,7 +29,6 @@ const faq = [
     a: `Wielkanoc ${year} przypada ${formatPL(easter(year))}, więc niedziela handlowa przed świętami to ${formatPL(list.find((t) => t.reason.includes('Wielkanoc'))!.date)}.` },
   { q: `Które niedziele w grudniu ${year} są handlowe?`,
     a: `W grudniu ${year} sklepy są otwarte w niedziele ${joinPL(dec.map((t) => String(Number(t.date.slice(8)))))} grudnia.${year >= 2025 ? ' 24 grudnia (Wigilia) sklepy są zamknięte.' : ''}` },
-  ...(upcoming ? [{ q: `Kiedy jest najbliższa niedziela handlowa w ${year} roku?`, a: `Najbliższa niedziela handlowa to ${formatLongPL(upcoming.date)}.` }] : []),
 ];
 
 
@@ -45,21 +44,23 @@ const faq = [
   <h1>Niedziele handlowe {year}</h1>
   <p class="lead">
     W {year} roku jest <strong>{list.length} niedziel handlowych</strong>: {fmtList}.
-    {upcoming && <> Najbliższa: <strong>{formatLongPL(upcoming.date)}</strong>.</>}
+    <span data-live="year-next" data-year={year} hidden={!upcoming}> Najbliższa: <strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong>.</span>
   </p>
 
-  {!past && !upcoming && (
-    <p class="note">
-      Najbliższa niedziela handlowa wypada jeszcze wcześniej: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a>{' '}
-      ({nxt.reason}).
-    </p>
-  )}
-  {past && (
-    <p class="note">
-      Ten rok już się zakończył. Aktualne daty: <a href={yearUrl(siteYear(today))}><strong>niedziele handlowe {siteYear(today)}</strong></a>{" "}
-      <span aria-hidden="true">·</span> najbliższa: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a>.
-    </p>
-  )}
+  <div class="live-notes" data-live="year-notes" data-year={year}>
+    {!past && !upcoming && (
+      <p class="note">
+        Najbliższa niedziela handlowa wypada jeszcze wcześniej: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a>{' '}
+        ({nxt.reason}).
+      </p>
+    )}
+    {past && (
+      <p class="note">
+        Ten rok już się zakończył. Aktualne daty: <a href={yearUrl(siteYear(today))}><strong>niedziele handlowe {siteYear(today)}</strong></a>{" "}
+        <span aria-hidden="true">·</span> najbliższa: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a>.
+      </p>
+    )}
+  </div>
 
   <YearTable year={year} />
   <p class="small muted verified">

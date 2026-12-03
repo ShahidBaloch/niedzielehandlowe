@@ -14,14 +14,15 @@ const faq = [
 ---
 <Base
   title="Sklepy otwarte w niedzielę – lista sieci i wyjątków"
-  description={`Sklepy otwarte w niedzielę: Żabka, stacje paliw, apteki i inne wyjątki. Biedronka, Lidl, Dino w niedzielę. Najbliższa handlowa: ${formatPL(nxt.date)}.`}
+  description="Sklepy otwarte w niedzielę: Żabka, stacje paliw, apteki i inne wyjątki od zakazu. Biedronka, Lidl, Dino i inne sieci w niedzielę handlową i niehandlową."
+  liveDesc="Sklepy otwarte w niedzielę: Żabka, stacje paliw, apteki i inne wyjątki. Biedronka, Lidl, Dino w niedzielę. Najbliższa handlowa: {next}."
   crumbs={[{ name: 'Sklepy otwarte w niedzielę', url: '/sklepy-otwarte-w-niedziele' }]}
   faq={faq}
 >
   <h1>Sklepy otwarte w niedzielę</h1>
   <p class="lead">
     W <strong>niedzielę handlową</strong> otwarte są praktycznie wszystkie sklepy. W <strong>niedzielę niehandlową</strong> działają tylko placówki
-    objęte wyjątkami ustawowymi. Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa"><strong>{formatLongPL(nxt.date)}</strong></a>.
+    objęte wyjątkami ustawowymi. Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa"><strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong></a>.
   </p>
 
   <h2>Popularne sieci w niedzielę niehandlową</h2>

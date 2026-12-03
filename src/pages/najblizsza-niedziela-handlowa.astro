@@ -14,30 +14,32 @@ const nxt = nextTradingSunday(today);
 const n = daysBetween(today, nxt.date);
 const following = tradingSundays(realYear).concat(tradingSundays(realYear + 1)).filter((t) => t.date > nxt.date).slice(0, 4);
 const faq = [
-  { q: 'Kiedy jest najbliższa niedziela handlowa?', a: `Najbliższa niedziela handlowa to ${formatLongPL(nxt.date)} (${nxt.reason}).` },
-  { q: 'Kiedy będzie następna niedziela z otwartymi sklepami?', a: `Kolejne terminy: ${following.map((t) => formatPL(t.date)).join(', ')}.` },
+  { q: 'Kiedy jest najbliższa niedziela handlowa?', live: true, a: `Najbliższa niedziela handlowa to <span data-live="next" data-f="long">${formatLongPL(nxt.date)}</span> (<span data-live="next" data-f="reason">${nxt.reason}</span>).` },
+  { q: 'Kiedy będzie następna niedziela z otwartymi sklepami?', live: true, a: `Kolejne terminy: <span data-live="following-inline" data-count="4">${following.map((t) => formatPL(t.date)).join(', ')}</span>.` },
   { q: 'Kiedy wypada niedziela handlowa?', a: 'W ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Wigilią Bożego Narodzenia.' },
   { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny. Duże sieci pracują zwykle krócej niż w dni robocze – dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
 ];
 ---
 <Base
   daily
-  title={`Najbliższa niedziela handlowa – ${formatPL(nxt.date)}`}
-  description={`Najbliższa niedziela handlowa: ${formatLongPL(nxt.date)}. Odliczanie dni, kolejne terminy w ${year} i ${year + 1} r. oraz co jest otwarte.`}
+  title="Najbliższa niedziela handlowa – kiedy sklepy są otwarte?"
+  description="Najbliższa niedziela handlowa z odliczaniem dni według czasu polskiego, kolejne terminy na ten i przyszły rok oraz informacja, co jest otwarte."
+  liveTitle="Najbliższa niedziela handlowa – {next}"
+  liveDesc="Najbliższa niedziela handlowa: {next-long}. Odliczanie dni, kolejne terminy w {year} i {next-year} r. oraz co jest otwarte."
   crumbs={[{ name: 'Najbliższa niedziela handlowa', url: '/najblizsza-niedziela-handlowa' }]}
   faq={faq}
 >
   <h1>Najbliższa niedziela handlowa</h1>
   <LiveStatus client:load mode="next" buildDate={today} />
-  <p class="small muted updated">Dane aktualne na dzień <time datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
+  <p class="small muted updated">Dane aktualne na dzień <time data-live="today" datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
   <p>
-    Kolejna niedziela z otwartymi sklepami wypada <strong>{formatPL(nxt.date)}</strong> – {n === 0 ? 'to dziś' : n === 1 ? 'już jutro' : `za ${n} dni`}.
-    To {nxt.reason}. Licznik powyżej odświeża się automatycznie według czasu polskiego.
-    {hasYear(Number(nxt.date.slice(0, 4))) && <>{' '}Zobacz też{' '}<a href={monthUrl(Number(nxt.date.slice(0, 4)), Number(nxt.date.slice(5, 7)))}>wszystkie niedziele {inMonthPL(Number(nxt.date.slice(5, 7)))} {nxt.date.slice(0, 4)}</a>.</>}
+    Kolejna niedziela z otwartymi sklepami wypada <strong data-live="next">{formatPL(nxt.date)}</strong> (<span data-live="next" data-f="in">{n === 0 ? 'dziś' : n === 1 ? 'jutro' : `za ${n} dni`}</span>).
+    To <span data-live="next" data-f="reason">{nxt.reason}</span>. Licznik powyżej odświeża się automatycznie według czasu polskiego.
+    <span data-live-wrap hidden={!hasYear(Number(nxt.date.slice(0, 4)))}>{' '}Zobacz też{' '}<a href={monthUrl(Number(nxt.date.slice(0, 4)), Number(nxt.date.slice(5, 7)))} data-live="next-month-link">wszystkie niedziele {inMonthPL(Number(nxt.date.slice(5, 7)))} {nxt.date.slice(0, 4)}</a>.</span>
   </p>
 
-  <h2>Kolejne terminy po {formatPL(nxt.date, false)}</h2>
-  <ul>{following.map((t) => <li><strong>{formatLongPL(t.date)}</strong> – {t.reason}</li>)}</ul>
+  <h2>Kolejne terminy po <span data-live="next" data-f="md">{formatPL(nxt.date, false)}</span></h2>
+  <ul data-live="following" data-count="4">{following.map((t) => <li><strong>{formatLongPL(t.date)}</strong> – {t.reason}</li>)}</ul>
 
   <h2>Najbliższe niedziele tydzień po tygodniu</h2>
   <UpcomingSundays count={8} from={today} />
@@ -62,8 +64,16 @@ const faq = [
     <li><strong>Zaplanuj parking</strong> – przy galeriach i hipermarketach miejsca kończą się już przed południem.</li>
   </ul>
 
-  <h2>Wszystkie daty w {year} roku</h2>
-  <DateChips year={year} />
+  <section data-year-block={year}>
+    <h2>Wszystkie daty w {year} roku</h2>
+    <DateChips year={year} />
+  </section>
+  {hasYear(year + 1) && (
+    <section data-year-block={year + 1} hidden>
+      <h2>Wszystkie daty w {year + 1} roku</h2>
+      <DateChips year={year + 1} />
+    </section>
+  )}
   <p><a href={yearUrl(year)}>Niedziele handlowe {year} – szczegóły</a><span class="sep" aria-hidden="true"> · </span>{hasYear(year + 1) && <><a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a><span class="sep" aria-hidden="true"> · </span></>}<a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></p>
   <Faq items={faq} />
 </Base>

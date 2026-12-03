@@ -10,7 +10,7 @@ const rows = Array.from({ length: cells.length / 7 }, (_, r) => cells.slice(r * 
 const m = MONTHS[month - 1];
 const today = todayInPoland();
 ---
-<div class="month">
+<div class="month" data-ym={`${year}-${String(month).padStart(2, '0')}`}>
   <h3>{link ? <a href={monthUrl(year, month)}>{m.cap} {year}</a> : `${m.cap} ${year}`}</h3>
   <table class="cal">
     <caption class="sr">Kalendarz: {m.name} {year}</caption>
@@ -26,11 +26,12 @@ const today = todayInPoland();
             const t = isTradingSunday(s);
             const h = holidayOn(s);
             const cls = [weekday(s) === 0 ? 'sun' : '', t ? 'trade' : '', h ? 'hol' : '', s === today ? 'today' : ''].join(' ').trim();
-            const note = [t ? 'sklepy otwarte' : '', h ? `święto: ${h.name}` : '', s === today ? 'dziś' : ''].filter(Boolean).join(', ');
+            // "dziś" is added separately (class sr-today) so the live updater can move it to the real current day.
+            const note = [t ? 'sklepy otwarte' : '', h ? `święto: ${h.name}` : ''].filter(Boolean).join(', ');
             const title = note ? `${formatPL(s)} – ${note}` : undefined;
             return <td class={cls || undefined}>{t && link
               ? <a href={monthUrl(year, month)} title={title} aria-label={title}><span aria-hidden="true">{d}</span></a>
-              : <span title={title}>{d}{note && <span class="sr">, {note}</span>}</span>}</td>;
+              : <span title={title}>{d}{note && <span class="sr">, {note}</span>}{s === today && <span class="sr sr-today">, dziś</span>}</span>}</td>;
           })}
         </tr>
       ))}

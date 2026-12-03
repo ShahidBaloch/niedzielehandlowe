@@ -14,22 +14,23 @@ const upcomingDays = [...holidays(year), ...holidays(year + 1), ...shortDays(yea
   .filter((h) => h.date > today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
 const upcomingHol = upcomingDays.filter((h) => !h.name.includes('do 14:00'));
 const faq = [
-  { q: 'Czy jutro jest niedziela handlowa?', a: `Odpowiedź na górze strony aktualizuje się codziennie o północy czasu polskiego. Najbliższa niedziela z otwartymi sklepami to ${formatLongPL(nxt.date)}.` },
+  { q: 'Czy jutro jest niedziela handlowa?', live: true, a: `Odpowiedź na górze strony aktualizuje się codziennie o północy czasu polskiego. Najbliższa niedziela z otwartymi sklepami to <span data-live="next" data-f="long">${formatLongPL(nxt.date)}</span>.` },
   { q: 'Czy w sobotę sklepy są dłużej otwarte?', a: 'Godziny sobotnie ustala każda sieć. Wydłużone godziny w sobotę zdarzają się głównie przed świętami i w grudniu – sprawdź wyszukiwarkę sklepów swojej sieci.' },
   { q: 'Co zrobić, jeśli jutro sklepy będą zamknięte?', a: 'Zakupy zrób dziś albo skorzystaj ze sklepów objętych wyjątkami – np. sklepów prowadzonych osobiście przez właściciela, stacji paliw lub aptek. <a href="/sklepy-otwarte-w-niedziele">Zobacz, jakie sklepy są otwarte w niedzielę</a>.' },
-  { q: 'Czy jutro jest święto i sklepy będą zamknięte?', a: `Najbliższe dni ustawowo wolne od pracy: ${upcomingHol.map((h) => `${formatPL(h.date)} – ${h.name}`).join('; ')}. W te dni obowiązuje zakaz handlu.` },
+  { q: 'Czy jutro jest święto i sklepy będą zamknięte?', live: true, a: `Najbliższe dni ustawowo wolne od pracy: <span data-live="closed-inline">${upcomingHol.slice(0, 5).map((h) => `${formatPL(h.date)} – ${h.name}`).join('; ')}</span>. W te dni obowiązuje zakaz handlu.` },
 ];
 ---
 <Base
   daily
   title="Czy jutro jest niedziela handlowa? Sprawdź teraz"
-  description={`Czy jutro jest niedziela handlowa? Odpowiedź aktualizowana na żywo, najbliższe święta i daty. Najbliższa handlowa niedziela: ${formatPL(nxt.date)}.`}
+  description="Czy jutro jest niedziela handlowa? Odpowiedź aktualizowana na żywo według czasu polskiego, najbliższe święta z zakazem handlu i kolejne niedziele handlowe."
+  liveDesc="Czy jutro jest niedziela handlowa? Odpowiedź aktualizowana na żywo, najbliższe święta i daty. Najbliższa handlowa niedziela: {next}."
   crumbs={[{ name: 'Czy jutro sklepy są otwarte?', url: '/czy-jutro-jest-niedziela-handlowa' }]}
   faq={faq}
 >
   <h1>Czy jutro jest niedziela handlowa?</h1>
   <LiveStatus client:load mode="tomorrow" buildDate={today} />
-  <p class="small muted updated">Dane aktualne na dzień <time datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
+  <p class="small muted updated">Dane aktualne na dzień <time data-live="today" datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
   <p>
     Zastanawiasz się, czy jutro jest niedziela handlowa? Powyżej sprawdzisz, czy sklepy będą otwarte. Odpowiedź uwzględnia niedziele z dozwolonym
     handlem, święta ustawowo wolne od pracy oraz dni ze skróconymi godzinami (Wielka Sobota). Wynik liczony jest według czasu
@@ -42,7 +43,7 @@ const faq = [
 
   <h2>Najbliższe święta i dni ze skróconym handlem</h2>
   <p>Zakaz handlu obowiązuje nie tylko w niedziele, ale też w każde święto ustawowo wolne od pracy, nawet w środku tygodnia:</p>
-  <ul>
+  <ul data-live="closed-days" data-count="6">
     {upcomingDays.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}</li>)}
   </ul>
 

@@ -1,11 +1,13 @@
-import { useState } from 'preact/hooks';
-import { dayStatus, formatLongPL, nextTradingSunday, type ISODate } from '../lib/trading';
+import { useEffect, useState } from 'preact/hooks';
+import { dayStatus, formatLongPL, nextTradingSunday, todayInPoland, type ISODate } from '../lib/trading';
 
 interface Props { initial: ISODate; min?: string; max?: string }
 
 /** "Check any date" – answers the long tail of "czy [data] jest niedziela handlowa?" searches. */
 export default function DateChecker({ initial, min = '2025-01-01', max = '2027-12-31' }: Props) {
   const [d, setD] = useState<ISODate>(initial);
+  // The page may be older than today: start from the real current date in Poland.
+  useEffect(() => { setD(todayInPoland()); }, []);
   const input = (
     <>
       <label for="dc-date"><strong>Sprawdź dowolny dzień:</strong></label>

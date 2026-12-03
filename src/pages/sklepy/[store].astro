@@ -23,7 +23,7 @@ const openSun = sunTrading ? true : s.openNonTrading === 'nie' ? false : s.openN
 const list = tradingSundays(year);
 const openTxt = s.openNonTrading === 'tak' ? 'Tak, w większości przypadków' : s.openNonTrading === 'nie' ? 'Nie' : 'Częściowo';
 const faq = [
-  { q: `${kw} – kiedy sklepy są otwarte w niedzielę?`, a: `W ${year} r. sklepy ${s.name} są otwarte w niedziele handlowe: ${list.map((t) => formatPL(t.date, false)).join(', ')}. Najbliższa: ${formatLongPL(nxt.date)}.` },
+  { q: `${kw} – kiedy sklepy są otwarte w niedzielę?`, a: `W ${year} r. sklepy ${s.name} są otwarte w niedziele handlowe: ${list.map((t) => formatPL(t.date, false)).join(', ')}.` },
   { q: `Czy sklepy ${s.name} są otwarte w niedzielę handlową?`, a: `Tak. ${s.tradingNote}` },
   { q: `Czy sklepy ${s.name} są otwarte w niedzielę niehandlową?`, a: `${openTxt}. ${s.nonTradingNote}` },
   { q: `${kw} – godziny otwarcia`, a: `Godziny ustala sieć i mogą się różnić między sklepami. Sprawdź konkretny sklep w oficjalnej wyszukiwarce sklepów ${s.name}.` },
@@ -34,13 +34,14 @@ const faq = [
 ---
 <Base
   title={`${kw} – czy sklepy są otwarte?`}
-  description={`${kw}: czy sklepy są otwarte w niedzielę? Handlowa – tak, niehandlowa – ${s.openNonTrading === 'tak' ? 'zwykle tak' : openTxt.toLowerCase()}. Najbliższa: ${formatPL(nxt.date)}.`}
+  description={`${kw}: czy sklepy są otwarte w niedzielę? Handlowa – tak, niehandlowa – ${s.openNonTrading === 'tak' ? 'zwykle tak' : openTxt.toLowerCase()}. Daty niedziel handlowych i zasady.`}
+  liveDesc={`${kw}: czy sklepy są otwarte w niedzielę? Handlowa – tak, niehandlowa – ${s.openNonTrading === 'tak' ? 'zwykle tak' : openTxt.toLowerCase()}. Najbliższa: {next}.`}
   crumbs={[{ name: 'Sklepy otwarte w niedzielę', url: '/sklepy-otwarte-w-niedziele' }, { name: s.name, url: `/sklepy/${s.slug}` }]}
   faq={faq}
 >
   <h1>{kw}</h1>
   <p class="lead">{s.name} ({s.type}) – czy sklepy są otwarte w niedzielę? Odpowiedź zależy od tego, czy dana niedziela jest handlowa. Poniżej znajdziesz daty, zasady i praktyczne wskazówki.</p>
-  <div class={`answer ${openSun === true || openSun === 'mostly' ? 'yes' : openSun === 'partly' ? 'info' : 'no'}`}>
+  <div class={`answer ${openSun === true || openSun === 'mostly' ? 'yes' : openSun === 'partly' ? 'info' : 'no'}`} data-live="store-card" data-name={s.name} data-open={s.openNonTrading}>
     <p class="q">Czy sklepy {s.name} będą otwarte w najbliższą niedzielę ({formatPL(sun, false)})?</p>
     <div class="verdict"><span aria-hidden="true">{openSun === false ? '✕' : '✓'}</span>{openSun === true ? 'TAK' : openSun === 'mostly' ? 'TAK (większość)' : openSun === 'partly' ? 'CZĘŚCIOWO' : 'NIE'}</div>
     <p class="detail">

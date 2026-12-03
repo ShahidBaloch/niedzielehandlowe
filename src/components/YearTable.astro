@@ -14,7 +14,7 @@ const nextDate = nextTradingSunday(today).date;
       const m = Number(t.date.slice(5, 7));
       const past = t.date < today;
       return (
-        <tr class={past ? 'past' : undefined}>
+        <tr class={past ? 'past' : undefined} data-date={t.date}>
           <th scope="row"><a href={monthUrl(year, m)}><strong>{formatPL(t.date)}</strong></a></th>
           <td>{past ? <span class="tag muted-tag">minęła</span> : t.date === nextDate ? <span class="tag yes">najbliższa</span> : <span class="tag part">nadchodzi</span>}</td>
           <td>{t.reason.replace(/^niedziela /, '')}</td>

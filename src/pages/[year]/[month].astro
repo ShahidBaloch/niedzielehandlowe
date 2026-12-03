@@ -82,11 +82,13 @@ const title = trading.length
         ? <>Sklepy są otwarte w {trading.length > 1 ? "niedziele" : "niedzielę"} <strong>{dates} {y}</strong>.</>
         : <>W tym miesiącu wszystkie niedziele są niehandlowe. Najbliższa niedziela handlowa po tym miesiącu: <strong>{formatPL(nextAfterMonth.date)}</strong>.</>}
     </p>
+    <div class="live-notes" data-live="month-notes" data-ym={prefix} data-trading={trading.map((t) => t.date).join(',')} data-next-after={nextAfterMonth.date}>
     {isPastMonth && (trading.length === 0 && nextAfterMonth.date === realNext.date
       ? <p class="next">Ten miesiąc już minął, ale ta niedziela handlowa jest jeszcze przed nami – <a href="/najblizsza-niedziela-handlowa">zobacz odliczanie</a>.</p>
       : <p class="next">Ten miesiąc już minął. Aktualnie najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa">{formatLongPL(realNext.date)}</a>.</p>)}
     {upcomingHere && <p class="next">Najbliższa w tym miesiącu: {formatLongPL(upcomingHere.date)} ({inN === 0 ? 'dziś' : inN === 1 ? 'jutro' : `za ${inN} dni`}).</p>}
     {isCurrent && trading.length > 0 && !upcomingHere && <p class="next">Niedziele handlowe w tym miesiącu już minęły. Najbliższa: <a href="/najblizsza-niedziela-handlowa">{formatLongPL(nextTradingSunday(today).date)}</a>.</p>}
+    </div>
   </div>
 
   <h2>{kw} – wszystkie niedziele</h2>

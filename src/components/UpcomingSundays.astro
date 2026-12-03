@@ -15,7 +15,7 @@ const rows = Array.from({ length: count }, (_, i) => {
 <table class="tbl">
   <caption class="sr">Najbliższe niedziele – czy sklepy będą otwarte</caption>
   <thead><tr><th scope="col">Niedziela</th><th scope="col">Sklepy otwarte?</th><th scope="col">Uwagi</th></tr></thead>
-  <tbody>
+  <tbody data-live="upcoming" data-count={count}>
     {rows.map((r) => (
       <tr>
         <th scope="row">{YEARS.includes(Number(r.d.slice(0, 4))) ? <a href={monthUrl(Number(r.d.slice(0, 4)), Number(r.d.slice(5, 7)))}>{formatPL(r.d)}</a> : formatPL(r.d)}</th>

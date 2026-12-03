@@ -118,3 +118,22 @@ the date on the legal pages is `LEGAL_UPDATED` – change it whenever you edit r
 - **SSL/TLS:** Always Use HTTPS on, minimum TLS 1.2. HSTS is sent by `public/_headers`, so the dashboard HSTS stays off.
 - **Daily rebuild (GitHub Actions):** needs repository secrets `CLOUDFLARE_API_TOKEN` (token from the
   "Edit Cloudflare Workers" template) and `CLOUDFLARE_ACCOUNT_ID`. Create the token yourself in Cloudflare → My Profile → API Tokens.
+
+## Day-dependent content without a daily rebuild
+
+Everything that depends on "today" is recomputed in the browser by `src/scripts/live.ts` (loaded on every page from
+`src/layouts/Base.astro`), using the current date in Poland (Europe/Warsaw):
+
+- next trading Sunday (text, countdown, following dates), "Dane aktualne na dzień …", today's marker in calendars,
+- "upcoming Sundays" tables, status tags in year tables, date chips, closed-days lists,
+- store "this Sunday" cards, month and year page notes, current-year links in the menu and footer, © year,
+- year blocks (current year shown, next year from October, past year hidden),
+- the title and meta description of pages that name the next date (`liveTitle` / `liveDesc` props on `Base`).
+
+The static HTML is still correct on the day it was built and readable without JavaScript, but it never names a
+"next" date in titles, descriptions or FAQ JSON-LD (FAQ items marked `live: true` are left out of the JSON-LD).
+So the site stays correct without the daily GitHub Action. The Action is still useful (fresh sitemap `lastmod`,
+next year's blog copy), but it is no longer required. Rebuild at least once a year and whenever the law changes.
+
+Testing: set `window.__NH_TODAY__ = 'YYYY-MM-DD'` before `live.ts` runs (e.g. with Puppeteer's
+`evaluateOnNewDocument`) to see any page as it will look on that day.
