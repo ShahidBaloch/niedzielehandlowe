@@ -1,0 +1,27 @@
+name: Daily rebuild (Cloudflare)
+
+# Rebuilds the site every night just after midnight in Poland so build-time dates
+# ("Ostatnia aktualizacja", daily-page schema, year/month links) stay current.
+# Deploys themselves are done by Cloudflare Workers Builds (on push to main and via this hook).
+on:
+  schedule:
+    - cron: '5 23 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Trigger Cloudflare Workers Build
+        env:
+          HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::error::Repository secret CLOUDFLARE_DEPLOY_HOOK is not set"
+            exit 1
+          fi
+          curl -fsS --retry 3 -X POST "$HOOK" > /dev/null
+          echo "Cloudflare build triggered"
