@@ -265,3 +265,6 @@ ul.legal-links li + li { border-left: 0; margin-left: 0; padding-left: 0; }
 
 /* in-page anchors (e.g. /o-serwisie#historia-zmian): land below the sticky header, not under it */
 [id] { scroll-margin-top: 72px; }
+
+/* long unbreakable links (e-mail address on /kontakt) may wrap instead of pushing the page sideways at 320px */
+main a { overflow-wrap: anywhere; }

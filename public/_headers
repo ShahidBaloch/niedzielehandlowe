@@ -9,20 +9,26 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 /_astro/*
+  ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
 /favicon.svg
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 
 /og-image.png
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 
 /images/*
+  ! Cache-Control
   Cache-Control: public, max-age=604800
 
 /*.ics
   Content-Type: text/calendar; charset=utf-8
+  ! Cache-Control
   Cache-Control: public, max-age=86400
 
 /logo-512.png
+  ! Cache-Control
   Cache-Control: public, max-age=604800
