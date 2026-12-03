@@ -76,7 +76,9 @@ for u in sorted(indexable, key=lambda x: (len(inbound_main[x]), x)):
 orphans = [u for u in indexable if not inbound[u]]
 weak = [u for u in indexable if u != '/' and not inbound_main[u]]
 deep = [u for u in indexable if depth.get(u, 99) > 3]
-missing_sm = [u for u in indexable if u not in in_sitemap]
+# noindex pages (e.g. past years' month pages) are deliberately left out of the sitemap
+noindex = {u for u, f in pages.items() if re.search(r'<meta name="robots" content="noindex', open(f, encoding='utf-8').read())}
+missing_sm = [u for u in indexable if u not in in_sitemap and u not in noindex]
 print(f'\nPages: {len(indexable)} indexable (+404)')
 print('Orphans (no inbound links):', orphans or 'none')
 print('Linked only from header/footer (no in-content link):', weak or 'none')

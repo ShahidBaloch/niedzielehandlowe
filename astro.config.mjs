@@ -14,7 +14,11 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file', inlineStylesheets: 'always' },
   integrations: [preact(), sitemap({
-    filter: (p) => !p.includes('/404'),
+    // Month pages of past years are noindex (thin, superseded by the year page), so they stay out of the sitemap too.
+    filter: (p) => {
+      const monthYear = /\/(\d{4})\/[a-z-]+$/.exec(p.replace(/\/$/, ''))?.[1];
+      return !p.includes('/404') && !(monthYear && monthYear < todayPL.slice(0, 4));
+    },
     serialize(item) {
       const path = new URL(item.url).pathname.replace(/\/$/, '') || '/';
       if (DAILY.includes(path)) item.lastmod = todayPL;

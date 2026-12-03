@@ -15,11 +15,11 @@ function upcomingSunday(d: ISODate): ISODate {
   return s;
 }
 
-function Card(p: { tone: 'yes' | 'no' | 'info'; q: string; verdict: string; detail: string; next?: string; nextHref?: string; day?: string }) {
+function Card(p: { tone: 'yes' | 'no' | 'info'; q: string; verdict: string; detail: string; next?: string; nextHref?: string; day?: [string, string] }) {
   return (
     <div class={`answer ${p.tone}`} aria-live="polite">
-      {p.day && <p class="daynote">{p.day}</p>}
-      <p class="q">{p.q}</p>
+      {p.day && <p class="daynote"><strong>{p.day[0]}</strong> {p.day[1]}</p>}
+      <p class={p.day ? 'q q-next' : 'q'}>{p.q}</p>
       <div class="verdict">
         <span aria-hidden="true">{p.tone === 'yes' ? '✓' : p.tone === 'no' ? '✕' : 'ℹ'}</span>
         {p.verdict}
@@ -82,14 +82,16 @@ export default function LiveStatus({ mode, buildDate }: Props) {
   const sun = upcomingSunday(target);
   const t = isTradingSunday(sun);
   const Day = label === 'dziś' ? 'Dziś' : 'Jutro';
-  const dayNote = st.kind === 'short-day'
-    ? `${Day}: ${WEEKDAYS[weekday(target)]}, ${formatPL(target)} – ${st.name}`
-    : `${Day}: ${WEEKDAYS[weekday(target)]}, ${formatPL(target)} – to nie niedziela, sklepy działają normalnie`;
+  // Today's status is the headline; the big TAK/NIE below is clearly labelled as the coming Sunday.
+  const dayNote: [string, string] = [
+    `${Day}: ${WEEKDAYS[weekday(target)]}, ${formatPL(target)}.`,
+    st.kind === 'short-day' ? `${st.name}.` : 'To nie niedziela – sklepy działają normalnie.',
+  ];
   const toSun = daysBetween(today, sun);
   return (
     <Card tone={t ? 'yes' : 'no'}
       day={dayNote}
-      q={`Czy najbliższa niedziela (${formatPL(sun, false)}) jest handlowa?`}
+      q={`Najbliższa niedziela (${formatPL(sun, false)}) – czy handlowa?`}
       verdict={t ? 'TAK' : 'NIE'}
       detail={t
         ? `Niedziela ${formatPL(sun)} (${inDays(toSun)}) jest handlowa – ${t.reason}. Duże sklepy będą otwarte.`

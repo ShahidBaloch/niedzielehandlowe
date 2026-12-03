@@ -74,7 +74,7 @@ export const websiteLd = () => ({
 export const webPageLd = (url: string, name: string, dateModified: string) => ({
   '@context': 'https://schema.org',
   '@type': 'WebPage',
-  '@id': `${SITE.url}${url === '/' ? '' : url}#webpage`,
+  '@id': `${SITE.url}${url === '/' ? '/' : url}#webpage`,
   url: `${SITE.url}${url === '/' ? '' : url}`,
   name,
   inLanguage: 'pl-PL',

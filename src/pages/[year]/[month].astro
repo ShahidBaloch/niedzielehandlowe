@@ -70,6 +70,7 @@ const title = trading.length
     : `${kw}: brak niedzieli handlowej. Najbliższa: ${formatPL(nextAfterMonth.date)}. Sprawdź święta i otwarte sklepy.`}
   crumbs={[{ name: `Niedziele handlowe ${y}`, url: yearUrl(y) }, { name: `${M.cap} ${y}`, url: monthUrl(y, m) }]}
   faq={faq}
+  noindex={y < Number(today.slice(0, 4))}
 >
   <h1>{kw}</h1>
   <p class="lead">Sprawdź, czy {inMonthPL(m)} {y} sklepy są otwarte w niedzielę. Poniżej znajdziesz wszystkie niedziele {M.gen} z odpowiedzią TAK/NIE, święta, kalendarz i praktyczne wskazówki dotyczące zakupów.</p>
