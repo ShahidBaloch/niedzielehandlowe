@@ -18,13 +18,19 @@ const faq = [
   { q: 'Kiedy będzie następna niedziela z otwartymi sklepami?', live: true, a: `Kolejne terminy: <span data-live="following-inline" data-count="4">${following.map((t) => formatPL(t.date)).join(', ')}</span>.` },
   { q: 'Kiedy jest niedziela handlowa w ciągu roku?', a: 'W ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Wigilią Bożego Narodzenia.' },
 ];
+// The next date is baked into the HTML title/description (the nightly rebuild keeps it current), so Google sees it
+// without running JavaScript; live.ts fills the same templates again in the browser after midnight.
+const liveTitle = 'Kiedy jest niedziela handlowa? Najbliższa: {next}';
+const liveDesc = 'Kiedy sklepy będą otwarte w niedzielę? Najbliższy termin: {next-long}. Odliczanie dni, kolejne daty w {year} i {next-year} r. oraz co jest otwarte.';
+const fill = (tpl: string) => tpl.replace(/\{next-long\}/g, formatLongPL(nxt.date)).replace(/\{next\}/g, formatPL(nxt.date))
+  .replace(/\{year\}/g, String(year)).replace(/\{next-year\}/g, String(year + 1));
 ---
 <Base
   daily
-  title="Kiedy jest niedziela handlowa? Najbliższa data i sklepy"
-  description="Kiedy jest najbliższa niedziela z otwartymi sklepami? Odliczanie dni według czasu polskiego, kolejne terminy na ten i przyszły rok oraz co jest otwarte."
-  liveTitle="Kiedy jest niedziela handlowa? Najbliższa: {next}"
-  liveDesc="Kiedy sklepy będą otwarte w niedzielę? Najbliższy termin: {next-long}. Odliczanie dni, kolejne daty w {year} i {next-year} r. oraz co jest otwarte."
+  title={fill(liveTitle)}
+  description={fill(liveDesc)}
+  liveTitle={liveTitle}
+  liveDesc={liveDesc}
   crumbs={[{ name: 'Najbliższa niedziela handlowa', url: '/najblizsza-niedziela-handlowa' }]}
   faq={faq}
 >

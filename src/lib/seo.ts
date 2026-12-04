@@ -44,6 +44,7 @@ export const organizationLd = () => ({
   '@type': 'Organization',
   '@id': `${SITE.url}/#organization`,
   name: SITE.name,
+  alternateName: ['Niedziele Handlowe', 'niedzielehandlowe.com.pl'],
   url: SITE.url,
   logo: { '@type': 'ImageObject', url: `${SITE.url}/logo-512.png`, width: 512, height: 512 },
   email: SITE.email,

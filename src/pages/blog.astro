@@ -2,13 +2,26 @@
 import Base from '../layouts/Base.astro';
 import { POSTS, postUrl, postDate } from '../lib/blog';
 import { siteYear, yearOwnerUrl } from '../lib/trading';
+import { SITE } from '../lib/seo';
 
 const y = siteYear();
+// Blog + its posts as structured data (the index had only BreadcrumbList).
+const blogLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  '@id': `${SITE.url}/blog#blog`,
+  name: 'Blog NiedzieleHandlowe.com.pl',
+  url: `${SITE.url}/blog`,
+  inLanguage: 'pl-PL',
+  publisher: { '@type': 'Organization', '@id': `${SITE.url}/#organization`, name: SITE.name, url: SITE.url },
+  blogPost: POSTS.map((p) => ({ '@type': 'BlogPosting', headline: p.title, url: `${SITE.url}${postUrl(p.slug)}`, datePublished: p.published, dateModified: p.modified })),
+};
 ---
 <Base
   title="Blog – poradniki o zakupach w niedziele i święta"
   description="Poradniki o zakupach w święta i dni wolne: Wigilia, Wielka Sobota, Sylwester, lista dni wolnych od handlu i historia przepisów. Konkretne daty, bez lania wody."
   crumbs={[{ name: 'Blog', url: '/blog' }]}
+  jsonLd={[blogLd]}
 >
   <h1>Blog – poradniki o zakupach w niedziele i święta</h1>
   <p class="lead">

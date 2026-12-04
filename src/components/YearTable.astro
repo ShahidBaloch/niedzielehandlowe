@@ -5,21 +5,45 @@ const { year } = Astro.props;
 const today = todayInPoland();
 const list = tradingSundays(year);
 const nextDate = nextTradingSunday(today).date;
+// Upcoming dates first (on a phone the first screen used to show only "minęła" rows); past ones fold away below.
+// A year that is fully past or fully ahead stays one table.
+const past = list.filter((t) => t.date < today);
+const upcoming = list.filter((t) => t.date >= today);
+const split = past.length > 0 && upcoming.length > 0;
+const rows = split ? upcoming : list;
 ---
 <table class="tbl">
   <caption class="sr">Niedziele handlowe {year} – data, status i powód</caption>
   <thead><tr><th scope="col">Data</th><th scope="col">Status</th><th scope="col">Dlaczego handlowa?</th></tr></thead>
   <tbody>
-    {list.map((t) => {
+    {rows.map((t) => {
       const m = Number(t.date.slice(5, 7));
-      const past = t.date < today;
+      const isPast = t.date < today;
       return (
-        <tr class={past ? 'past' : undefined} data-date={t.date}>
+        <tr class={isPast ? 'past' : undefined} data-date={t.date}>
           <th scope="row"><a href={monthUrl(year, m)}><strong>{formatPL(t.date)}</strong></a></th>
-          <td>{past ? <span class="tag muted-tag">minęła</span> : t.date === nextDate ? <span class="tag yes">najbliższa</span> : <span class="tag part">nadchodzi</span>}</td>
+          <td>{isPast ? <span class="tag muted-tag">minęła</span> : t.date === nextDate ? <span class="tag yes">najbliższa</span> : <span class="tag part">nadchodzi</span>}</td>
           <td>{t.reason.replace(/^niedziela /, '')}</td>
         </tr>
       );
     })}
   </tbody>
 </table>
+{split && (
+  <details class="past-dates">
+    <summary>Terminy, które już minęły w {year} r. ({past.length})</summary>
+    <table class="tbl">
+      <caption class="sr">Niedziele handlowe {year}, które już minęły</caption>
+      <thead><tr><th scope="col">Data</th><th scope="col">Status</th><th scope="col">Dlaczego handlowa?</th></tr></thead>
+      <tbody>
+        {past.map((t) => (
+          <tr class="past" data-date={t.date}>
+            <th scope="row"><a href={monthUrl(year, Number(t.date.slice(5, 7)))}><strong>{formatPL(t.date)}</strong></a></th>
+            <td><span class="tag muted-tag">minęła</span></td>
+            <td>{t.reason.replace(/^niedziela /, '')}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+)}

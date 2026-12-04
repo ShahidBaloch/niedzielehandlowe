@@ -98,6 +98,20 @@ export function monthContext(y: number, m: number): string[] {
       p.push(y >= 2025
         ? `Od 2025 r. Wigilia (24 grudnia) jest dniem wolnym od pracy, więc sklepy są wtedy zamknięte. Zamknięte są też w pierwszy i drugi dzień świąt (25 i 26 grudnia). Ostatnie przedświąteczne zakupy zrobisz więc najpóźniej 23 grudnia (${['niedziela', 'poniedziałek', 'wtorek', 'środa', 'czwartek', 'piątek', 'sobota'][weekday(iso(y, 12, 23))]}).`
         : 'W Wigilię sklepy są czynne do 14:00, a 25 i 26 grudnia są zamknięte.');
+      // Closed days in a row from Wigilia (holidays + the non-trading Sunday right after Christmas), e.g. 24–27.12.2026.
+      if (y >= 2025) {
+        const holDates = holidays(y).map((h) => h.date);
+        let end = iso(y, 12, 24);
+        while (holDates.includes(addDays(end, 1)) || (weekday(addDays(end, 1)) === 0 && !dec.some((s) => s.date === addDays(end, 1)))) end = addDays(end, 1);
+        const run = Number(end.slice(8)) - 23;
+        if (run >= 4) {
+          p.push(`W ${y} r. sklepy będą zamknięte <strong>${run} dni z rzędu – od 24 do ${Number(end.slice(8))} grudnia</strong>. Po świętach wypada niedziela ${formatPL(end, false)}, która nie jest handlowa.`);
+        }
+      }
+      // Mikołajki (6 December) on a trading Sunday.
+      if (dec.some((s) => s.date === iso(y, 12, 6))) {
+        p.push(`W Mikołajki (6 grudnia) sklepy są otwarte – to pierwsza przedświąteczna niedziela z zakupami.`);
+      }
       p.push('W przedświąteczne niedziele w sklepach jest bardzo tłoczno. Najspokojniej bywa tuż po otwarciu i w ostatniej godzinie przed zamknięciem.');
       p.push('Świąteczne zakupy łatwiej rozłożyć na kilka razy: produkty trwałe, napoje i prezenty kup w pierwszą grudniową niedzielę z otwartymi sklepami, a pieczywo, ryby i inne świeże produkty – w ostatnich dniach przed Wigilią. Zamówienia internetowe złóż z zapasem, bo w grudniu przesyłek jest najwięcej w całym roku.');
       break;

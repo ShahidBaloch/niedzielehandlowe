@@ -29,6 +29,10 @@
   ! Cache-Control
   Cache-Control: public, max-age=86400
 
+/ga.js
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+
 /logo-512.png
   ! Cache-Control
   Cache-Control: public, max-age=604800

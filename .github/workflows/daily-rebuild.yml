@@ -3,9 +3,16 @@ name: Daily rebuild (Cloudflare)
 # Rebuilds the site every night just after midnight in Poland so build-time dates
 # ("Ostatnia aktualizacja", daily-page schema, year/month links) stay current.
 # Deploys themselves are done by Cloudflare Workers Builds (on push to main and via this hook).
+#
+# Cron is in UTC and Poland changes clocks, so two runs cover midnight in both seasons:
+#   22:07 UTC = 00:07 in summer (CEST)   ·   23:07 UTC = 00:07 in winter (CET)
+# The run that falls before midnight just rebuilds the same day again (harmless).
+# 00:37 UTC is a backup: GitHub can delay or drop scheduled runs (the single 23:05 run never fired on 3 Dec 2026).
+# Minutes 07/37 avoid the start of the hour, when GitHub's scheduler is busiest. 3 builds a day ≈ 2.5 build minutes.
 on:
   schedule:
-    - cron: '5 23 * * *'
+    - cron: '7 22,23 * * *'
+    - cron: '37 0 * * *'
   workflow_dispatch:
 
 permissions: {}

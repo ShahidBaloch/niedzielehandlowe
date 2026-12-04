@@ -42,6 +42,8 @@ const faq = [
 ];
 
 
+// Official government list of the year's dates (add a year once Zielona Linia publishes it).
+const OFFICIAL_LIST: Record<number, string> = { 2026: 'https://zielonalinia.gov.pl/niedziele-handlowe-w-2026-r/' };
 ---
 <Base
   title={title}
@@ -74,7 +76,7 @@ const faq = [
 
   <YearTable year={year} />
   <p class="small muted verified">
-    Daty sprawdzone <time datetime={DATES_VERIFIED}>{formatPL(DATES_VERIFIED)}</time> z treścią ustawy i oficjalnymi wykazami (<a href="/o-serwisie#historia-zmian">historia zmian</a>).{' '}
+    Daty sprawdzone <time datetime={DATES_VERIFIED}>{formatPL(DATES_VERIFIED)}</time> z treścią ustawy i oficjalnymi wykazami{OFFICIAL_LIST[year] && <>, m.in. z wykazem <a href={OFFICIAL_LIST[year]} rel="noopener">Zielonej Linii (gov.pl)</a></>} (<a href="/o-serwisie#historia-zmian">historia zmian</a>).{' '}
     <a class="btn-ics" href={`/niedziele-handlowe-${year}.ics`} download>Dodaj daty {year} do kalendarza (.ics)</a>
   </p>
 

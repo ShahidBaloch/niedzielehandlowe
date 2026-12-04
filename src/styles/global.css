@@ -135,6 +135,8 @@ a.card:hover { border-color: var(--accent); }
 .faq summary { cursor: pointer; font-weight: 600; padding: 14px 0; min-height: 44px; }
 .faq details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 8px; }
 .faq details > div { padding-bottom: 12px; }
+.past-dates { margin: 8px 0 24px; }
+.past-dates summary { cursor: pointer; font-weight: 600; padding: 10px 0; min-height: 44px; color: var(--muted); }
 
 .pager { display: flex; justify-content: space-between; gap: 12px; margin: 24px 0; flex-wrap: wrap; }
 .pager a { padding: 10px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); text-decoration: none; }
