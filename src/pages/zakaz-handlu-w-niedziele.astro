@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
-import { todayInPoland, holidays, formatLongPL, yearUrl, nextTradingSunday, siteYear } from '../lib/trading';
+import { todayInPoland, holidays, formatLongPL, yearOwnerUrl, nextTradingSunday, siteYear } from '../lib/trading';
 
 const year = Number(todayInPoland().slice(0, 4));
 const nxt = nextTradingSunday(todayInPoland());
@@ -33,7 +33,7 @@ const faq = [
     <li>w niedzielę bezpośrednio poprzedzającą Wielkanoc,</li>
     <li>w trzy kolejne niedziele poprzedzające Wigilię Bożego Narodzenia (od 2025 r.; wcześniej dwie niedziele przed Bożym Narodzeniem).</li>
   </ul>
-  <p>Gdy ostatnia niedziela stycznia, kwietnia, czerwca lub sierpnia wypada w święto, obowiązuje zakaz handlu – ustawa nie przewiduje niedzieli zastępczej (art. 7 ust. 2). Aktualne daty: <a href={yearUrl(siteYear())}>niedziele handlowe {siteYear()}</a>.</p>
+  <p>Gdy ostatnia niedziela stycznia, kwietnia, czerwca lub sierpnia wypada w święto, obowiązuje zakaz handlu – ustawa nie przewiduje niedzieli zastępczej (art. 7 ust. 2). Aktualne daty: <a href={yearOwnerUrl(siteYear())}>niedziele handlowe {siteYear()}</a>.</p>
 
   <h2>Najważniejsze wyjątki od zakazu</h2>
   <p>Zakaz nie dotyczy m.in.:</p>
@@ -69,7 +69,7 @@ const faq = [
   <p>Zestawienie na dwa lata z liczbą dni bez zakupów znajdziesz w artykule <a href="/blog/dni-wolne-od-handlu">dni wolne od handlu – lista świąt</a>. Wyjątkiem jest Wielka Sobota, gdy sklepy działają do 14:00 – szczegóły w tekście <a href="/blog/sklepy-w-wielka-sobote">sklepy w Wielką Sobotę</a>.</p>
 
   <h2>Zmiany od 2025 roku</h2>
-  <p>Na mocy nowelizacji obowiązującej od 2025 r. <strong>Wigilia (24 grudnia) stała się dniem wolnym od pracy</strong>, a liczba niedziel handlowych przed Bożym Narodzeniem wzrosła z dwóch do trzech. Co to oznacza dla zakupów, wyjaśniamy w artykule <a href="/blog/sklepy-w-wigilie">czy sklepy w Wigilię są otwarte</a>, a wcześniejsze etapy opisuje <a href="/blog/historia-zakazu-handlu">historia zakazu handlu w Polsce</a>.</p>
+  <p>Na mocy nowelizacji obowiązującej od 2025 r. <strong>Wigilia (24 grudnia) stała się dniem wolnym od pracy</strong>, a liczba niedziel handlowych przed Bożym Narodzeniem wzrosła z dwóch do trzech. Co to oznacza dla zakupów, wyjaśniamy w artykule <a href="/blog/sklepy-w-wigilie">czy sklepy w Wigilię są otwarte</a>, a wcześniejsze etapy opisuje <a href="/blog/historia-zakazu-handlu">historia zakazu handlu w Polsce</a>. Jak podobne przepisy działają w Czechach, Niemczech czy Chorwacji, porównujemy w tekście <a href="/blog/niedziele-handlowe-za-granica">zakupy w niedzielę za granicą</a>.</p>
 
   <h2>Czy przepisy się zmienią?</h2>
   <p>

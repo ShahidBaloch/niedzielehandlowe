@@ -11,17 +11,20 @@ MONTHS = {'styczen': 'styczeń', 'luty': 'luty', 'marzec': 'marzec', 'kwiecien':
           'lipiec': 'lipiec', 'sierpien': 'sierpień', 'wrzesien': 'wrzesień', 'pazdziernik': 'październik', 'listopad': 'listopad', 'grudzien': 'grudzień'}
 STORES = {'zabka': 'żabka', 'ikea': 'ikea'}
 POSTS = {f"/blog/{p['slug']}": p['keyword'] for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'data', 'blog.json'), encoding='utf-8'))}
+# Current year = the year in the homepage title. The homepage owns "niedziele handlowe {CUR}" (2026-12 Ahrefs plan: Google treats it as
+# one topic with "niedziela handlowa"); that year's page targets the question form "kiedy są niedziele handlowe".
+CUR = re.search(r'<title>[^<]*?(\d{4})', open(os.path.join(DIST, 'index.html'), encoding='utf-8').read()).group(1)
 
 
 def keyword(url):
     fixed = {'/': 'niedziela handlowa', '/najblizsza-niedziela-handlowa': 'kiedy jest niedziela handlowa',
-             '/sklepy/zabka': 'czy żabka jest otwarta w niedzielę', '/sklepy/ikea': 'czy ikea jest otwarta w niedzielę',
+             '/sklepy/zabka': 'czy żabka jest otwarta w niedzielę', '/sklepy/ikea': 'czy ikea jest otwarta w niedzielę', '/sklepy/lotto': 'czy kolektury lotto są czynne w niedzielę',
              '/czy-jutro-jest-niedziela-handlowa': 'czy jutro jest niedziela handlowa', '/sklepy-otwarte-w-niedziele': 'sklepy otwarte w niedzielę',
              '/zakaz-handlu-w-niedziele': 'zakaz handlu w niedziele', '/kalendarz': 'kalendarz niedziel handlowych'}
     if url in fixed: return fixed[url]
     if url in POSTS: return POSTS[url]
     m = re.match(r'^/niedziele-handlowe-(\d{4})$', url)
-    if m: return f'niedziele handlowe {m[1]}'
+    if m: return 'kiedy są niedziele handlowe' if m[1] == CUR else f'niedziele handlowe {m[1]}'
     m = re.match(r'^/(\d{4})/(\w+)$', url)
     if m: return f'niedziela handlowa {MONTHS[m[2]]} {m[1]}'
     m = re.match(r'^/sklepy/(\w+)$', url)
@@ -57,7 +60,8 @@ for f in files:
     if not head.lstrip().startswith('<meta charset'): iss.append('charset is not the first element in <head>')
     for name, pat in [('title', r'<title>'), ('description', r'<meta name="description"'), ('canonical', r'<link rel="canonical"'), ('viewport', r'name="viewport"')]:
         n = len(re.findall(pat, head))
-        if n != 1: iss.append(f'{n}× {name}')
+        # The 404 page has no canonical on purpose (it is not a page Google should consolidate anything into).
+        if n != (0 if name == 'canonical' and url == '/404' else 1): iss.append(f'{n}× {name}')
     title = html.unescape(re.search(r'<title>([^<]*)</title>', head).group(1))
     desc = html.unescape((re.search(r'<meta name="description" content="([^"]*)"', head) or [None, ''])[1])
     canon = (re.search(r'<link rel="canonical" href="([^"]*)"', head) or [None, ''])[1]
@@ -90,6 +94,8 @@ for f in files:
     url = '/' if rel == 'index.html' else '/' + rel[:-5]
     kw = keyword(url)
     if kw and url != '/': owners[kw] = url
+owners[f'niedziele handlowe {CUR}'] = '/'
+owners[f'niedziela handlowa {CUR}'] = '/'
 for f in files:
     rel = os.path.relpath(f, DIST).replace(os.sep, '/')
     url = '/' if rel == 'index.html' else '/' + rel[:-5]

@@ -21,8 +21,10 @@ const others = POSTS.filter((p) => p.slug !== slug);
   crumbs={[{ name: 'Blog', url: '/blog' }, { name: post.h1, url }]}
   faq={faq}
   ogType="article"
+  ogImage={`/images/blog/${slug}.png`}
+  ogImageAlt={post.h1}
   articleDates={{ published: post.published, modified: post.modified }}
-  jsonLd={[blogPostingLd({ url, headline: post.h1, description: post.description, published: post.published, modified: post.modified, image: '/og-image.png' })]}
+  jsonLd={[blogPostingLd({ url, headline: post.h1, description: post.description, published: post.published, modified: post.modified, image: `/images/blog/${slug}.png` })]}
 >
   <article class="post">
     <h1>{post.h1}</h1>

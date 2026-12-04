@@ -3,9 +3,20 @@ import { defineConfig } from 'astro/config';
 import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import posts from './src/data/blog.json' with { type: 'json' };
+import updated from './src/data/updated.json' with { type: 'json' };
 
-// Pages whose answer changes every day get an honest lastmod; all others get none
-// (Google stops trusting lastmod if every URL changes on every rebuild).
+// Every URL gets an honest lastmod: today for pages whose answer changes daily, the article's edit date for blog
+// posts, and the hand-maintained content date from src/data/updated.json for everything else
+// (Google stops trusting lastmod if every URL changes on every rebuild without a content change).
+/** @param {string} path */
+const contentDate = (path) => {
+  if (/** @type {Record<string, string>} */ (updated.pages)[path]) return /** @type {Record<string, string>} */ (updated.pages)[path];
+  if (['/regulamin', '/polityka-prywatnosci', '/zastrzezenia'].includes(path)) return updated.legal;
+  if (/^\/niedziele-handlowe-\d{4}$/.test(path)) return updated.templates.year;
+  if (/^\/\d{4}\/[a-z]+$/.test(path)) return updated.templates.month;
+  if (/^\/sklepy\/[a-z-]+$/.test(path)) return updated.templates.store;
+  return undefined;
+};
 const DAILY = ['/', '/najblizsza-niedziela-handlowa', '/czy-jutro-jest-niedziela-handlowa'];
 const todayPL = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 
@@ -21,6 +32,8 @@ export default defineConfig({
     },
     serialize(item) {
       const path = new URL(item.url).pathname.replace(/\/$/, '') || '/';
+      const fixed = contentDate(path);
+      if (fixed) item.lastmod = fixed;
       if (DAILY.includes(path)) item.lastmod = todayPL;
       const post = posts.find((p) => path === `/blog/${p.slug}`);
       if (post) item.lastmod = post.modified; // real edit date of the article

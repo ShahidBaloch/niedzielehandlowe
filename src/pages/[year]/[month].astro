@@ -6,8 +6,8 @@ import Faq from '../../components/Faq.astro';
 import { monthContext } from '../../lib/content';
 import DateChecker from '../../components/DateChecker.tsx';
 import {
-  YEARS, MONTHS, sundaysOfMonth, holidays, holidayOn, shortDays, formatPL, formatLongPL, monthUrl, yearUrl, nextTradingSunday, iso, joinPL, tradingSundays, todayInPoland, daysBetween, inMonthPL,
-  weekday, addDays,
+  YEARS, MONTHS, sundaysOfMonth, holidays, holidayOn, shortDays, formatPL, formatLongPL, monthUrl, yearUrl, yearCrumb, nextTradingSunday, iso, joinPL, tradingSundays, todayInPoland, daysBetween, inMonthPL,
+  weekday, addDays, easter,
 } from '../../lib/trading';
 
 export function getStaticPaths() {
@@ -38,6 +38,8 @@ const days = joinPL(trading.map((s) => String(Number(s.date.slice(8)))));
 const dates = `${days} ${M.gen}`;
 const kw = `Niedziela handlowa ${M.name} ${y}`;
 const context = monthContext(y, m);
+// Seasonal guide for this month (contextual internal link to the matching blog post).
+const easterMonth = Number(easter(y).slice(5, 7));
 
 // "Month in numbers" – page-specific facts computed from the calendar (unique copy for every month page).
 const daysInMonth = new Date(y, m, 0).getDate();
@@ -63,7 +65,7 @@ const faq = [
   // so the core phrase stays under 1% of the text.
   ...sundays.map((s) => ({
     q: s.trading
-      ? `Czy ${formatPL(s.date, false)} ${y} jest niedziela handlowa?`
+      ? `Czy ${formatPL(s.date, false)} ${y} jest niedzielą handlową?`
       : `Czy ${formatPL(s.date, false)} ${y} sklepy będą otwarte?`,
     a: s.trading
       ? `Tak, niedziela ${formatPL(s.date)} jest handlowa – to ${s.reason}. Sklepy są otwarte.`
@@ -84,7 +86,7 @@ const h1 = trading.length > 1 ? `Niedziele handlowe ${inMonthPL(m)} ${y}` : kw;
   description={trading.length
     ? `${kw}: ${dates}. Sprawdź wszystkie niedziele ${M.gen} ${y}, święta i to, co jest otwarte.`
     : `${kw}: w tym miesiącu brak. Najbliższe niedzielne zakupy: ${formatPL(nextAfterMonth.date)}. Sprawdź święta i otwarte sklepy.`}
-  crumbs={[{ name: `Niedziele handlowe ${y}`, url: yearUrl(y) }, { name: `${M.cap} ${y}`, url: monthUrl(y, m) }]}
+  crumbs={[{ name: yearCrumb(y), url: yearUrl(y) }, { name: `${M.cap} ${y}`, url: monthUrl(y, m) }]}
   faq={faq}
   noindex={y < Number(today.slice(0, 4))}
 >
@@ -185,6 +187,15 @@ const h1 = trading.length > 1 ? `Niedziele handlowe ${inMonthPL(m)} ${y}` : kw;
       ? <a href={monthUrl(Number(t.date.slice(0, 4)), Number(t.date.slice(5, 7)))}><strong>{formatLongPL(t.date)}</strong></a>
       : <strong>{formatLongPL(t.date)}</strong>} – {t.reason}</li>)}
   </ul>
+  <p>
+    {m === 12
+      ? <>Przed świętami przydadzą się poradniki <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a> oraz <a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a> – co jest otwarte i kiedy zrobić ostatnie zakupy.</>
+      : m === 1
+        ? <>Na początek roku: <a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a> – kiedy kończy się handel 31 grudnia i co działa 1 stycznia.</>
+        : m === easterMonth
+          ? <>W tym miesiącu wypada Wielkanoc – sprawdź, do której są otwarte <a href="/blog/sklepy-w-wielka-sobote">sklepy w Wielką Sobotę</a>.</>
+          : <>Pełną listę świąt, w które sklepy są zamknięte, znajdziesz w tekście <a href="/blog/dni-wolne-od-handlu">dni wolne od handlu</a>.</>}
+  </p>
 
   <Faq items={faq} />
 

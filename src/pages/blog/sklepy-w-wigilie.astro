@@ -1,6 +1,6 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
-import { tradingSundays, formatPL, formatLongPL, WEEKDAYS, weekday, iso, siteYear, hasYear, monthUrl, yearUrl, joinPL } from '../../lib/trading';
+import { tradingSundays, formatPL, formatLongPL, WEEKDAYS, weekday, iso, siteYear, hasYear, monthUrl, yearOwnerUrl, joinPL } from '../../lib/trading';
 
 const y = siteYear();
 const years = [y, y + 1].filter(hasYear);
@@ -68,7 +68,7 @@ const faq = [
   </ul>
   <p>
     Pozostałe niedziele grudnia znajdziesz na stronie <a href={monthUrl(y, 12)}>niedziele handlowe w grudniu {y}</a>, a cały rok
-    w zestawieniu <a href={yearUrl(y)}>niedziele handlowe {y}</a>.
+    w zestawieniu <a href={yearOwnerUrl(y)}>niedziele handlowe {y}</a>.
   </p>
   <p>
     Pierwsza grudniowa niedziela jest zwykle spokojniejsza niż kolejne, więc to dobry dzień na napoje, słodycze, przyprawy

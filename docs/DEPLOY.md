@@ -105,7 +105,8 @@ the date on the legal pages is `LEGAL_UPDATED` – change it whenever you edit r
 - **Zone:** `niedzielehandlowe.com.pl` on the Free plan. Dynadot parking records (A 185.53.179.149) were removed.
 - **Nameservers to set at Dynadot:** `aria.ns.cloudflare.com` and `johnathan.ns.cloudflare.com`.
   Turn DNSSEC off at Dynadot before switching (it can be re-enabled in Cloudflare later).
-- **Redirect Rule:** "Redirect from WWW to root" – `https://www.*` → `https://${1}`, 301, query string kept.
+- **Redirect Rule:** "Redirect from WWW to root" – `http*://www.*` → `https://${2}`, 301, query string kept.
+  Matches http and https, so `http://www.…` reaches the apex in a single hop (no http→https→apex chain).
 - **Email Routing:** `kontakt@niedzielehandlowe.com.pl` → the Cloudflare account e-mail (verified destination); MX, SPF and DKIM records added by Cloudflare. Catch-all stays disabled.
 - **Redirect Rule 2:** "Remove trailing slash (301)" – `https://niedzielehandlowe.com.pl/*/` → `https://niedzielehandlowe.com.pl/${1}`, 301
   (Workers assets would otherwise answer 307). `/sitemap.xml` → `/sitemap-index.xml` is a 301 in `public/_redirects`.

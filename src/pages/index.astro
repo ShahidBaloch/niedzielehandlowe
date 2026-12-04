@@ -25,16 +25,16 @@ const faq = [
   { q: 'Która niedziela jest handlowa?',
     a: 'Handlowe są: ostatnia niedziela stycznia, kwietnia, czerwca i sierpnia, niedziela przed Wielkanocą (Niedziela Palmowa) oraz trzy niedziele poprzedzające Wigilię Bożego Narodzenia. Pozostałe niedziele są niehandlowe.' },
   { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?',
-    a: 'Otwarte mogą być m.in. sklepy, w których za ladą stoi właściciel (np. wiele sklepów Żabka), stacje paliw, apteki, piekarnie, kwiaciarnie, sklepy na dworcach i lotniskach oraz sklepy internetowe. <a href="/sklepy-otwarte-w-niedziele">Pełna lista wyjątków</a>.' },
+    a: 'Otwarte mogą być m.in. sklepy, w których za ladą stoi właściciel (np. wiele sklepów Żabka), stacje paliw, apteki, piekarnie, kwiaciarnie, sklepy na dworcach i lotniskach oraz sklepy internetowe. Pełna lista wyjątków: <a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.' },
   { q: 'Czy niedziela, która wypada w święto, może być handlowa?',
     a: 'Nie. W święta ustawowo wolne od pracy (np. Wielkanoc, Boże Ciało, 1 i 11 listopada, Wigilia od 2025 r.) obowiązuje zakaz handlu – nawet jeśli wypadają w niedzielę.' },
 ];
 ---
 <Base
   daily
-  title="Niedziela handlowa – czy dzisiaj sklepy są otwarte?"
-  description="Niedziela handlowa na żywo: sprawdź, czy dzisiaj sklepy są otwarte, ile dni zostało do najbliższej i wszystkie daty 2026–2027 z listą sieci."
-  liveDesc="Niedziela handlowa na żywo: sprawdź, czy dzisiaj sklepy są otwarte. Najbliższa: {next}, wszystkie daty na {year} r. i lista sieci."
+  title={`Niedziele handlowe ${year} – czy dzisiaj jest niedziela handlowa?`}
+  description={`Niedziela handlowa na żywo: sprawdź, czy dzisiaj sklepy są otwarte. Wszystkie niedziele handlowe na ${hasYear(year + 1) ? `${year} i ${year + 1}` : year} rok, najbliższa data i lista sieci.`}
+  liveDesc="Niedziela handlowa na żywo: sprawdź, czy dzisiaj sklepy są otwarte. Najbliższa: {next}. Wszystkie niedziele handlowe na {year} rok i lista sieci."
   faq={faq}
 >
   <h1>Czy dzisiaj jest niedziela handlowa?</h1>
@@ -51,10 +51,10 @@ const faq = [
   <DateChecker client:visible followToday initial={today} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
 
   <section data-year-block={year}>
-    <h2>Wszystkie daty w {year} roku</h2>
+    <h2>Niedziele handlowe {year} – wszystkie daty</h2>
     <p>W {year} roku sklepy są otwarte w <strong>{list.length} niedziel</strong>. Kliknij datę, aby zobaczyć cały miesiąc.</p>
     <DateChips year={year} />
-    <p><a href={yearUrl(year)}>Wszystkie niedziele handlowe {year} z wyjaśnieniem →</a></p>
+    <p><a href={yearUrl(year)}>Kiedy są niedziele handlowe w {year} roku – kalendarz miesięcy i święta →</a></p>
   </section>
 
   {hasYear(year + 1) && (
@@ -116,7 +116,7 @@ const faq = [
     dozwolony. Dlatego co tydzień tysiące osób sprawdza, czy w najbliższy weekend sklepy będą czynne.
   </p>
 
-  <h2>Jak ustalane są niedziele handlowe?</h2>
+  <h2>Jak ustalane są terminy zakupów w niedzielę?</h2>
   <p>
     Od 2020 roku w Polsce obowiązuje zakaz handlu w większość niedziel. Zgodnie z ustawą z 10 stycznia 2018 r. o ograniczeniu handlu
     w niedziele i święta handel jest dozwolony tylko w kilka określonych niedziel w roku:
@@ -149,6 +149,14 @@ const faq = [
     <li><strong>Przed świętami planuj wcześniej</strong> – w Wielką Sobotę sklepy działają tylko do 14:00, a od 2025 r. w Wigilię są zamknięte.</li>
     <li><strong>W razie potrzeby</strong> skorzystaj ze sklepu osiedlowego prowadzonego przez właściciela, stacji paliw lub zakupów online.</li>
   </ul>
+
+  <h2>Poradniki: święta i dni bez zakupów</h2>
+  <p>
+    Najwięcej pytań o otwarte sklepy pojawia się przed świętami. Dlatego przygotowaliśmy osobne poradniki: kiedy zrobić ostatnie
+    zakupy przed <a href="/blog/sklepy-w-wigilie">Wigilią</a>, do której działają sklepy w <a href="/blog/sklepy-w-wielka-sobote">Wielką Sobotę</a>,
+    co jest otwarte w <a href="/blog/sklepy-w-sylwestra-i-nowy-rok">Sylwestra i Nowy Rok</a> oraz pełną listę
+    {' '}<a href="/blog/dni-wolne-od-handlu">dni wolnych od handlu</a>. Wszystkie teksty znajdziesz na <a href="/blog">blogu</a>.
+  </p>
 
   <Faq items={faq} />
 </Base>

@@ -1,6 +1,6 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
-import { tradingSundays, siteYear, yearUrl } from '../../lib/trading';
+import { tradingSundays, siteYear, yearOwnerUrl } from '../../lib/trading';
 
 const y = siteYear();
 const faq = [
@@ -51,7 +51,7 @@ const faq = [
     w święto, na przykład w Wielkanoc, nie jest handlowa i nie dostaje zastępstwa. Do tego dochodzi ruchoma Wielkanoc, więc daty co roku
     są inne. W 2020 roku, w czasie pandemii, dodano też jednorazowo dodatkową niedzielę z zakupami 6 grudnia.
     W {y} roku takich niedziel jest {tradingSundays(y).length}. Pełną listę znajdziesz w zestawieniu
-    {' '}<a href={yearUrl(y)}>niedziele handlowe {y}</a>.
+    {' '}<a href={yearOwnerUrl(y)}>niedziele handlowe {y}</a>.
   </p>
 
   <h2>2022: koniec z obchodzeniem przepisów</h2>

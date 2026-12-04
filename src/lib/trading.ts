@@ -255,6 +255,13 @@ export function dayStatus(s: ISODate): DayStatus {
 export const monthBySlug = (slug: string) => MONTHS.findIndex((m) => m.slug === slug) + 1;
 export const monthUrl = (y: number, m: number) => `/${y}/${MONTHS[m - 1].slug}`;
 export const yearUrl = (y: number) => `/niedziele-handlowe-${y}`;
+/** Keyword plan (2026-12, Ahrefs): the homepage owns "niedziele handlowe {current year}" (Google treats it as one topic with
+ *  "niedziela handlowa"), so links whose anchor is that phrase point to "/". Past and future years keep their own page. */
+export const yearOwnerUrl = (y: number, cur: number = siteYear()) => (y === cur ? '/' : yearUrl(y));
+/** Anchor / breadcrumb text for a link to a year page: the current year's page targets "kiedy są niedziele handlowe …". */
+export const yearPageLabel = (y: number, cur: number = siteYear()) => (y === cur ? `Kiedy są niedziele handlowe w ${y} roku` : `Niedziele handlowe ${y}`);
+/** Short breadcrumb name for a year page (one line on a 360 px phone). */
+export const yearCrumb = (y: number, cur: number = siteYear()) => (y === cur ? `Terminy ${y}` : `Niedziele handlowe ${y}`);
 
 /** ["a","b","c"] → "a, b i c" */
 export const joinPL = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} i ${xs.at(-1)}`);

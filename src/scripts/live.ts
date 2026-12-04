@@ -156,7 +156,7 @@ export function render(today: ISODate) {
     const y = Number(box.dataset.year);
     const link = `<a href="/najblizsza-niedziela-handlowa"><strong>${formatLongPL(nxt.date)}</strong></a>`;
     box.innerHTML = y < realYear
-      ? `<p class="note">Ten rok już się zakończył. Aktualne daty: <a href="${yearUrl(year)}"><strong>niedziele handlowe ${year}</strong></a> <span aria-hidden="true">·</span> najbliższa: ${link}.</p>`
+      ? `<p class="note">Ten rok już się zakończył. Aktualne daty: <a href="/"><strong>niedziele handlowe ${year}</strong></a> <span aria-hidden="true">·</span> najbliższa: ${link}.</p>`
       : nxtY > y
         ? `<p class="note">Wszystkie niedziele handlowe ${y} już minęły. Najbliższa: ${link} (${esc(nxt.reason)}).</p>`
         : nxtY < y
@@ -167,6 +167,8 @@ export function render(today: ISODate) {
   // ---- store page: "this Sunday" card --------------------------------------------------------------------------
   all('[data-live="store-card"]').forEach((card) => {
     const name = card.dataset.name!;
+    const pl = card.dataset.pl ?? `sklepy ${name}`;
+    const Pl = pl[0].toUpperCase() + pl.slice(1);
     const open = card.dataset.open as 'tak' | 'nie' | 'częściowo';
     const sun = nextSunday(today);
     const t = isTradingSunday(sun);
@@ -175,12 +177,12 @@ export function render(today: ISODate) {
     const state = t ? 'yes' : open === 'nie' ? 'no' : open === 'tak' && !h ? 'mostly' : 'partly';
     card.className = `answer ${state === 'yes' || state === 'mostly' ? 'yes' : state === 'partly' ? 'info' : 'no'}`;
     const detail = t
-      ? `Niedziela ${formatPL(sun)} jest handlowa (${t.reason}) – sklepy ${name} będą otwarte.`
-      : `Niedziela ${formatPL(sun)} jest niehandlowa${h ? ` (${h.name})` : ''}. ${open === 'nie' ? `Sklepy ${name} będą zamknięte.` : open === 'tak' && !h ? `Większość sklepów ${name} mimo to działa – patrz niżej.` : `Część placówek ${name} może działać – sprawdź konkretny sklep.`}`;
+      ? `Niedziela ${formatPL(sun)} jest handlowa (${t.reason}) – ${pl} będą otwarte.`
+      : `Niedziela ${formatPL(sun)} jest niehandlowa${h ? ` (${h.name})` : ''}. ${open === 'nie' ? `${Pl} będą zamknięte.` : open === 'tak' && !h ? `Większość sklepów ${name} mimo to działa – patrz niżej.` : `Część placówek ${name} może działać – sprawdź konkretny sklep.`}`;
     // Żabka/IKEA pages use the "Czy … jest otwarta w niedzielę" question (same as the server-rendered card).
     const q = card.dataset.question
-      ? `Czy ${esc(name)} jest otwarta w niedzielę ${formatPL(sun, false)}?`
-      : `Czy sklepy ${esc(name)} będą otwarte w najbliższą niedzielę (${formatPL(sun, false)})?`;
+      ? `${esc(card.dataset.question)} ${formatPL(sun, false)}?`
+      : `Czy ${esc(pl)} będą otwarte w najbliższą niedzielę (${formatPL(sun, false)})?`;
     card.innerHTML = `<p class="q">${q}</p>`
       + `<div class="verdict"><span aria-hidden="true">${state === 'no' ? '✕' : '✓'}</span>${state === 'yes' ? 'TAK' : state === 'mostly' ? 'TAK (większość)' : state === 'partly' ? 'CZĘŚCIOWO' : 'NIE'}</div>`
       + `<p class="detail">${esc(detail)}</p>`

@@ -16,8 +16,12 @@ const year = siteYear(today);
 const nxt = nextTradingSunday(today);
 const kw = `${s.name} niedziela handlowa`;
 // Żabka (open on most Sundays) and IKEA are searched as "czy … jest otwarta w niedzielę", not "… niedziela handlowa".
-const question = s.slug === 'zabka' || s.slug === 'ikea' ? `Czy ${s.name} jest otwarta w niedzielę?` : undefined;
-const title = s.slug === 'zabka'
+const question = s.slug === 'zabka' || s.slug === 'ikea' ? `Czy ${s.name} jest otwarta w niedzielę?` : s.slug === 'lotto' ? 'Czy kolektury Lotto są czynne w niedzielę?' : undefined;
+const pl = s.plural ?? `sklepy ${s.name}`;
+const plG = s.pluralGen ?? `sklepów ${s.name}`;
+const Pl = pl[0].toUpperCase() + pl.slice(1);
+const qStem = question?.replace(/\?$/, '');
+const title = s.slug === 'lotto' ? 'Czy kolektury Lotto są czynne w niedzielę? Zasady' : s.slug === 'zabka'
   ? 'Czy Żabka jest otwarta w niedzielę? Zasady i wyjątki'
   : s.slug === 'ikea'
     ? 'Czy IKEA jest otwarta w niedzielę? Zasady i daty'
@@ -31,13 +35,14 @@ const openSun = sunTrading ? true : s.openNonTrading === 'nie' ? false : s.openN
 const list = tradingSundays(year);
 const openTxt = s.openNonTrading === 'tak' ? 'Tak, w większości przypadków' : s.openNonTrading === 'nie' ? 'Nie' : 'Częściowo';
 const faq = [
-  { q: `${kw} – kiedy sklepy są otwarte w niedzielę?`, a: `W ${year} r. sklepy ${s.name} są otwarte w niedziele z dozwolonym handlem: ${list.map((t) => formatPL(t.date, false)).join(', ')}.` },
-  { q: `Czy sklepy ${s.name} są otwarte w niedzielę handlową?`, a: `Tak. ${s.tradingNote}` },
-  { q: question ? `Czy ${s.name} jest otwarta w niedzielę niehandlową?` : `Czy sklepy ${s.name} są otwarte w niedzielę niehandlową?`, a: `${openTxt}. ${s.nonTradingNote}` },
-  { q: `Godziny otwarcia sklepów ${s.name} w niedzielę`, a: `Godziny ustala sieć i mogą się różnić między sklepami. Sprawdź konkretny sklep w oficjalnej wyszukiwarce sklepów ${s.name}.` },
-  { q: `Czy sklepy ${s.name} są otwarte w święta?`, a: s.openNonTrading === 'nie'
+  { q: `${kw} – kiedy ${s.plural ? `${pl} są czynne` : 'sklepy są otwarte'} w niedzielę?`, a: `W ${year} r. ${pl} są otwarte w niedziele z dozwolonym handlem: ${list.map((t) => formatPL(t.date, false)).join(', ')}.` },
+  { q: `Czy ${pl} są otwarte w niedzielę handlową?`, a: `Tak. ${s.tradingNote}` },
+  { q: question ? `${qStem} w niedzielę niehandlową?`.replace(' w niedzielę w niedzielę', ' w niedzielę') : `Czy ${pl} są otwarte w niedzielę niehandlową?`, a: `${openTxt}. ${s.nonTradingNote}` },
+  { q: `Godziny otwarcia ${plG} w niedzielę`, a: s.plural ? `Godziny zależą od miejsca, w którym działa dana kolektura. Sprawdź konkretny punkt w wyszukiwarce ${plG}${s.site ? ` na stronie ${s.site}` : ''}.` : `Godziny ustala sieć i mogą się różnić między sklepami. Sprawdź konkretny sklep w oficjalnej wyszukiwarce ${plG}${s.site ? ` na stronie ${s.site}` : ''}.` },
+  ...(s.faqExtra ?? []),
+  { q: `Czy ${pl} są otwarte w święta?`, a: s.openNonTrading === 'nie'
       ? 'Nie. W dni ustawowo wolne od pracy (m.in. Nowy Rok, Wielkanoc, Boże Ciało, 1 i 11 listopada, Wigilia od 2025 r. oraz Boże Narodzenie) obowiązuje zakaz handlu, także gdy święto wypada w tygodniu.'
-      : `W święta obowiązują te same zasady co w niedziele niehandlowe: placówka może działać tylko wtedy, gdy obsługuje ją osobiście właściciel lub jego rodzina. W największe święta (np. Boże Narodzenie, Wielkanoc) wiele sklepów ${s.name} jest jednak zamkniętych – sprawdź konkretną placówkę.` },
+      : `W święta obowiązują te same zasady co w niedziele niehandlowe (opis wyżej). W największe święta (np. Boże Narodzenie, Wielkanoc) wiele ${plG} jest jednak zamkniętych – sprawdź konkretną placówkę.` },
 ];
 ---
 <Base
@@ -51,13 +56,13 @@ const faq = [
   <p class="lead">{question
     ? `${question} W niedziele handlowe – tak. W pozostałe niedziele: ${openTxt.toLowerCase()}${s.openNonTrading === 'nie' ? ', sklepy są zamknięte' : ''}. Poniżej znajdziesz daty, zasady i praktyczne wskazówki.`
     : `${s.name} (${s.type}) – czy sklepy są otwarte w niedzielę? Odpowiedź zależy od tego, czy dana niedziela jest handlowa. Poniżej znajdziesz daty, zasady i praktyczne wskazówki.`}</p>
-  <div class={`answer ${openSun === true || openSun === 'mostly' ? 'yes' : openSun === 'partly' ? 'info' : 'no'}`} data-live="store-card" data-name={s.name} data-open={s.openNonTrading} data-question={question ? '1' : undefined}>
-    <p class="q">{question ? `Czy ${s.name} jest otwarta w niedzielę ${formatPL(sun, false)}?` : `Czy sklepy ${s.name} będą otwarte w najbliższą niedzielę (${formatPL(sun, false)})?`}</p>
+  <div class={`answer ${openSun === true || openSun === 'mostly' ? 'yes' : openSun === 'partly' ? 'info' : 'no'}`} data-live="store-card" data-name={s.name} data-open={s.openNonTrading} data-question={qStem} data-pl={pl}>
+    <p class="q">{question ? `${qStem} ${formatPL(sun, false)}?` : `Czy ${pl} będą otwarte w najbliższą niedzielę (${formatPL(sun, false)})?`}</p>
     <div class="verdict"><span aria-hidden="true">{openSun === false ? '✕' : '✓'}</span>{openSun === true ? 'TAK' : openSun === 'mostly' ? 'TAK (większość)' : openSun === 'partly' ? 'CZĘŚCIOWO' : 'NIE'}</div>
     <p class="detail">
       {sunTrading
-        ? `Niedziela ${formatPL(sun)} jest handlowa (${sunTrading.reason}) – sklepy ${s.name} będą otwarte.`
-        : `Niedziela ${formatPL(sun)} jest niehandlowa${sunHol ? ` (${sunHol.name})` : ''}. ${s.openNonTrading === 'nie' ? `Sklepy ${s.name} będą zamknięte.` : s.openNonTrading === 'tak' && !sunHol ? `Większość sklepów ${s.name} mimo to działa – patrz niżej.` : `Część placówek ${s.name} może działać – sprawdź konkretny sklep.`}`}
+        ? `Niedziela ${formatPL(sun)} jest handlowa (${sunTrading.reason}) – ${pl} będą otwarte.`
+        : `Niedziela ${formatPL(sun)} jest niehandlowa${sunHol ? ` (${sunHol.name})` : ''}. ${s.openNonTrading === 'nie' ? `${Pl} będą zamknięte.` : s.openNonTrading === 'tak' && !sunHol ? `Większość ${plG} mimo to działa – patrz niżej.` : `Część placówek ${s.name} może działać – sprawdź konkretny sklep.`}`}
     </p>
     {!sunTrading && <p class="next">Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa">{formatLongPL(nxt.date)}</a></p>}
   </div>
@@ -80,21 +85,21 @@ const faq = [
   <h2>{kw} {year} – daty</h2>
   <p>
     {s.openNonTrading === 'nie'
-      ? `W ${year} r. sklepy ${s.name} – tak jak wszystkie sklepy objęte zakazem – mogą być otwarte we wszystkie ${list.length} niedziel z dozwolonym handlem. Kliknij datę, aby zobaczyć cały miesiąc.`
-      : `W ${year} r. jest ${list.length} niedziel z dozwolonym handlem – wtedy otwarte są wszystkie sklepy ${s.name}. W pozostałe niedziele działają placówki prowadzone osobiście przez właściciela (opis wyżej).`}
+      ? `W ${year} r. ${pl} – tak jak wszystkie sklepy objęte zakazem – mogą być otwarte we wszystkie ${list.length} niedziel z dozwolonym handlem. Kliknij datę, aby zobaczyć cały miesiąc.`
+      : `W ${year} r. jest ${list.length} niedziel z dozwolonym handlem – wtedy otwarte są wszystkie ${pl}. W pozostałe niedziele działają tylko placówki objęte wyjątkami (opis wyżej).`}
   </p>
   <DateChips year={year} />
   <p><a href={yearUrl(year)}>Pełna lista terminów na {year} rok</a>{hasYear(year + 1) && <><span class="sep" aria-hidden="true"> · </span><a href={yearUrl(year + 1)}>Terminy na {year + 1}</a></>}</p>
 
-  <h2>Najbliższe niedziele – czy sklepy {s.name} będą otwarte?</h2>
+  <h2>Najbliższe niedziele – czy {pl} będą otwarte?</h2>
   <p class="muted small">Dotyczy sklepów objętych zakazem handlu{s.openNonTrading !== 'nie' ? ` – część placówek ${s.name} działa także w niedziele niehandlowe (opis wyżej)` : ''}.</p>
   <UpcomingSundays count={6} from={today} />
 
-  <h2>Zakupy w sklepach {s.name} – praktyczne wskazówki</h2>
-  {storeTips(s).map((p) => <p>{p}</p>)}
+  <h2>{s.plural ? `${Pl} – praktyczne wskazówki` : `Zakupy w sklepach ${s.name} – praktyczne wskazówki`}</h2>
+  {(s.tips ?? storeTips(s)).map((p) => <p>{p}</p>)}
   <p>
-    Szczegółowe godziny otwarcia konkretnego sklepu sprawdzisz w oficjalnej wyszukiwarce sklepów sieci. Pamiętaj też, że w Wielką Sobotę
-    sklepy są czynne tylko do 14:00, a w święta ustawowo wolne od pracy {s.openNonTrading === 'nie' ? 'są zamknięte' : 'działają wyłącznie placówki obsługiwane osobiście przez właściciela'}.
+    Szczegółowe godziny otwarcia konkretnego sklepu w Twoim mieście sprawdzisz w oficjalnej wyszukiwarce sklepów sieci{s.site && <> (<strong>{s.site}</strong>)</>} – znajdziesz tam adresy i godziny otwarcia. Pamiętaj też, że w Wielką Sobotę
+    sklepy są czynne tylko do 14:00, a w święta ustawowo wolne od pracy {s.openNonTrading === 'nie' ? 'są zamknięte' : 'działają wyłącznie placówki objęte wyjątkami'}.
   </p>
 
   <Faq items={faq} />

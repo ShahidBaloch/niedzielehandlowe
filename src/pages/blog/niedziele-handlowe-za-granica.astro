@@ -1,0 +1,75 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+
+const faq = [
+  { q: 'Czy w Czechach sklepy są otwarte w niedzielę?', a: 'Tak. W Czechach nie ma zakazu handlu w zwykłe niedziele – supermarkety i centra handlowe działają, często w normalnych godzinach. Zamknięte są tylko większe sklepy (powyżej 200 m²) w kilka wybranych świąt, m.in. 1 stycznia, w Poniedziałek Wielkanocny, 8 maja, 28 września, 28 października, 25 i 26 grudnia, a w Wigilię pracują do 12:00.' },
+  { q: 'Czy w Niemczech są niedziele handlowe?', a: 'Tak, ale jest ich niewiele. W Niemczech sklepy są w niedziele co do zasady zamknięte, a kraje związkowe i gminy pozwalają na kilka „verkaufsoffene Sonntage” w roku, zwykle przy okazji jarmarków i festynów. Otwarte są piekarnie (rano), stacje paliw oraz sklepy na dworcach i lotniskach.' },
+  { q: 'Czy w Chorwacji sklepy są otwarte w niedzielę?', a: 'Tylko w część niedziel. Od lipca 2023 r. sklep w Chorwacji może pracować w maksymalnie 16 wybranych przez siebie niedziel w roku – większość wybiera sezon turystyczny. Wyjątki obejmują m.in. stacje paliw, apteki, sklepy na dworcach, lotniskach i w portach.' },
+];
+---
+<BlogPost slug="niedziele-handlowe-za-granica" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele w Polsce: wszystkie zasady' }}>
+  <p class="lead">
+    <strong>Niedziele handlowe za granicą wyglądają bardzo różnie.</strong> W Czechach, na Słowacji i na Węgrzech zakupy w niedzielę
+    zrobisz bez problemu. W Niemczech i Austrii sklepy są w niedziele zamknięte, a w Chorwacji otwierają się tylko w część niedziel.
+    Zebraliśmy zasady w krajach, do których Polacy jeżdżą najczęściej.
+  </p>
+
+  <h2>Krótko: gdzie zrobisz zakupy w niedzielę</h2>
+  <div class="tbl-scroll">
+  <table class="tbl">
+    <caption class="sr">Handel w niedzielę w krajach sąsiednich i wakacyjnych</caption>
+    <thead><tr><th scope="col">Kraj</th><th scope="col">Zwykła niedziela</th><th scope="col">Uwagi</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Czechy</th><td><span class="tag yes">otwarte</span></td><td>zamknięte duże sklepy w kilka świąt</td></tr>
+      <tr><th scope="row">Słowacja</th><td><span class="tag yes">otwarte</span></td><td>zamknięte w wybrane święta</td></tr>
+      <tr><th scope="row">Węgry</th><td><span class="tag yes">otwarte</span></td><td>zakaz z 2015 r. zniesiono w 2016 r.</td></tr>
+      <tr><th scope="row">Chorwacja</th><td><span class="tag part">częściowo</span></td><td>max 16 niedziel w roku na sklep</td></tr>
+      <tr><th scope="row">Niemcy</th><td><span class="tag no">zamknięte</span></td><td>kilka wyjątków w roku, ustalanych lokalnie</td></tr>
+      <tr><th scope="row">Austria</th><td><span class="tag no">zamknięte</span></td><td>dworce i lotniska otwarte</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small muted">Stan ogólny. Przepisy i lokalne wyjątki się zmieniają – przed wyjazdem warto sprawdzić godziny konkretnego sklepu.</p>
+
+  <h2>Czechy – sklepy w niedzielę są otwarte</h2>
+  <p>
+    Czechy to najbliższy kierunek „niedzielnych zakupów” dla mieszkańców południa Polski. Ograniczenia obejmują tylko wybrane
+    święta państwowe, i to wyłącznie sklepy o powierzchni powyżej 200 m². W zwykłą niedzielę hipermarkety, dyskonty i galerie
+    pracują normalnie, choć część mniejszych sklepów w małych miejscowościach może mieć krótsze godziny.
+  </p>
+
+  <h2>Niemcy – niedziela to dzień wolny</h2>
+  <p>
+    W Niemczech zakaz handlu w niedzielę jest starszy i surowszy niż w Polsce. Godziny otwarcia sklepów regulują kraje związkowe,
+    a niedziel z dozwolonym handlem jest zwykle tylko kilka w roku i są ogłaszane lokalnie przez gminy. Kto jedzie w weekend, powinien
+    zrobić zakupy w sobotę. W niedzielę czynne są tylko stacje paliw, piekarnie (zwykle przez kilka godzin rano) i sklepy na dworcach.
+  </p>
+
+  <h2>Chorwacja – 16 niedziel na sklep</h2>
+  <p>
+    Chorwacja wprowadziła ograniczenia w 2023 roku. Każdy sklep sam wybiera maksymalnie 16 niedziel w roku, w które będzie otwarty,
+    więc w nadmorskich kurortach latem zakupy zwykle da się zrobić. Poza sezonem częściej trafisz na zamknięte drzwi. Wyjątki – podobnie
+    jak w Polsce – obejmują m.in. stacje paliw, apteki oraz sklepy w portach, na dworcach i lotniskach.
+  </p>
+
+  <h2>Słowacja, Węgry, Austria</h2>
+  <p>
+    Na Słowacji i na Węgrzech sklepy w zwykłe niedziele są otwarte; zamknięte bywają w święta państwowe. Węgry wprowadziły
+    zakaz handlu w niedziele w 2015 roku, ale już w 2016 roku go zniesiono. W Austrii, tak jak w Niemczech, sklepy w niedziele nie
+    pracują – wyjątkiem są dworce, lotniska i sklepy w niektórych miejscowościach turystycznych.
+  </p>
+
+  <h2>Jak sprawdzić niedziele handlowe za granicą przed wyjazdem</h2>
+  <p>
+    Najpewniejsze źródło to strona konkretnej sieci w danym kraju – Lidl, Kaufland czy Billa podają godziny każdego sklepu,
+    także w niedziele i święta. Niedziele handlowe za granicą potrafią się różnić nawet między miastami jednego kraju (tak jest
+    w Niemczech), więc warto sprawdzić sklep, do którego naprawdę jedziesz.
+  </p>
+
+  <h2>A w Polsce?</h2>
+  <p>
+    W Polsce sklepy są otwarte tylko w kilka niedziel w roku wskazanych w ustawie. Jeśli wracasz z wyjazdu w niedzielę, sprawdź,
+    kiedy wypada <a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>, a jeśli trafisz na niedzielę bez handlu – co działa mimo zakazu
+    na stronie <a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
+  </p>
+</BlogPost>

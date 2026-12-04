@@ -2,7 +2,9 @@
 //   public/images/niedziele-handlowe-{year}.webp (1200×630, shown on year pages – WebP for size)
 //   public/images/niedziele-handlowe-{year}.png  (same image as og:image – social apps don't all read WebP)
 //   public/logo-512.png                          (Organization logo for structured data)
-// Usage: node scripts/make-images.mjs   (needs Google Chrome installed)
+//   public/images/blog/{slug}.png                (1200×630 share image per blog post – og:image and BlogPosting image)
+// Usage: node scripts/make-images.mjs          (everything; needs Google Chrome installed)
+//        node scripts/make-images.mjs --blog   (only the blog images, e.g. after adding a post)
 import { execFileSync } from 'node:child_process';
 import sharp from 'sharp';
 import { mkdirSync, writeFileSync, mkdtempSync, existsSync } from 'node:fs';
@@ -10,6 +12,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { YEARS, tradingSundays, formatPL, WEEKDAYS, weekday } from '../src/lib/trading.ts';
+import POSTS from '../src/data/blog.json' with { type: 'json' };
+
+const ONLY_BLOG = process.argv.includes('--blog');
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // Only 480px is worth it: at 720/960px the downscaled text compresses worse than the 1200px lossless file (~20 KB).
@@ -30,7 +35,7 @@ function shot(html, out, w, h) {
 
 mkdirSync(join(ROOT, 'public', 'images'), { recursive: true });
 
-for (const y of YEARS) {
+for (const y of ONLY_BLOG ? [] : YEARS) {
   const rows = tradingSundays(y).map((t) => `<li><b>${formatPL(t.date)}</b><span>${t.reason}</span></li>`).join('');
   shot(`<!doctype html><html lang="pl"><head><meta charset="utf-8"><style>
     html,body{margin:0;width:1200px;height:630px}
@@ -58,5 +63,24 @@ for (const y of YEARS) {
   }
 }
 
-shot(`<!doctype html><html><head><style>html,body{margin:0;width:512px;height:512px;background:transparent}svg{width:512px;height:512px;display:block}</style></head><body>${LOGO}</body></html>`,
+if (!ONLY_BLOG) shot(`<!doctype html><html><head><style>html,body{margin:0;width:512px;height:512px;background:transparent}svg{width:512px;height:512px;display:block}</style></head><body>${LOGO}</body></html>`,
   join(ROOT, 'public', 'logo-512.png'), 512, 512);
+
+// One share image per blog post: its H1 and excerpt on the site's dark card (unique image for Discover / social / BlogPosting).
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+mkdirSync(join(ROOT, 'public', 'images', 'blog'), { recursive: true });
+for (const p of POSTS) {
+  shot(`<!doctype html><html lang="pl"><head><meta charset="utf-8"><style>
+    html,body{margin:0;width:1200px;height:630px}
+    body{font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#0f172a;color:#fff;padding:56px 70px;box-sizing:border-box;display:flex;flex-direction:column}
+    .top{display:flex;align-items:center;gap:14px;font-size:26px;font-weight:600;color:#cbd5e1}.top svg{width:40px;height:40px}.top b{color:#4ade80}
+    .tag{margin-top:auto;font-size:22px;font-weight:600;color:#4ade80;text-transform:uppercase;letter-spacing:2px}
+    h1{font-size:58px;line-height:1.12;margin:14px 0 22px;letter-spacing:-1px}
+    p{font-size:26px;line-height:1.4;color:#94a3b8;margin:0 0 auto;border-left:6px solid #22c55e;padding-left:20px}
+  </style></head><body>
+    <div class="top">${LOGO}<span>Niedziele<b>Handlowe</b>.com.pl</span></div>
+    <div class="tag">Poradnik</div>
+    <h1>${esc(p.h1)}</h1>
+    <p>${esc(p.excerpt)}</p>
+  </body></html>`, join(ROOT, 'public', 'images', 'blog', `${p.slug}.png`), 1200, 630);
+}

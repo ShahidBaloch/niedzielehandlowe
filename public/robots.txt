@@ -10,8 +10,8 @@ Allow: /
 # Cloudflare's internal endpoints – not content.
 Disallow: /cdn-cgi/
 
-# The same pages with tracking or query parameters (e.g. ?utm_source=…) – the static-site equivalent
-# of WordPress' "noindex search results". Every real page has a clean URL and its canonical points there.
-Disallow: /*?
+# URLs with tracking parameters (?utm_source=…, ?fbclid=…) are deliberately NOT blocked: Google has to crawl
+# them to see the canonical (always the clean URL) and pass the link's value to it. Blocking them would leave
+# such URLs "indexed, though blocked by robots.txt" and waste the backlinks that use them.
 
 Sitemap: https://niedzielehandlowe.com.pl/sitemap-index.xml

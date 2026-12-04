@@ -1,4 +1,5 @@
 import { todayInPoland } from './trading';
+import updated from '../data/updated.json';
 
 export const SITE = {
   name: 'NiedzieleHandlowe.com.pl',
@@ -12,8 +13,8 @@ export const SITE = {
   email: 'kontakt@niedzielehandlowe.com.pl',
 };
 
-/** Date the legal pages (regulamin, polityka prywatności, zastrzeżenia) were last changed. */
-export const LEGAL_UPDATED = '2026-12-03';
+/** Date the legal pages (regulamin, polityka prywatności, zastrzeżenia) were last changed (also their sitemap lastmod). */
+export const LEGAL_UPDATED = updated.legal;
 
 /** Set by hand after re-checking the computed dates against the act and published lists. Never bump it without checking. */
 export const DATES_VERIFIED = '2026-12-02';
@@ -65,6 +66,7 @@ export const websiteLd = () => ({
   '@type': 'WebSite',
   '@id': `${SITE.url}/#website`,
   name: SITE.name,
+  alternateName: ['Niedziele Handlowe', 'niedzielehandlowe.com.pl'],
   url: SITE.url,
   inLanguage: 'pl-PL',
   publisher: { '@id': `${SITE.url}/#organization` },

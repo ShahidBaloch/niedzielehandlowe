@@ -1,6 +1,6 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
-import { tradingSundays, siteYear, yearUrl, formatPL, joinPL, hasYear } from '../../lib/trading';
+import { tradingSundays, siteYear, yearOwnerUrl, formatPL, joinPL, hasYear } from '../../lib/trading';
 
 const y = siteYear();
 const years = [y, y + 1].filter(hasYear);
@@ -11,7 +11,7 @@ const faq = [
   { q: 'Ile jest niedziel z otwartymi sklepami w roku?', a: `W ${y} roku jest ${tradingSundays(y).length} takich niedziel. Pełna lista z kalendarzem jest w zestawieniu na ${y} rok.` },
 ];
 ---
-<BlogPost slug="niedziele-handlowe-zmiany" faq={faq} pillar={{ url: yearUrl(y), text: `niedziele handlowe ${y} – pełna lista dat` }}>
+<BlogPost slug="niedziele-handlowe-zmiany" faq={faq} pillar={{ url: yearOwnerUrl(y), text: `niedziele handlowe ${y} – pełna lista dat` }}>
   <p class="lead">
     Zmiany w niedzielach handlowych z ostatnich lat sprowadzają się do dwóch rzeczy: od 2025 roku <strong>Wigilia jest dniem wolnym
     od pracy</strong>, a w grudniu sklepy są otwarte w <strong>trzy niedziele</strong> zamiast dwóch. Poniżej wyjaśniamy, co dokładnie
@@ -28,7 +28,7 @@ const faq = [
   <p>
     Jeśli któraś z tych niedziel wypada w święto, sklepy są zamknięte i nie ma terminu zastępczego. W {y} roku daje to
     {' '}<strong>{tradingSundays(y).length} niedziel z zakupami</strong> – pełną listę znajdziesz w zestawieniu
-    {' '}<a href={yearUrl(y)}>niedziele handlowe {y}</a>.
+    {' '}<a href={yearOwnerUrl(y)}>niedziele handlowe {y}</a>.
   </p>
 
   <h2>Zmiana 1: wolna Wigilia</h2>

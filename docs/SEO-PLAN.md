@@ -72,12 +72,17 @@ Keep anchors natural: mostly the brand name or URL, sometimes a topic phrase.
 
 - Only `/`, `/najblizsza-niedziela-handlowa` and `/czy-jutro-jest-niedziela-handlowa` change daily. They carry a visible
   "Dane aktualne na dzień …", a `WebPage.dateModified`, and a sitemap `lastmod`.
-- All other pages deliberately have **no** `lastmod`. If every URL changes on every rebuild, Google stops trusting the dates.
+- Every other page gets an honest `lastmod` from `src/data/updated.json` (per template: year, month, store; per page; legal) and blog
+  posts from `modified` in `blog.json`. Bump those dates **by hand** only when the content really changes – never on a plain rebuild,
+  otherwise Google stops trusting the dates.
+- The footer shows "Daty sprawdzone z treścią ustawy: …" from `DATES_VERIFIED` in `src/lib/seo.ts` (not the build date).
 
 ## 6. Images
 
 - `npm run images` regenerates the year infographics and the logo from the rules engine, so the images always match the site's dates.
   Re-run it after adding a new year, then commit the PNGs.
+- Every blog post has its own 1200×630 share image (`public/images/blog/{slug}.png`, used as og:image and `BlogPosting.image`).
+  After adding or retitling a post run `node scripts/make-images.mjs --blog` and commit the PNG.
 
 ## 7. Blog (topical authority)
 

@@ -81,14 +81,14 @@ wrangler.jsonc        ← Cloudflare Workers static-assets deploy
 - One page per intent cluster (see the table in §1). The primary keyword goes in `<title>`, H1, the first paragraph and the URL.
 - Title pattern: `Niedziele handlowe 2026 – pełna lista dat | NiedzieleHandlowe.com.pl`, ≤ 60 characters where possible.
 - JSON-LD: `WebSite`, `BreadcrumbList`, `FAQPage` (FAQs that are actually visible on the page), `Event` list for the trading Sundays.
-- `@astrojs/sitemap`, `robots.txt`, canonical on every page, `og:` tags, `lang="pl"`, `hreflang="pl-PL"`.
+- `@astrojs/sitemap`, `robots.txt`, canonical on every page (except 404), `og:` tags, `lang="pl"` (no hreflang: single-language site).
 - **Internal linking:** homepage → year → month → specific Sunday; every month page links to the previous/next month and to the year; store pages link to the next-Sunday page.
 - After launch: verify in Google Search Console (DNS TXT via Cloudflare) and Bing Webmaster, and submit the sitemap.
 
 ## 7. Google content expert (Helpful Content / E-E-A-T)
 
 - Every answer is **sourced**: it cites the law by name and explains each rule ("why 29 March? because it's the Sunday before Easter").
-- A visible "Ostatnia aktualizacja" date and an "O serwisie / metodologia" page explain how the dates are computed.
+- A visible "Daty sprawdzone z treścią ustawy" date and an "O serwisie / metodologia" page explain how the dates are computed.
 - No thin pages: each month page explains every Sunday and the holidays in that month, and links to the relevant store info.
 - Store pages are independent and informational, with no logos and with the disclaimer "serwis niezależny, niepowiązany z sieciami handlowymi". Store hours are presented as typical and the reader is told to check the store locator, so nothing is invented.
 - Natural Polish, with no keyword stuffing. Query variants (dziś/dzisiaj, handlowa niedziela) appear in FAQ questions where they read naturally.

@@ -1,6 +1,6 @@
 ---
-import { SITE, breadcrumbLd, faqLd, websiteLd, organizationLd, webPageLd, type Crumb, type QA } from '../lib/seo';
-import { MONTHS, YEARS, monthUrl, yearUrl, todayInPoland, siteYear } from '../lib/trading';
+import { SITE, DATES_VERIFIED, breadcrumbLd, faqLd, websiteLd, organizationLd, webPageLd, type Crumb, type QA } from '../lib/seo';
+import { MONTHS, YEARS, monthUrl, yearUrl, yearPageLabel, todayInPoland, siteYear, formatPL } from '../lib/trading';
 import { STORES } from '../lib/stores';
 import '../styles/global.css';
 
@@ -32,7 +32,7 @@ const calYear = Number(todayInPoland().slice(0, 4));
 const ld: object[] = [...jsonLd];
 if (path === '/') ld.push(organizationLd(), websiteLd());
 if (daily) ld.push(webPageLd(path, title, SITE.buildDate));
-if (crumbs.length) ld.push(breadcrumbLd([{ name: 'Strona główna', url: '/' }, ...crumbs]));
+if (crumbs.length) ld.push(breadcrumbLd([{ name: 'Niedziele handlowe', url: '/' }, ...crumbs]));
 if (faq?.length) ld.push(faqLd(faq));
 ---
 <!doctype html>
@@ -42,9 +42,8 @@ if (faq?.length) ld.push(faqLd(faq));
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {path !== '/404' && <link rel="canonical" href={canonical} />}
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-    <link rel="alternate" hreflang="pl-PL" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="theme-color" content="#0f172a" />
@@ -70,7 +69,7 @@ if (faq?.length) ld.push(faqLd(faq));
     <a class="skip" href="#main">Przejdź do treści</a>
     <header class="site-header">
       <div class="wrap bar">
-        <a class="logo" href="/" aria-label="NiedzieleHandlowe.com.pl – strona główna">
+        <a class="logo" href="/" aria-label="Niedziele handlowe – strona główna">
           <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#15803d"/><path d="M8 16.5l5 5 11-11" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Niedziele<b>Handlowe</b></span>
         </a>
@@ -87,7 +86,7 @@ if (faq?.length) ld.push(faqLd(faq));
     {crumbs.length > 0 && (
       <nav class="wrap crumbs" aria-label="Okruszki">
         <ol>
-          <li><a href="/">Start</a></li>
+          <li><a href="/">Niedziele handlowe</a></li>
           {crumbs.map((c, i) => (
             <li>
               <span aria-hidden="true">›</span>
@@ -106,7 +105,7 @@ if (faq?.length) ld.push(faqLd(faq));
       <div class="wrap fgrid">
         <div>
           <p class="ftitle">Lata</p>
-          <ul>{YEARS.map((y) => <li><a href={yearUrl(y)}>Niedziele handlowe {y}</a></li>)}</ul>
+          <ul>{YEARS.map((y) => <li><a href={yearUrl(y)}>{y === curYear ? `Wszystkie terminy ${y}` : `Niedziele handlowe ${y}`}</a></li>)}</ul>
           <p class="ftitle">Na skróty</p>
           <ul>
             <li><a href="/">Czy dziś sklepy są otwarte?</a></li>
@@ -129,7 +128,7 @@ if (faq?.length) ld.push(faqLd(faq));
         <p>
           Serwis informacyjny, niezależny i niepowiązany z żadną siecią handlową. Daty wyliczamy na podstawie ustawy
           z dnia 10 stycznia 2018 r. o ograniczeniu handlu w niedziele i święta oraz w niektóre inne dni (z późn. zm.).{' '}
-          Ostatnia aktualizacja: {SITE.buildDate}
+          Daty sprawdzone z treścią ustawy: <time datetime={DATES_VERIFIED}>{formatPL(DATES_VERIFIED)}</time>.
         </p>
         <nav aria-label="Informacje o serwisie">
           <ul class="inline legal-links">

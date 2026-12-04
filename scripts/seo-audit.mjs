@@ -14,6 +14,9 @@ const MIN = 0.4, MAX = 0.95;
 const MONTHS = { styczen: 'styczeń', luty: 'luty', marzec: 'marzec', kwiecien: 'kwiecień', maj: 'maj', czerwiec: 'czerwiec',
   lipiec: 'lipiec', sierpien: 'sierpień', wrzesien: 'wrzesień', pazdziernik: 'październik', listopad: 'listopad', grudzien: 'grudzień' };
 const STORE_NAMES = { zabka: 'żabka', ikea: 'ikea' };
+// Current year = the year in the homepage title (the homepage owns "niedziele handlowe {current year}", 2026-12 Ahrefs plan);
+// that year's page targets the question form "kiedy są niedziele handlowe".
+const CUR = readFileSync(join(DIST, 'index.html'), 'utf8').match(/<title>[^<]*?(\d{4})/)?.[1];
 
 /** Primary keyword per URL (from the Ahrefs keyword map; natural-language form). */
 function primaryKeyword(url) {
@@ -22,6 +25,7 @@ function primaryKeyword(url) {
     '/najblizsza-niedziela-handlowa': 'kiedy jest niedziela handlowa',
     '/sklepy/zabka': 'czy żabka jest otwarta w niedzielę',
     '/sklepy/ikea': 'czy ikea jest otwarta w niedzielę',
+    '/sklepy/lotto': 'czy kolektury lotto są czynne w niedzielę',
     '/czy-jutro-jest-niedziela-handlowa': 'czy jutro jest niedziela handlowa',
     '/sklepy-otwarte-w-niedziele': 'sklepy otwarte w niedzielę',
     '/zakaz-handlu-w-niedziele': 'zakaz handlu w niedziele',
@@ -31,7 +35,7 @@ function primaryKeyword(url) {
   const post = POSTS.find((p) => url === `/blog/${p.slug}`);
   if (post) return post.keyword;
   let m;
-  if ((m = url.match(/^\/niedziele-handlowe-(\d{4})$/))) return `niedziele handlowe ${m[1]}`;
+  if ((m = url.match(/^\/niedziele-handlowe-(\d{4})$/))) return m[1] === CUR ? 'kiedy są niedziele handlowe' : `niedziele handlowe ${m[1]}`;
   if ((m = url.match(/^\/(\d{4})\/(\w+)$/))) return `niedziela handlowa ${MONTHS[m[2]]} ${m[1]}`;
   if ((m = url.match(/^\/sklepy\/(\w+)$/))) return `${STORE_NAMES[m[1]] ?? m[1]} niedziela handlowa`;
   return null; // 404, o-serwisie

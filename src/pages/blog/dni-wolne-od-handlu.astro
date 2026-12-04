@@ -1,6 +1,6 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
-import { holidays, shortDays, tradingSundays, weekday, addDays, iso, formatPL, WEEKDAYS, siteYear, hasYear, yearUrl } from '../../lib/trading';
+import { holidays, shortDays, tradingSundays, weekday, addDays, iso, formatPL, WEEKDAYS, siteYear, hasYear, yearOwnerUrl } from '../../lib/trading';
 
 const base = siteYear();
 const years = [base, base + 1].filter(hasYear);
@@ -57,7 +57,7 @@ const faq = [
           ))}
         </tbody>
       </table>
-      <p>Do tego jeden dzień krótszego handlu: {shortDays(yr).map((d) => <><strong>{formatPL(d.date)}</strong> ({d.name.replace(' – sklepy do 14:00', '')}), sklepy do 14:00</>)}. Niedziele, w które zrobisz zakupy, są na liście <a href={yearUrl(yr)}>niedziele handlowe {yr}</a>.</p>
+      <p>Do tego jeden dzień krótszego handlu: {shortDays(yr).map((d) => <><strong>{formatPL(d.date)}</strong> ({d.name.replace(' – sklepy do 14:00', '')}), sklepy do 14:00</>)}. Niedziele, w które zrobisz zakupy, są na liście <a href={yearOwnerUrl(yr)}>niedziele handlowe {yr}</a>.</p>
     </section>
   ))}
 
