@@ -19,7 +19,9 @@ const STORE_NAMES = { zabka: 'żabka', ikea: 'ikea' };
 function primaryKeyword(url) {
   const fixed = {
     '/': 'niedziela handlowa',
-    '/najblizsza-niedziela-handlowa': 'najbliższa niedziela handlowa',
+    '/najblizsza-niedziela-handlowa': 'kiedy jest niedziela handlowa',
+    '/sklepy/zabka': 'czy żabka jest otwarta w niedzielę',
+    '/sklepy/ikea': 'czy ikea jest otwarta w niedzielę',
     '/czy-jutro-jest-niedziela-handlowa': 'czy jutro jest niedziela handlowa',
     '/sklepy-otwarte-w-niedziele': 'sklepy otwarte w niedzielę',
     '/zakaz-handlu-w-niedziele': 'zakaz handlu w niedziele',
@@ -68,7 +70,11 @@ for (const file of walk(DIST)) {
   const issues = [];
   if (kw && (density < MIN || density > MAX)) issues.push(`density ${density.toFixed(2)}%`);
   if (kw && !title.toLowerCase().includes(kw)) issues.push('kw not in title');
-  if (kw && !(textOf(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')).includes(kw)) issues.push('kw not in H1');
+  const h1 = textOf(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '').toLowerCase();
+  // H1 may use the other grammatical number on purpose: year pages (singular), months with 2+ trading Sundays (plural).
+  const yr = url.match(/^\/niedziele-handlowe-(\d{4})$/)?.[1], mo = url.match(/^\/(\d{4})\/\w+$/)?.[1];
+  const h1ok = kw && (h1.includes(kw) || (yr && h1.includes(`niedziela handlowa ${yr}`)) || (mo && new RegExp(`niedziele handlowe w\\S* \\S+ ${mo}`).test(h1)));
+  if (kw && !h1ok) issues.push('kw not in H1');
   const generic = (count(body, 'niedziela handlowa') / words) * 100;
   if (generic > 2.5) issues.push(`stuffing: 'niedziela handlowa' ${generic.toFixed(2)}%`);
   if (title.length > 65) issues.push(`title ${title.length}ch`);

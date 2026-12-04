@@ -7,26 +7,26 @@ import { todayInPoland, nextTradingSunday, formatLongPL, formatPL } from '../lib
 const nxt = nextTradingSunday(todayInPoland());
 const faq = [
   { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?', a: 'Przede wszystkim sklepy, w których handel prowadzi osobiście właściciel (np. większość sklepów Żabka i wiele małych sklepów osiedlowych), a także stacje paliw, apteki, kwiaciarnie, piekarnie i cukiernie, sklepy na dworcach i lotniskach oraz placówki w hotelach i szpitalach.' },
-  { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny zamknięcia. Duże sieci zwykle pracują w niedzielę handlową krócej niż w dni robocze – najczęściej od rana do wczesnego wieczora. Dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
+  { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny zamknięcia. Duże sieci zwykle pracują w takie niedziele krócej niż w dni robocze – najczęściej od rana do wczesnego wieczora. Dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
   { q: 'Czy w niedzielę niehandlową można robić zakupy przez internet?', a: 'Tak. Zakaz handlu nie obejmuje sprzedaży internetowej – zamówienie złożysz o każdej porze, choć dostawa zwykle nastąpi w kolejnym dniu roboczym.' },
   { q: 'Czy galerie handlowe są otwarte w niedzielę niehandlową?', a: 'Galerie są dostępne, ale większość sklepów w środku jest zamknięta. Działać mogą restauracje, kawiarnie, kina, siłownie i punkty usługowe, bo zakaz dotyczy handlu, a nie usług.' },
 ];
 ---
 <Base
-  title="Sklepy otwarte w niedzielę – lista sieci i wyjątków"
-  description="Sklepy otwarte w niedzielę: Żabka, stacje paliw, apteki i inne wyjątki od zakazu. Biedronka, Lidl, Dino i inne sieci w niedzielę handlową i niehandlową."
+  title="Sklepy otwarte w niedzielę handlową – jakie sieci działają?"
+  description="Jakie sklepy są otwarte w niedzielę? Biedronka, Lidl, Dino, Żabka i inne sieci w niedzielę handlową i niehandlową oraz wyjątki od zakazu: stacje, apteki."
   liveDesc="Sklepy otwarte w niedzielę: Żabka, stacje paliw, apteki i inne wyjątki. Biedronka, Lidl, Dino w niedzielę. Najbliższa handlowa: {next}."
   crumbs={[{ name: 'Sklepy otwarte w niedzielę', url: '/sklepy-otwarte-w-niedziele' }]}
   faq={faq}
 >
-  <h1>Sklepy otwarte w niedzielę</h1>
+  <h1>Sklepy otwarte w niedzielę handlową i niehandlową</h1>
   <p class="lead">
     W <strong>niedzielę handlową</strong> otwarte są praktycznie wszystkie sklepy. W <strong>niedzielę niehandlową</strong> działają tylko placówki
-    objęte wyjątkami ustawowymi. Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa"><strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong></a>.
+    objęte wyjątkami ustawowymi. Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa"><strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong></a>.
   </p>
 
   <h2>Popularne sieci w niedzielę niehandlową</h2>
-  <p>W niedzielę handlową wszystkie poniższe sieci są otwarte. Różnice dotyczą tylko niedziel niehandlowych:</p>
+  <p>W dni z dozwolonym handlem wszystkie poniższe sieci są otwarte. Różnice dotyczą tylko niedziel niehandlowych:</p>
   <div class="tbl-scroll">
   <table class="tbl">
     <caption class="sr">Popularne sieci handlowe – czy są otwarte w niedzielę niehandlową</caption>

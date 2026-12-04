@@ -11,11 +11,11 @@ const years = [year, year + 1].filter(hasYear);
 const yearsLabel = years.join(' i ');
 ---
 <Base
-  title={`Kalendarz niedziel handlowych ${yearsLabel}`}
+  title={`Kalendarz niedziel handlowych ${yearsLabel} – wszystkie daty`}
   description={`Kalendarz niedziel handlowych ${yearsLabel}: wszystkie miesiące, niedziele z otwartymi sklepami i święta z zakazem handlu na jednej stronie.`}
   crumbs={[{ name: 'Kalendarz', url: '/kalendarz' }]}
 >
-  <h1>Kalendarz niedziel handlowych {year}</h1>
+  <h1>Kalendarz niedziel handlowych {yearsLabel}</h1>
   <p class="lead">
     Kalendarz niedziel handlowych pokazuje cały rok na jednej stronie. Niedziele z otwartymi sklepami są zaznaczone na zielono,
     święta z zakazem handlu – czerwoną obwódką. Kliknij nazwę miesiąca, aby zobaczyć szczegóły i wyjaśnienie każdej daty.

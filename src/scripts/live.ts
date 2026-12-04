@@ -142,11 +142,11 @@ export function render(today: ISODate) {
     let html = '';
     if (isPast) {
       html = trading.length === 0 && nextAfter === nxt.date
-        ? '<p class="next">Ten miesiąc już minął, ale ta niedziela handlowa jest jeszcze przed nami – <a href="/najblizsza-niedziela-handlowa">zobacz odliczanie</a>.</p>'
-        : `<p class="next">Ten miesiąc już minął. Aktualnie najbliższa niedziela handlowa: ${link}.</p>`;
+        ? '<p class="next">Ten miesiąc już minął, ale ten termin zakupów jest jeszcze przed nami – <a href="/najblizsza-niedziela-handlowa">zobacz odliczanie</a>.</p>'
+        : `<p class="next">Ten miesiąc już minął. Aktualnie najbliższe niedzielne zakupy: ${link}.</p>`;
     }
     if (upHere) html += `<p class="next">Najbliższa w tym miesiącu: ${formatLongPL(upHere)} (${inDays(daysBetween(today, upHere))}).</p>`;
-    if (isCurrent && trading.length > 0 && !upHere) html += `<p class="next">Niedziele handlowe w tym miesiącu już minęły. Najbliższa: ${link}.</p>`;
+    if (isCurrent && trading.length > 0 && !upHere) html += `<p class="next">Niedziele z otwartymi sklepami w tym miesiącu już minęły. Najbliższa: ${link}.</p>`;
     box.innerHTML = html;
   });
 
@@ -177,10 +177,14 @@ export function render(today: ISODate) {
     const detail = t
       ? `Niedziela ${formatPL(sun)} jest handlowa (${t.reason}) – sklepy ${name} będą otwarte.`
       : `Niedziela ${formatPL(sun)} jest niehandlowa${h ? ` (${h.name})` : ''}. ${open === 'nie' ? `Sklepy ${name} będą zamknięte.` : open === 'tak' && !h ? `Większość sklepów ${name} mimo to działa – patrz niżej.` : `Część placówek ${name} może działać – sprawdź konkretny sklep.`}`;
-    card.innerHTML = `<p class="q">Czy sklepy ${esc(name)} będą otwarte w najbliższą niedzielę (${formatPL(sun, false)})?</p>`
+    // Żabka/IKEA pages use the "Czy … jest otwarta w niedzielę" question (same as the server-rendered card).
+    const q = card.dataset.question
+      ? `Czy ${esc(name)} jest otwarta w niedzielę ${formatPL(sun, false)}?`
+      : `Czy sklepy ${esc(name)} będą otwarte w najbliższą niedzielę (${formatPL(sun, false)})?`;
+    card.innerHTML = `<p class="q">${q}</p>`
       + `<div class="verdict"><span aria-hidden="true">${state === 'no' ? '✕' : '✓'}</span>${state === 'yes' ? 'TAK' : state === 'mostly' ? 'TAK (większość)' : state === 'partly' ? 'CZĘŚCIOWO' : 'NIE'}</div>`
       + `<p class="detail">${esc(detail)}</p>`
-      + (t ? '' : `<p class="next">Najbliższa niedziela handlowa: <a href="/najblizsza-niedziela-handlowa">${formatLongPL(nxt.date)}</a></p>`);
+      + (t ? '' : `<p class="next">Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa">${formatLongPL(nxt.date)}</a></p>`);
   });
 
   // ---- title / meta description templates (pages whose snippet names the next date) -----------------------------

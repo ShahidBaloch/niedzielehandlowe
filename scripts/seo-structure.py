@@ -14,7 +14,8 @@ POSTS = {f"/blog/{p['slug']}": p['keyword'] for p in json.load(open(os.path.join
 
 
 def keyword(url):
-    fixed = {'/': 'niedziela handlowa', '/najblizsza-niedziela-handlowa': 'najbliższa niedziela handlowa',
+    fixed = {'/': 'niedziela handlowa', '/najblizsza-niedziela-handlowa': 'kiedy jest niedziela handlowa',
+             '/sklepy/zabka': 'czy żabka jest otwarta w niedzielę', '/sklepy/ikea': 'czy ikea jest otwarta w niedzielę',
              '/czy-jutro-jest-niedziela-handlowa': 'czy jutro jest niedziela handlowa', '/sklepy-otwarte-w-niedziele': 'sklepy otwarte w niedzielę',
              '/zakaz-handlu-w-niedziele': 'zakaz handlu w niedziele', '/kalendarz': 'kalendarz niedziel handlowych'}
     if url in fixed: return fixed[url]
@@ -26,6 +27,16 @@ def keyword(url):
     m = re.match(r'^/sklepy/(\w+)$', url)
     if m: return f'{STORES.get(m[1], m[1])} niedziela handlowa'
     return None
+
+
+def h1_ok(url, kw, h1):
+    """The H1 may use the other grammatical number on purpose (2026-12 keyword plan):
+    year pages put the singular in the H1 (plural in the title); months with 2+ trading Sundays use the plural."""
+    if kw in h1: return True
+    m = re.match(r'^/niedziele-handlowe-(\d{4})$', url)
+    if m and f'niedziela handlowa {m[1]}' in h1: return True
+    m = re.match(r'^/(\d{4})/\w+$', url)
+    return bool(m and re.search(rf'niedziele handlowe w\S* \S+ {m[1]}', h1))
 
 
 def text(s):
@@ -64,7 +75,7 @@ for f in files:
     kw = keyword(url)
     if kw:
         h1 = text(h1s[0]) if h1s else ''
-        if kw not in h1.replace(' – ', ' '): iss.append(f'keyword not in H1 ("{h1}")')
+        if not h1_ok(url, kw, h1.replace(' – ', ' ')): iss.append(f'keyword not in H1 ("{h1}")')
         if kw not in title.lower().replace(' – ', ' '): iss.append('keyword not in title')
         main = text(re.search(r'<main[^>]*>([\s\S]*?)</main>', s).group(1))
         first100 = ' '.join(main.split()[:100]).replace(' – ', ' ')

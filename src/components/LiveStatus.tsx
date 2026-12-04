@@ -44,14 +44,14 @@ export default function LiveStatus({ mode, buildDate }: Props) {
   }, []);
 
   const nxt = nextTradingSunday(today);
-  const nxtLine = `Najbliższa niedziela handlowa: ${formatLongPL(nxt.date)} (${inDays(daysBetween(today, nxt.date))})`;
+  const nxtLine = `Najbliższe niedzielne zakupy: ${formatLongPL(nxt.date)} (${inDays(daysBetween(today, nxt.date))})`;
 
   if (mode === 'next') {
     const n = daysBetween(today, nxt.date);
     return (
       <Card
         tone="yes"
-        q="Najbliższa niedziela handlowa to:"
+        q="Najbliższa niedziela z otwartymi sklepami:"
         verdict={formatPL(nxt.date)}
         detail={`${n === 0 ? 'To dziś' : n === 1 ? 'Już jutro' : `Za ${n} dni`} – ${nxt.reason}. Sklepy będą otwarte.`}
       />

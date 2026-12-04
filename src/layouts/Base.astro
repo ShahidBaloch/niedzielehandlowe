@@ -105,9 +105,9 @@ if (faq?.length) ld.push(faqLd(faq));
     <footer class="site-footer">
       <div class="wrap fgrid">
         <div>
-          <h2>Lata</h2>
+          <p class="ftitle">Lata</p>
           <ul>{YEARS.map((y) => <li><a href={yearUrl(y)}>Niedziele handlowe {y}</a></li>)}</ul>
-          <h2>Na skróty</h2>
+          <p class="ftitle">Na skróty</p>
           <ul>
             <li><a href="/">Czy dziś sklepy są otwarte?</a></li>
             <li><a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></li>
@@ -117,11 +117,11 @@ if (faq?.length) ld.push(faqLd(faq));
           </ul>
         </div>
         <div>
-          <h2>Miesiące <span data-live="year">{curYear}</span></h2>
+          <p class="ftitle">Miesiące <span data-live="year">{curYear}</span></p>
           <ul class="cols" data-live="months">{MONTHS.map((m, i) => <li><a href={monthUrl(curYear, i + 1)}>{m.cap}</a></li>)}</ul>
         </div>
         <div>
-          <h2>Sklepy w niedzielę</h2>
+          <p class="ftitle">Sklepy w niedzielę</p>
           <ul class="cols">{STORES.map((s) => <li><a href={`/sklepy/${s.slug}`}>{s.name}</a></li>)}</ul>
         </div>
       </div>

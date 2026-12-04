@@ -1,0 +1,69 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { tradingSundays, siteYear, yearUrl, formatPL, joinPL, hasYear } from '../../lib/trading';
+
+const y = siteYear();
+const years = [y, y + 1].filter(hasYear);
+const decDays = (yy: number) => joinPL(tradingSundays(yy).filter((t) => t.date.slice(5, 7) === '12').map((t) => String(Number(t.date.slice(8)))));
+const faq = [
+  { q: 'Co zmieniło się w zasadach handlu w niedziele od 2025 roku?', a: 'Wigilia (24 grudnia) stała się dniem wolnym od pracy, więc sklepy są wtedy zamknięte. W zamian przed Bożym Narodzeniem sklepy są otwarte w trzy niedziele, a nie w dwie.' },
+  { q: 'Czy wracają niedziele handlowe w każdym miesiącu?', a: 'Nie. Na dzień aktualizacji tego tekstu obowiązują zasady z nowelizacji z 2025 roku: kilka określonych niedziel w roku. Każda zmiana wymagałaby nowelizacji ustawy – gdy do niej dojdzie, zaktualizujemy daty w serwisie.' },
+  { q: 'Ile jest niedziel z otwartymi sklepami w roku?', a: `W ${y} roku jest ${tradingSundays(y).length} takich niedziel. Pełna lista z kalendarzem jest w zestawieniu na ${y} rok.` },
+];
+---
+<BlogPost slug="niedziele-handlowe-zmiany" faq={faq} pillar={{ url: yearUrl(y), text: `niedziele handlowe ${y} – pełna lista dat` }}>
+  <p class="lead">
+    Zmiany w niedzielach handlowych z ostatnich lat sprowadzają się do dwóch rzeczy: od 2025 roku <strong>Wigilia jest dniem wolnym
+    od pracy</strong>, a w grudniu sklepy są otwarte w <strong>trzy niedziele</strong> zamiast dwóch. Poniżej wyjaśniamy, co dokładnie
+    obowiązuje teraz, co to oznacza dla Twoich zakupów i skąd biorą się co jakiś czas informacje o „powrocie” handlu w niedziele.
+  </p>
+
+  <h2>Co obowiązuje teraz</h2>
+  <p>Sklepy objęte zakazem mogą być otwarte tylko w ściśle określone niedziele:</p>
+  <ul>
+    <li>ostatnią niedzielę <strong>stycznia</strong>, <strong>kwietnia</strong>, <strong>czerwca</strong> i <strong>sierpnia</strong>,</li>
+    <li>niedzielę bezpośrednio przed <strong>Wielkanocą</strong>,</li>
+    <li><strong>trzy</strong> kolejne niedziele przed Wigilią (od 2025 roku).</li>
+  </ul>
+  <p>
+    Jeśli któraś z tych niedziel wypada w święto, sklepy są zamknięte i nie ma terminu zastępczego. W {y} roku daje to
+    {' '}<strong>{tradingSundays(y).length} niedziel z zakupami</strong> – pełną listę znajdziesz w zestawieniu
+    {' '}<a href={yearUrl(y)}>niedziele handlowe {y}</a>.
+  </p>
+
+  <h2>Zmiana 1: wolna Wigilia</h2>
+  <p>
+    Od 2025 roku 24 grudnia jest dniem ustawowo wolnym od pracy. Dla klientów oznacza to, że w Wigilię duże sklepy są zamknięte przez
+    cały dzień – wcześniej działały do 14:00. Ostatnie przedświąteczne zakupy trzeba więc zrobić najpóźniej 23 grudnia. Otwarte pozostają
+    tylko placówki objęte wyjątkami, np. stacje paliw, apteki czy sklepy prowadzone osobiście przez właściciela. Więcej praktycznych
+    wskazówek opisaliśmy w tekście <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>.
+  </p>
+
+  <h2>Zmiana 2: trzy niedziele z zakupami w grudniu</h2>
+  <p>
+    W zamian za zamkniętą Wigilię przed Bożym Narodzeniem są trzy niedziele z otwartymi sklepami, a nie dwie jak w latach 2020–2024.
+    {years.map((yy) => <> W {yy} r. to <strong>{decDays(yy)} grudnia</strong>.</>)}
+    Grudniowe zakupy można dzięki temu rozłożyć na więcej weekendów, choć w te dni w sklepach nadal jest najtłoczniej w całym roku.
+  </p>
+
+  <h2>Zmiany w niedzielach handlowych a Twoje zakupy</h2>
+  <ul>
+    <li><strong>Prezenty i większe zakupy</strong> zaplanuj na grudniowe niedziele albo soboty – w Wigilię sklepy będą zamknięte.</li>
+    <li><strong>Produkty świeże</strong> kup 23 grudnia; po nim sklepy są zamknięte przez trzy dni z rzędu (24–26 grudnia).</li>
+    <li><strong>W pozostałych miesiącach</strong> nic się nie zmieniło: w styczniu, kwietniu, czerwcu i sierpniu sklepy są otwarte w ostatnią niedzielę miesiąca, a w marcu lub kwietniu dodatkowo w niedzielę przed Wielkanocą.</li>
+    <li><strong>Wielkanoc</strong> działa jak dawniej: sklepy są otwarte w niedzielę przed świętami, a w Wielką Sobotę do 14:00 – zobacz <a href="/blog/sklepy-w-wielka-sobote">sklepy w Wielką Sobotę</a>.</li>
+  </ul>
+
+  <h2>Czy wracają niedziele z zakupami co miesiąc?</h2>
+  <p>
+    Co pewien czas pojawiają się propozycje, by przywrócić handel w większą liczbę niedziel – albo przeciwnie, by jeszcze bardziej go
+    ograniczyć. Sama zapowiedź czy projekt niczego jednak nie zmienia: dopóki nowelizacja ustawy nie zostanie uchwalona i opublikowana,
+    obowiązują dotychczasowe zasady. Daty w naszym serwisie wyliczamy wprost z obowiązujących przepisów, a każdą zmianę odnotowujemy
+    w <a href="/o-serwisie#historia-zmian">historii zmian</a>.
+  </p>
+  <p>
+    Wcześniejsze etapy – od dwóch niedziel z zakupami w miesiącu w 2018 roku, przez uszczelnienie wyjątków w 2022 roku – opisaliśmy
+    w artykule <a href="/blog/historia-zakazu-handlu">historia zakazu handlu</a>. Aktualne zasady i wyjątki w prostych słowach znajdziesz
+    w poradniku <a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele</a>.
+  </p>
+</BlogPost>

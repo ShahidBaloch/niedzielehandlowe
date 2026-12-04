@@ -19,9 +19,9 @@ const showNextYear = month >= 10 && realYear === year && hasYear(year + 1);
 
 const faq = [
   { q: 'Czy dzisiaj jest niedziela handlowa?', live: true,
-    a: `Odpowiedź na górze strony aktualizuje się automatycznie według czasu polskiego. Najbliższa niedziela handlowa to <strong data-live="next">${formatPL(nxt.date)}</strong>.` },
+    a: `Odpowiedź na górze strony aktualizuje się automatycznie według czasu polskiego. Najbliższe niedzielne zakupy: <strong data-live="next">${formatPL(nxt.date)}</strong>.` },
   { q: `Ile jest niedziel handlowych w ${year} roku?`,
-    a: `W ${year} roku jest ${list.length} niedziel handlowych: ${list.map((t) => formatPL(t.date, false)).join(', ')}.` },
+    a: `W ${year} roku sklepy są otwarte w ${list.length} niedziel: ${list.map((t) => formatPL(t.date, false)).join(', ')}.` },
   { q: 'Która niedziela jest handlowa?',
     a: 'Handlowe są: ostatnia niedziela stycznia, kwietnia, czerwca i sierpnia, niedziela przed Wielkanocą (Niedziela Palmowa) oraz trzy niedziele poprzedzające Wigilię Bożego Narodzenia. Pozostałe niedziele są niehandlowe.' },
   { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?',
@@ -32,12 +32,12 @@ const faq = [
 ---
 <Base
   daily
-  title="Czy dziś jest niedziela handlowa? | NiedzieleHandlowe.com.pl"
-  description="Czy dziś jest niedziela handlowa? Odpowiedź na żywo według czasu polskiego, odliczanie do najbliższego terminu, wszystkie daty i otwarte sklepy."
-  liveDesc="Czy dziś jest niedziela handlowa? Odpowiedź na żywo, najbliższa data ({next}), lista na {year} r. i sklepy otwarte w niedzielę."
+  title="Niedziela handlowa – czy dzisiaj sklepy są otwarte?"
+  description="Niedziela handlowa na żywo: sprawdź, czy dzisiaj sklepy są otwarte, ile dni zostało do najbliższej i wszystkie daty 2026–2027 z listą sieci."
+  liveDesc="Niedziela handlowa na żywo: sprawdź, czy dzisiaj sklepy są otwarte. Najbliższa: {next}, wszystkie daty na {year} r. i lista sieci."
   faq={faq}
 >
-  <h1>Czy dziś jest niedziela handlowa?</h1>
+  <h1>Czy dzisiaj jest niedziela handlowa?</h1>
   <LiveStatus client:load mode="today" buildDate={today} />
   <p class="small muted updated">Dane aktualne na dzień <time data-live="today" datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
 
@@ -52,7 +52,7 @@ const faq = [
 
   <section data-year-block={year}>
     <h2>Wszystkie daty w {year} roku</h2>
-    <p>W {year} roku jest <strong>{list.length} niedziel handlowych</strong>. Kliknij datę, aby zobaczyć cały miesiąc.</p>
+    <p>W {year} roku sklepy są otwarte w <strong>{list.length} niedziel</strong>. Kliknij datę, aby zobaczyć cały miesiąc.</p>
     <DateChips year={year} />
     <p><a href={yearUrl(year)}>Wszystkie niedziele handlowe {year} z wyjaśnieniem →</a></p>
   </section>
@@ -75,6 +75,35 @@ const faq = [
     <a class="card" href="/zakaz-handlu-w-niedziele"><h3>Zakaz handlu w niedziele</h3><p class="muted">Przepisy, wyjątki i kary w prostych słowach.</p></a>
     <a class="card" href="/blog"><h3>Poradniki na święta</h3><p class="muted">Wigilia, Wielka Sobota, Sylwester i dni wolne od handlu.</p></a>
   </div>
+
+  <h2>Czy ta niedziela jest handlowa? Jak to sprawdzić</h2>
+  <p>
+    Odpowiedź na samej górze strony aktualizuje się automatycznie według czasu polskiego – nie musisz niczego liczyć ani szukać
+    w kalendarzu. Jeśli planujesz zakupy z wyprzedzeniem, najszybciej sprawdzisz to na trzy sposoby:
+  </p>
+  <ul>
+    <li><strong>Tabela „Najbliższe niedziele”</strong> powyżej pokazuje sześć kolejnych tygodni z odpowiedzią TAK lub NIE.</li>
+    <li><strong>Wyszukiwarka dat</strong> odpowie na pytanie o dowolny dzień – także o święta, Wielką Sobotę czy Wigilię.</li>
+    <li><strong>Strona miesiąca</strong> (np. <a href={monthUrl(year, month)} data-live="month-link">bieżący miesiąc</a>) zbiera wszystkie niedziele, święta i dni ze skróconym handlem.</li>
+  </ul>
+  <p>
+    Zasada jest prosta: niedziela handlowa wypada tylko kilka razy w roku, w ściśle określone dni, a wszystkie pozostałe niedziele
+    są wolne od handlu. Najwięcej okazji do niedzielnych zakupów jest w grudniu, a najdłuższa przerwa trwa od września do listopada.
+  </p>
+
+  <h2>Handlowa niedziela a niehandlowa – co jest otwarte?</h2>
+  <p>
+    W handlową niedzielę obowiązują takie same zasady jak w zwykły dzień roboczy: otwarte są dyskonty, supermarkety, hipermarkety,
+    galerie, drogerie, sklepy odzieżowe i markety budowlane. Duże sieci pracują wtedy zwykle krócej niż w tygodniu, a dokładne godziny
+    ustala każda placówka.
+  </p>
+  <p>
+    W niedzielę niehandlową duże sklepy są zamknięte, ale zakupy wciąż można zrobić w miejscach objętych wyjątkami od zakazu:
+    w sklepach, w których za ladą stoi właściciel (np. w wielu Żabkach), na stacjach paliw, w aptekach, piekarniach, kwiaciarniach
+    oraz w sklepach na dworcach i lotniskach. Galerie bywają dostępne, lecz działają w nich głównie restauracje, kina i punkty usługowe.
+    Szczegóły dla konkretnych sieci znajdziesz w zestawieniu <a href="/sklepy-otwarte-w-niedziele">jakie sklepy są otwarte w niedzielę</a>
+    oraz na stronach sieci, np. <a href="/sklepy/biedronka">Biedronka</a>, <a href="/sklepy/lidl">Lidl</a> czy <a href="/sklepy/zabka">Żabka</a>.
+  </p>
 
   <h2>Co to jest niedziela handlowa?</h2>
   <p>
@@ -99,7 +128,8 @@ const faq = [
   </ul>
   <p>
     Jeżeli ostatnia niedziela miesiąca wypada w święto (np. w Wielkanoc), nie jest handlowa i nie przenosi się jej na inny termin.
-    Od 2025 roku Wigilia (24 grudnia) jest dniem wolnym od pracy, a sklepy są w tym dniu zamknięte.
+    Od 2025 roku Wigilia (24 grudnia) jest dniem wolnym od pracy, a sklepy są w tym dniu zamknięte – więcej w artykule
+    o <a href="/blog/niedziele-handlowe-zmiany">zmianach w przepisach</a>.
     Szczegóły wyliczeń znajdziesz na stronie <a href="/o-serwisie">o serwisie i metodologii</a>.
   </p>
 

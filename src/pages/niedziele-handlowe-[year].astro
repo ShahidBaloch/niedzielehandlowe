@@ -23,10 +23,10 @@ const dec = list.filter((t) => t.date.slice(5, 7) === '12');
 const fmtList = list.map((t) => formatPL(t.date, false)).join(', ');
 
 const faq = [
-  { q: `Kiedy są niedziele handlowe w ${year} roku?`, a: `Niedziele handlowe ${year}: ${fmtList}.` },
-  { q: `Ile niedziel handlowych jest w ${year} roku?`, a: `W ${year} roku jest ${list.length} niedziel handlowych.` },
+  { q: `Kiedy są niedziele handlowe w ${year} roku?`, a: `Sklepy są otwarte w niedziele: ${fmtList}.` },
+  { q: `Ile niedziel handlowych jest w ${year} roku?`, a: `W ${year} roku sklepy są otwarte w ${list.length} niedziel.` },
   { q: `Kiedy jest Niedziela Palmowa ${year} – czy jest handlowa?`,
-    a: `Wielkanoc ${year} przypada ${formatPL(easter(year))}, więc niedziela handlowa przed świętami to ${formatPL(list.find((t) => t.reason.includes('Wielkanoc'))!.date)}.` },
+    a: `Wielkanoc ${year} przypada ${formatPL(easter(year))}, więc przedświąteczne zakupy w niedzielę zrobisz ${formatPL(list.find((t) => t.reason.includes('Wielkanoc'))!.date)}.` },
   { q: `Które niedziele w grudniu ${year} są handlowe?`,
     a: `W grudniu ${year} sklepy są otwarte w niedziele ${joinPL(dec.map((t) => String(Number(t.date.slice(8)))))} grudnia.${year >= 2025 ? ' 24 grudnia (Wigilia) sklepy są zamknięte.' : ''}` },
 ];
@@ -34,16 +34,16 @@ const faq = [
 
 ---
 <Base
-  title={`Niedziele handlowe ${year} – ${list.length} dat, lista i kalendarz`}
+  title={`Niedziele handlowe ${year} – wszystkie ${list.length} dat i lista świąt`}
   description={`Niedziele handlowe ${year}: ${fmtList}. Pełna lista z kalendarzem.`}
   crumbs={[{ name: `Niedziele handlowe ${year}`, url: yearUrl(year) }]}
   ogImage={`/images/niedziele-handlowe-${year}.png`}
   ogImageAlt={`Niedziele handlowe ${year} – lista wszystkich dat`}
   faq={faq}
 >
-  <h1>Niedziele handlowe {year}</h1>
+  <h1>Niedziela handlowa {year} – lista wszystkich terminów</h1>
   <p class="lead">
-    W {year} roku jest <strong>{list.length} niedziel handlowych</strong>: {fmtList}.
+    Niedziele handlowe {year} to <strong>{list.length} terminów</strong>: {fmtList}.
     <span data-live="year-next" data-year={year} hidden={!upcoming}> Najbliższa: <strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong>.</span>
   </p>
 
@@ -93,7 +93,7 @@ const faq = [
 
   {year >= 2025 && (
     <p class="note">
-      Od 2025 r. obowiązuje nowelizacja: Wigilia jest dniem wolnym od pracy, a w grudniu są <strong>trzy</strong> niedziele handlowe
+      Od 2025 r. obowiązuje nowelizacja: Wigilia jest dniem wolnym od pracy, a w grudniu są <strong>trzy</strong> niedziele z zakupami
       zamiast dwóch.
     </p>
   )}

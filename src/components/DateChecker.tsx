@@ -33,7 +33,7 @@ export default function DateChecker({ initial, min = '2025-01-01', max = '2027-1
   let tone: 'yes' | 'no' | 'info' = 'info';
   let verdict = '';
   let text = '';
-  if (st.kind === 'trading-sunday') { tone = 'yes'; verdict = 'TAK – niedziela handlowa'; text = `Sklepy są otwarte (${st.reason}).`; }
+  if (st.kind === 'trading-sunday') { tone = 'yes'; verdict = 'TAK – handlowa niedziela'; text = `Sklepy są otwarte (${st.reason}).`; }
   else if (st.kind === 'non-trading-sunday') { tone = 'no'; verdict = 'NIE – niedziela niehandlowa'; text = 'Obowiązuje zakaz handlu – większość sklepów jest zamknięta.'; }
   else if (st.kind === 'holiday') { tone = 'no'; verdict = `Święto – sklepy zamknięte`; text = `${st.name[0].toUpperCase()}${st.name.slice(1)}: dzień ustawowo wolny od pracy, obowiązuje zakaz handlu.`; }
   else if (st.kind === 'short-day') { tone = 'info'; verdict = 'Skrócony handel'; text = `${st.name}.`; }
@@ -45,7 +45,7 @@ export default function DateChecker({ initial, min = '2025-01-01', max = '2027-1
       <div class={`checker-out ${tone}`} aria-live="polite">
         <p class="checker-day">{label}</p>
         <p class="checker-verdict">{verdict}</p>
-        <p>{text}{st.kind !== 'trading-sunday' && <> Najbliższa niedziela handlowa: <strong>{formatLongPL(nxt.date)}</strong>.</>}</p>
+        <p>{text}{st.kind !== 'trading-sunday' && <> Najbliższe niedzielne zakupy: <strong>{formatLongPL(nxt.date)}</strong>.</>}</p>
       </div>
     </div>
   );

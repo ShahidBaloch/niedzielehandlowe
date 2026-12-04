@@ -14,22 +14,21 @@ const nxt = nextTradingSunday(today);
 const n = daysBetween(today, nxt.date);
 const following = tradingSundays(realYear).concat(tradingSundays(realYear + 1)).filter((t) => t.date > nxt.date).slice(0, 4);
 const faq = [
-  { q: 'Kiedy jest najbliższa niedziela handlowa?', live: true, a: `Najbliższa niedziela handlowa to <span data-live="next" data-f="long">${formatLongPL(nxt.date)}</span> (<span data-live="next" data-f="reason">${nxt.reason}</span>).` },
+  { q: 'Kiedy jest najbliższa niedziela handlowa?', live: true, a: `Najbliższy termin z otwartymi sklepami to <span data-live="next" data-f="long">${formatLongPL(nxt.date)}</span> (<span data-live="next" data-f="reason">${nxt.reason}</span>).` },
   { q: 'Kiedy będzie następna niedziela z otwartymi sklepami?', live: true, a: `Kolejne terminy: <span data-live="following-inline" data-count="4">${following.map((t) => formatPL(t.date)).join(', ')}</span>.` },
-  { q: 'Kiedy wypada niedziela handlowa?', a: 'W ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Wigilią Bożego Narodzenia.' },
-  { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny. Duże sieci pracują zwykle krócej niż w dni robocze – dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
+  { q: 'Kiedy jest niedziela handlowa w ciągu roku?', a: 'W ostatnią niedzielę stycznia, kwietnia, czerwca i sierpnia, w niedzielę przed Wielkanocą oraz w trzy niedziele przed Wigilią Bożego Narodzenia.' },
 ];
 ---
 <Base
   daily
-  title="Najbliższa niedziela handlowa – kiedy sklepy są otwarte?"
-  description="Najbliższa niedziela handlowa z odliczaniem dni według czasu polskiego, kolejne terminy na ten i przyszły rok oraz informacja, co jest otwarte."
-  liveTitle="Najbliższa niedziela handlowa – {next}"
-  liveDesc="Najbliższa niedziela handlowa: {next-long}. Odliczanie dni, kolejne terminy w {year} i {next-year} r. oraz co jest otwarte."
+  title="Kiedy jest niedziela handlowa? Najbliższa data i sklepy"
+  description="Kiedy jest najbliższa niedziela z otwartymi sklepami? Odliczanie dni według czasu polskiego, kolejne terminy na ten i przyszły rok oraz co jest otwarte."
+  liveTitle="Kiedy jest niedziela handlowa? Najbliższa: {next}"
+  liveDesc="Kiedy sklepy będą otwarte w niedzielę? Najbliższy termin: {next-long}. Odliczanie dni, kolejne daty w {year} i {next-year} r. oraz co jest otwarte."
   crumbs={[{ name: 'Najbliższa niedziela handlowa', url: '/najblizsza-niedziela-handlowa' }]}
   faq={faq}
 >
-  <h1>Najbliższa niedziela handlowa</h1>
+  <h1>Kiedy jest niedziela handlowa? Sprawdź najbliższą datę</h1>
   <LiveStatus client:load mode="next" buildDate={today} />
   <p class="small muted updated">Dane aktualne na dzień <time data-live="today" datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź na stronie odświeża się automatycznie.</p>
   <p>
@@ -44,7 +43,7 @@ const faq = [
   <h2>Najbliższe niedziele tydzień po tygodniu</h2>
   <UpcomingSundays count={8} from={today} />
 
-  <h2>Dlaczego sklepy są otwarte właśnie wtedy?</h2>
+  <h2>Kiedy jest niedziela handlowa i dlaczego właśnie wtedy?</h2>
   <p>
     Terminy wynikają bezpośrednio z ustawy o ograniczeniu handlu w niedziele i święta. Handel jest dozwolony w ostatnią niedzielę
     stycznia (zimowe wyprzedaże), kwietnia, czerwca (początek wakacji) i sierpnia (zakupy przed rokiem szkolnym), a także w niedzielę
@@ -74,6 +73,6 @@ const faq = [
       <DateChips year={year + 1} />
     </section>
   )}
-  <p><a href={yearUrl(year)}>Niedziele handlowe {year} – szczegóły</a><span class="sep" aria-hidden="true"> · </span>{hasYear(year + 1) && <><a href={yearUrl(year + 1)}>Niedziele handlowe {year + 1}</a><span class="sep" aria-hidden="true"> · </span></>}<a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></p>
+  <p><a href={yearUrl(year)}>Wszystkie terminy w {year} r.</a><span class="sep" aria-hidden="true"> · </span>{hasYear(year + 1) && <><a href={yearUrl(year + 1)}>Terminy na {year + 1}</a><span class="sep" aria-hidden="true"> · </span></>}<a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></p>
   <Faq items={faq} />
 </Base>
