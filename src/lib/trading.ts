@@ -90,7 +90,7 @@ export function formatLongPL(s: ISODate): string {
 let warsawFmt: Intl.DateTimeFormat | undefined;
 
 /**
- * The server build looks 15 minutes ahead: the nightly rebuild starts at 23:58 Polish time, so the HTML it bakes
+ * The server build looks 15 minutes ahead: the nightly rebuild starts at 23:59 Polish time, so the HTML it bakes
  * must already carry the new day (built in the 23:45–23:59 window = tomorrow; any other time = today).
  * In the browser this is 0 – visitors always get the real clock (import.meta.env.SSR is false in the client bundle,
  * and undefined in plain Node scripts such as make-images.mjs).

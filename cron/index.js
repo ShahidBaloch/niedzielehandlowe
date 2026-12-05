@@ -1,8 +1,8 @@
 // Nightly rebuild of niedzielehandlowe.com.pl – Cloudflare Cron Trigger (on time, unlike GitHub's scheduler).
 // A separate Worker with no routes and no URL: it serves nothing and never touches how the site is served.
 //
-// Cron "58 21,22 * * *" (UTC) = 23:58 Polish time in summer (21:58 UTC) and in winter (22:58 UTC).
-// The site build looks 15 min ahead (todayInPoland in src/lib/trading.ts), so a build started at 23:58 bakes in the
+// Cron "59 21,22 * * *" (UTC) = 23:59 Polish time in summer (21:59 UTC) and in winter (22:59 UTC).
+// The site build looks 15 min ahead (todayInPoland in src/lib/trading.ts), so a build started at 23:59 bakes in the
 // new day and is live at about midnight. Each run:
 //   1. reads the date the live site shows; if it already shows the target day, it stops (the other season's run,
 //      or a build that already happened);

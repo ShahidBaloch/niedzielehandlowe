@@ -1,12 +1,12 @@
 name: Daily rebuild – backup (Cloudflare)
 
-# BACKUP. The nightly rebuild is started at 23:58 Polish time by the Cloudflare Cron Trigger in cron/
+# BACKUP. The nightly rebuild is started at 23:59 Polish time by the Cloudflare Cron Trigger in cron/
 # (Worker "niedzielehandlowe-nightly"), which runs on time. GitHub starts scheduled runs late or drops them
 # (3 Dec: the only run never fired; 5 Dec: 2 of 3 dropped, the third ~3 h late), so it is only the safety net:
 #   - scheduled attempts every 15 min from 00:13 to 02:13 Polish time;
 #   - an attempt rebuilds ONLY if the live site still shows yesterday's date (i.e. the Cloudflare run failed);
 #     otherwise it stops within seconds – no extra build, no extra IndexNow;
-#   - it never acts before 00:05 Polish time, so it cannot collide with the 23:58 Cloudflare build.
+#   - it never acts before 00:05 Polish time, so it cannot collide with the 23:59 Cloudflare build.
 # GitHub cron is UTC and Poland changes clocks, so the lines are the union of both seasons
 # (winter: 23:13 … 01:13 UTC, summer: 22:13 … 00:13 UTC); runs outside the window stop at once.
 # A manual run (Run workflow) always rebuilds. Public repo: Actions minutes are free.
@@ -52,7 +52,7 @@ jobs:
           if [ "$EVENT" = "schedule" ]; then
             hm=$(TZ=Europe/Warsaw date +%H%M)
             if [ "$((10#$hm))" -lt 5 ] || [ "$((10#$hm))" -ge 300 ]; then
-              echo "Outside the backup window (00:05–03:00 Polish time, now $hm) – the Cloudflare cron handles 23:58."
+              echo "Outside the backup window (00:05–03:00 Polish time, now $hm) – the Cloudflare cron handles 23:59."
               exit 0
             fi
             if [ "$BEFORE" = "$today" ]; then
