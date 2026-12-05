@@ -3,15 +3,50 @@
 # tag/author/date archives or attachment pages to hide (the things a WordPress/Rank Math setup blocks).
 # Do NOT block /_astro/ (CSS/JS that Google needs to render pages) or /images/ (infographics in the image sitemap).
 # Indexing per page is controlled by <meta name="robots">: index on content pages, noindex on the 404 page.
+#
+# Policy: only Google's crawlers and other search engines may crawl.
+# Every other bot (AI scrapers, SEO tools, social preview bots, generic crawlers) is disallowed.
+# robots.txt only stops bots that obey it; scrapers that ignore it must be blocked in Cloudflare.
+#
+# URLs with tracking parameters (?utm_source=…, ?fbclid=…) are deliberately NOT blocked: Google has to crawl
+# them to see the canonical (always the clean URL) and pass the link's value to it.
 
-User-agent: *
+# Google – all crawlers
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Googlebot-Video
+User-agent: Googlebot-News
+User-agent: Storebot-Google
+User-agent: Google-InspectionTool
+User-agent: GoogleOther
+User-agent: GoogleOther-Image
+User-agent: GoogleOther-Video
+User-agent: Google-Extended
+User-agent: AdsBot-Google
+User-agent: AdsBot-Google-Mobile
+User-agent: Mediapartners-Google
+User-agent: APIs-Google
+User-agent: FeedFetcher-Google
+User-agent: Google-Site-Verification
+# Other search engines
+User-agent: Bingbot
+User-agent: msnbot
+User-agent: BingPreview
+User-agent: Slurp
+User-agent: DuckDuckBot
+User-agent: Applebot
+User-agent: YandexBot
+User-agent: YandexImages
+User-agent: Baiduspider
+User-agent: Qwantbot
+User-agent: SeznamBot
+User-agent: MojeekBot
 Allow: /
-
 # Cloudflare's internal endpoints – not content.
 Disallow: /cdn-cgi/
 
-# URLs with tracking parameters (?utm_source=…, ?fbclid=…) are deliberately NOT blocked: Google has to crawl
-# them to see the canonical (always the clean URL) and pass the link's value to it. Blocking them would leave
-# such URLs "indexed, though blocked by robots.txt" and waste the backlinks that use them.
+# Everyone else
+User-agent: *
+Disallow: /
 
 Sitemap: https://niedzielehandlowe.com.pl/sitemap-index.xml
