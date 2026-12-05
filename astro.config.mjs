@@ -18,7 +18,7 @@ const contentDate = (path) => {
   return undefined;
 };
 const DAILY = ['/', '/najblizsza-niedziela-handlowa', '/czy-jutro-jest-niedziela-handlowa'];
-const todayPL = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+const todayPL = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(Date.now() + 15 * 60 * 1000)); // same 15-min lead as todayInPoland() at build time
 
 export default defineConfig({
   site: 'https://niedzielehandlowe.com.pl',

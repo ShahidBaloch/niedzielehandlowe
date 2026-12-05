@@ -1,22 +1,27 @@
-name: Daily rebuild (Cloudflare)
+name: Daily rebuild – backup (Cloudflare)
 
-# Rebuilds the site every night just after midnight in Poland so build-time dates
-# ("Ostatnia aktualizacja", daily-page schema, year/month links) stay current.
-# Deploys themselves are done by Cloudflare Workers Builds (on push to main and via this hook).
-#
-# Cron is in UTC and Poland changes clocks, so two runs cover midnight in both seasons:
-#   22:07 UTC = 00:07 in summer (CEST)   ·   23:07 UTC = 00:07 in winter (CET)
-# The run that falls before midnight just rebuilds the same day again (harmless).
-# 00:37 UTC is a backup: GitHub can delay or drop scheduled runs (the single 23:05 run never fired on 3 Dec 2026).
-# Minutes 07/37 avoid the start of the hour, when GitHub's scheduler is busiest. 3 builds a day ≈ 2.5 build minutes.
-# After the build that starts a new day is live, the 3 daily pages are submitted to IndexNow (Bing).
+# BACKUP. The nightly rebuild is started at 23:58 Polish time by the Cloudflare Cron Trigger in cron/
+# (Worker "niedzielehandlowe-nightly"), which runs on time. GitHub starts scheduled runs late or drops them
+# (3 Dec: the only run never fired; 5 Dec: 2 of 3 dropped, the third ~3 h late), so it is only the safety net:
+#   - scheduled attempts every 15 min from 00:13 to 02:13 Polish time;
+#   - an attempt rebuilds ONLY if the live site still shows yesterday's date (i.e. the Cloudflare run failed);
+#     otherwise it stops within seconds – no extra build, no extra IndexNow;
+#   - it never acts before 00:05 Polish time, so it cannot collide with the 23:58 Cloudflare build.
+# GitHub cron is UTC and Poland changes clocks, so the lines are the union of both seasons
+# (winter: 23:13 … 01:13 UTC, summer: 22:13 … 00:13 UTC); runs outside the window stop at once.
+# A manual run (Run workflow) always rebuilds. Public repo: Actions minutes are free.
 on:
   schedule:
-    - cron: '7 22,23 * * *'
-    - cron: '37 0 * * *'
+    - cron: '13,28,43,58 22,23,0 * * *'
+    - cron: '13 1 * * *'
   workflow_dispatch:
 
 permissions: {}
+
+# Delayed runs can arrive together: run them one at a time, so the next one sees the new date and skips.
+concurrency:
+  group: daily-rebuild
+  cancel-in-progress: false
 
 env:
   SITE: https://niedzielehandlowe.com.pl
@@ -37,24 +42,41 @@ jobs:
           echo "Live build date: ${d:-unknown}"
 
       - name: Trigger Cloudflare Workers Build
+        id: build
         env:
           HOOK: ${{ secrets.CLOUDFLARE_DEPLOY_HOOK }}
+          BEFORE: ${{ steps.before.outputs.live }}
+          EVENT: ${{ github.event_name }}
         run: |
+          today=$(TZ=Europe/Warsaw date +%F)
+          if [ "$EVENT" = "schedule" ]; then
+            hm=$(TZ=Europe/Warsaw date +%H%M)
+            if [ "$((10#$hm))" -lt 5 ] || [ "$((10#$hm))" -ge 300 ]; then
+              echo "Outside the backup window (00:05–03:00 Polish time, now $hm) – the Cloudflare cron handles 23:58."
+              exit 0
+            fi
+            if [ "$BEFORE" = "$today" ]; then
+              echo "Live site already shows $today – the Cloudflare cron did its job, no backup rebuild."
+              exit 0
+            fi
+          fi
           if [ -z "$HOOK" ]; then
             echo "::error::Repository secret CLOUDFLARE_DEPLOY_HOOK is not set"
             exit 1
           fi
           curl -fsS --retry 3 -X POST "$HOOK" > /dev/null
-          echo "Cloudflare build triggered"
+          echo "built=true" >> "$GITHUB_OUTPUT"
+          echo "Cloudflare build triggered (live was ${BEFORE:-unknown})"
 
-      # Tell Bing about the daily pages once per day: only on the run that moves the live date to a new day
-      # (the other runs rebuild the same content, and IndexNow asks for changed URLs only).
+      # Tell Bing about the daily pages – only when THIS run triggered the build that moves the live date to a new day
+      # (normally the Cloudflare cron Worker does this; IndexNow asks for changed URLs only).
       # Waits for the new build to be live first, so Bing never fetches yesterday's answer. Never fails the job.
       - name: Submit daily pages to IndexNow
+        if: steps.build.outputs.built == 'true'
         env:
           BEFORE: ${{ steps.before.outputs.live }}
         run: |
-          today=$(TZ=Europe/Warsaw date +%F)
+          today=$(TZ=Europe/Warsaw date -d '+15 minutes' +%F)   # the day the new build bakes in (15-min lead)
           if [ "$BEFORE" = "$today" ]; then
             echo "Live site already shows $today – nothing new to submit."
             exit 0

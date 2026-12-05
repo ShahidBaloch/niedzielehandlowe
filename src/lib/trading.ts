@@ -89,8 +89,16 @@ export function formatLongPL(s: ISODate): string {
 // Creating an Intl.DateTimeFormat is expensive on slow phones, so build it once and reuse it.
 let warsawFmt: Intl.DateTimeFormat | undefined;
 
+/**
+ * The server build looks 15 minutes ahead: the nightly rebuild starts at 23:58 Polish time, so the HTML it bakes
+ * must already carry the new day (built in the 23:45–23:59 window = tomorrow; any other time = today).
+ * In the browser this is 0 – visitors always get the real clock (import.meta.env.SSR is false in the client bundle,
+ * and undefined in plain Node scripts such as make-images.mjs).
+ */
+const BUILD_LEAD_MS = import.meta.env?.SSR ? 15 * 60 * 1000 : 0;
+
 /** Today's date in Poland (Europe/Warsaw), independent of the device time zone. */
-export function todayInPoland(now: Date = new Date()): ISODate {
+export function todayInPoland(now: Date = new Date(Date.now() + BUILD_LEAD_MS)): ISODate {
   // formatToParts does not depend on any locale's date layout.
   warsawFmt ??= new Intl.DateTimeFormat('en-US', {
     timeZone: 'Europe/Warsaw', year: 'numeric', month: '2-digit', day: '2-digit',
