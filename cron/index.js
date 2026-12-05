@@ -68,7 +68,8 @@ async function indexNow(env, date) {
 
 export async function run(env, nowMs) {
   const target = warsawDate(nowMs + LEAD_MS); // the day a build started now bakes in
-  const before = await liveDate();
+  // A failed read must not look like "yesterday" (that would start an unneeded build), so read twice.
+  const before = (await liveDate()) ?? (await sleep(5_000), await liveDate());
   if (before === target) {
     console.log(`Live site already shows ${target} – nothing to do`);
     return 'skip';
@@ -89,7 +90,9 @@ export async function run(env, nowMs) {
 }
 
 export default {
-  async scheduled(controller, env, ctx) {
-    ctx.waitUntil(run(env, controller.scheduledTime));
+  // Awaited (not waitUntil): the invocation lasts until the run is done (cron limit: 15 min wall time) and a thrown
+  // error shows as a failed invocation in the Worker's logs.
+  async scheduled(controller, env) {
+    await run(env, controller.scheduledTime);
   },
 };
