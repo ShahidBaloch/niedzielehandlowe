@@ -11,9 +11,9 @@ MONTHS = {'styczen': 'styczeń', 'luty': 'luty', 'marzec': 'marzec', 'kwiecien':
           'lipiec': 'lipiec', 'sierpien': 'sierpień', 'wrzesien': 'wrzesień', 'pazdziernik': 'październik', 'listopad': 'listopad', 'grudzien': 'grudzień'}
 STORES = {'zabka': 'żabka', 'ikea': 'ikea'}
 POSTS = {f"/blog/{p['slug']}": p['keyword'] for p in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'src', 'data', 'blog.json'), encoding='utf-8'))}
-# Current year = the year in the homepage title. The homepage owns "niedziele handlowe {CUR}" (2026-12 Ahrefs plan: Google treats it as
-# one topic with "niedziela handlowa"); that year's page targets the question form "kiedy są niedziele handlowe".
-CUR = re.search(r'<title>[^<]*?(\d{4})', open(os.path.join(DIST, 'index.html'), encoding='utf-8').read()).group(1)
+# Current year = the build date's year (the <time data-live="today"> baked into the homepage). Every year page owns
+# "niedziele handlowe {year}" (2026-12 plan, after GSC data); the homepage owns "czy dzisiaj jest niedziela handlowa".
+CUR = re.search(r'data-live="today" datetime="(\d{4})', open(os.path.join(DIST, 'index.html'), encoding='utf-8').read()).group(1)
 
 
 def keyword(url):
@@ -24,7 +24,7 @@ def keyword(url):
     if url in fixed: return fixed[url]
     if url in POSTS: return POSTS[url]
     m = re.match(r'^/niedziele-handlowe-(\d{4})$', url)
-    if m: return 'kiedy są niedziele handlowe' if m[1] == CUR else f'niedziele handlowe {m[1]}'
+    if m: return f'niedziele handlowe {m[1]}'
     m = re.match(r'^/(\d{4})/(\w+)$', url)
     if m: return f'niedziela handlowa {MONTHS[m[2]]} {m[1]}'
     m = re.match(r'^/sklepy/(\w+)$', url)
@@ -94,8 +94,7 @@ for f in files:
     url = '/' if rel == 'index.html' else '/' + rel[:-5]
     kw = keyword(url)
     if kw and url != '/': owners[kw] = url
-owners[f'niedziele handlowe {CUR}'] = '/'
-owners[f'niedziela handlowa {CUR}'] = '/'
+owners[f'niedziela handlowa {CUR}'] = f'/niedziele-handlowe-{CUR}'
 for f in files:
     rel = os.path.relpath(f, DIST).replace(os.sep, '/')
     url = '/' if rel == 'index.html' else '/' + rel[:-5]

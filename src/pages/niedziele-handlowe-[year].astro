@@ -21,15 +21,15 @@ const nxt = nextTradingSunday(today);
 const upcoming = !past && nxt.date.startsWith(String(year)) ? nxt : undefined;
 const dec = list.filter((t) => t.date.slice(5, 7) === '12');
 const fmtList = list.map((t) => formatPL(t.date, false)).join(', ');
-// Keyword plan (2026-12, Ahrefs): the homepage owns "niedziele handlowe {current year}"; this page then answers the
-// question form "kiedy są niedziele handlowe w {year} roku" (calendar, holidays, .ics). Past/future years keep the head term.
+// Keyword plan: this page owns "niedziele handlowe {year}" (exact phrase first in title and H1); the current year also
+// answers "kiedy są niedziele handlowe w {year} roku".
 const isCurrent = year === siteYear(today);
 const title = isCurrent
-  ? `Kiedy są niedziele handlowe w ${year} roku? Lista dat i święta`
+  ? `Niedziele handlowe ${year} – lista wszystkich terminów i kalendarz`
   : `Niedziele handlowe ${year} – wszystkie ${list.length} dat i lista świąt`;
-const h1 = isCurrent ? `Kiedy są niedziele handlowe w ${year} roku? Wszystkie terminy` : `Niedziela handlowa ${year} – lista wszystkich terminów`;
+const h1 = isCurrent ? `Niedziele handlowe ${year} – kiedy sklepy są otwarte?` : `Niedziele handlowe ${year} – lista wszystkich terminów`;
 const description = isCurrent
-  ? `Kiedy są niedziele handlowe w ${year} roku? ${fmtList}. Kalendarz i święta.`
+  ? `Niedziele handlowe ${year}: ${fmtList}. Kalendarz i święta.`
   : `Niedziele handlowe ${year}: ${fmtList}. Pełna lista z kalendarzem.`;
 
 const faq = [
@@ -55,7 +55,7 @@ const OFFICIAL_LIST: Record<number, string> = { 2026: 'https://zielonalinia.gov.
 >
   <h1>{h1}</h1>
   <p class="lead">
-    {isCurrent ? <>W {year} roku sklepy są otwarte w <strong>{list.length} niedziel</strong></> : <>Niedziele handlowe {year} to <strong>{list.length} terminów</strong></>}: {fmtList}.
+    {isCurrent ? <>Niedziela handlowa {year} wypada <strong>{list.length} razy</strong>. Zakupy zrobisz w te niedziele</> : <>Niedziele handlowe {year} to <strong>{list.length} terminów</strong></>}: {fmtList}.
     <span data-live="year-next" data-year={year} hidden={!upcoming}> Najbliższa: <strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong>.</span>
   </p>
 

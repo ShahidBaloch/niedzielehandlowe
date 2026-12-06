@@ -32,7 +32,7 @@ const faq = [
 ---
 <Base
   daily
-  title={`Niedziele handlowe ${year} – czy dzisiaj jest niedziela handlowa?`}
+  title="Czy dzisiaj jest niedziela handlowa? Sprawdź na żywo"
   description={`Niedziela handlowa na żywo: sprawdź, czy dzisiaj sklepy są otwarte. Wszystkie niedziele handlowe na ${hasYear(year + 1) ? `${year} i ${year + 1}` : year} rok, najbliższa data i lista sieci.`}
   liveDesc="Niedziela handlowa na żywo: sprawdź, czy dzisiaj sklepy są otwarte. Najbliższa: {next}. Wszystkie niedziele handlowe na {year} rok i lista sieci."
   faq={faq}
@@ -51,10 +51,10 @@ const faq = [
   <DateChecker client:visible followToday initial={today} min={`${YEARS[0]}-01-01`} max={`${YEARS[YEARS.length - 1]}-12-31`} />
 
   <section data-year-block={year}>
-    <h2>Niedziele handlowe {year} – wszystkie daty</h2>
+    <h2>Wszystkie daty w {year} roku</h2>
     <p>W {year} roku sklepy są otwarte w <strong>{list.length} niedziel</strong>. Kliknij datę, aby zobaczyć cały miesiąc.</p>
     <DateChips year={year} />
-    <p><a href={yearUrl(year)}>Kiedy są niedziele handlowe w {year} roku – kalendarz miesięcy i święta →</a></p>
+    <p><a href={yearUrl(year)}>Niedziele handlowe {year} – wszystkie terminy i kalendarz →</a></p>
   </section>
 
   {hasYear(year + 1) && (

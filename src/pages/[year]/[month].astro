@@ -189,7 +189,7 @@ const h1 = trading.length > 1 ? `Niedziele handlowe ${inMonthPL(m)} ${y}` : kw;
   </ul>
   <p>
     {m === 12
-      ? <>Przed świętami przydadzą się poradniki <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a> oraz <a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a> – co jest otwarte i kiedy zrobić ostatnie zakupy.</>
+      ? <>Przed świętami przydadzą się poradniki <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a> oraz <a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a> – co jest otwarte i kiedy zrobić ostatnie zakupy.{y === 2026 && <> Zastanawiasz się, <a href="/blog/czy-27-grudnia-sklepy-sa-otwarte">czy 27 grudnia sklepy są otwarte</a>? To niedziela tuż po świętach, więc nie.</>}</>
       : m === 1
         ? <>Na początek roku: <a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a> – kiedy kończy się handel 31 grudnia i co działa 1 stycznia.</>
         : m === easterMonth

@@ -4,8 +4,10 @@
 # Do NOT block /_astro/ (CSS/JS that Google needs to render pages) or /images/ (infographics in the image sitemap).
 # Indexing per page is controlled by <meta name="robots">: index on content pages, noindex on the 404 page.
 #
-# Policy: only Google's crawlers and other search engines may crawl.
-# Every other bot (AI scrapers, SEO tools, social preview bots, generic crawlers) is disallowed.
+# Policy: Google's crawlers, other search engines and AI *search* bots may crawl.
+# AI search bots fetch pages to answer a user's question and cite the source with a link (traffic).
+# AI *training* crawlers (GPTBot, ClaudeBot, CCBot, Bytespider…) send no visitors and stay blocked,
+# as do SEO tools, social preview bots and generic crawlers.
 # robots.txt only stops bots that obey it; scrapers that ignore it must be blocked in Cloudflare.
 #
 # URLs with tracking parameters (?utm_source=…, ?fbclid=…) are deliberately NOT blocked: Google has to crawl
@@ -41,6 +43,14 @@ User-agent: Baiduspider
 User-agent: Qwantbot
 User-agent: SeznamBot
 User-agent: MojeekBot
+# AI search – answers with cited links (ChatGPT search, Perplexity, Claude, DuckDuckGo Assist)
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: DuckAssistBot
 Allow: /
 # Cloudflare's internal endpoints – not content.
 Disallow: /cdn-cgi/

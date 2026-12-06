@@ -1,0 +1,81 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { tradingSundays, formatPL, formatLongPL, iso, monthUrl, yearUrl } from '../../lib/trading';
+
+// Written for the turn of 2026: 24–27 December 2026 fall on Thursday–Sunday, four days in a row without shopping.
+const y = 2026;
+const dec = tradingSundays(y).filter((t) => t.date.slice(5, 7) === '12');
+const lastSunday = dec.at(-1)!;
+const faq = [
+  { q: `Czy 27 grudnia sklepy są otwarte w ${y} roku?`, a: `Nie. ${formatLongPL(iso(y, 12, 27))} to zwykła niedziela niehandlowa, więc obowiązuje zakaz handlu. Czynne są tylko placówki objęte wyjątkami, np. stacje paliw i apteki.` },
+  { q: `Kiedy ostatnie zakupy przed świętami ${y}?`, a: `W środę ${formatPL(iso(y, 12, 23))}. Od Wigilii do niedzieli ${formatPL(iso(y, 12, 27))} duże sklepy są zamknięte przez cztery dni z rzędu.` },
+  { q: 'Kiedy sklepy będą znowu otwarte po świętach?', a: `W poniedziałek ${formatPL(iso(y, 12, 28))}. To zwykły dzień roboczy i sklepy pracują normalnie.` },
+  { q: `Czy niedziela 27 grudnia może być handlowa?`, a: `W ${y} roku nie. Niedziele handlowe w grudniu ${y} to ${dec.map((t) => formatPL(t.date, false)).join(', ')}. Ostatnia przed świętami wypada ${formatPL(lastSunday.date)}.` },
+];
+---
+<BlogPost slug="czy-27-grudnia-sklepy-sa-otwarte" faq={faq} pillar={{ url: monthUrl(y, 12), text: `niedziele handlowe w grudniu ${y}` }}>
+  <p class="lead">
+    <strong>Nie, 27 grudnia {y} sklepy są zamknięte.</strong> To niedziela niehandlowa, a do tego ostatni z czterech dni z rzędu bez zakupów:
+    od Wigilii w czwartek do niedzieli. Ostatnie duże zakupy przed świętami zrobisz w środę, <strong>{formatPL(iso(y, 12, 23))}</strong>,
+    a sklepy otworzą się znowu w poniedziałek, {formatPL(iso(y, 12, 28))}.
+  </p>
+
+  <h2>Święta {y} dzień po dniu</h2>
+  <table class="tbl">
+    <caption class="sr">Od 20 do 28 grudnia {y}: data, powód i status sklepów</caption>
+    <thead><tr><th scope="col">Data</th><th scope="col">Co to za dzień</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">{formatLongPL(lastSunday.date)}</th><td>ostatnia niedziela handlowa</td><td><span class="tag yes">otwarte</span></td></tr>
+      <tr><th scope="row">{formatLongPL(iso(y, 12, 23))}</th><td>ostatni dzień zakupów</td><td><span class="tag yes">otwarte</span></td></tr>
+      <tr><th scope="row">{formatLongPL(iso(y, 12, 24))}</th><td>Wigilia</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">{formatLongPL(iso(y, 12, 25))}</th><td>Boże Narodzenie</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">{formatLongPL(iso(y, 12, 26))}</th><td>drugi dzień świąt</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">{formatLongPL(iso(y, 12, 27))}</th><td>niedziela niehandlowa</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">{formatLongPL(iso(y, 12, 28))}</th><td>zwykły dzień roboczy</td><td><span class="tag yes">otwarte</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Dlaczego 27 grudnia handlu nie ma?</h2>
+  <p>
+    Ustawa o ograniczeniu handlu pozwala otworzyć sklepy tylko w kilka wyznaczonych niedziel w roku. W grudniu {y} są to
+    {' '}{dec.map((t, i) => <>{i > 0 && (i === dec.length - 1 ? ' i ' : ', ')}<strong>{formatPL(t.date, false)}</strong></>)}.
+    Niedziela po świętach nie jest na tej liście, więc 27 grudnia obowiązują takie same zasady jak w każdą zwykłą niedzielę.
+    Pełną listę dat znajdziesz na stronie <a href={yearUrl(y)}>niedziele handlowe {y}</a>.
+  </p>
+  <p>
+    W tym roku układ dni jest wyjątkowo niewygodny. Od 2025 roku Wigilia jest dniem wolnym od pracy, więc sklepy są zamknięte już
+    24 grudnia (więcej w tekście <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>). Potem są dwa dni świąt, a zaraz po nich
+    niedziela. Razem daje to cztery dni bez zakupów w dużych sklepach.
+  </p>
+
+  <h2>Co mimo wszystko będzie otwarte?</h2>
+  <p>
+    Zakaz obejmuje sklepy, w których pracują zatrudnione osoby. W niedzielę po świętach otwarte będą więc tylko miejsca objęte
+    wyjątkami: stacje paliw, apteki, sklepiki na dworcach i lotniskach, a także małe
+    sklepy, w których za ladą stoi sam właściciel. Sieci, które mają takie punkty, opisujemy na stronie
+    {' '}<a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
+  </p>
+  <p>
+    Otwarte mogą być też restauracje, kawiarnie i kina, bo zakaz nie obejmuje usług. Wiele lokali ma jednak po świętach
+    krótsze godziny, więc lepiej sprawdzić je wcześniej.
+  </p>
+
+  <h2>Jak zaplanować zakupy na cztery dni</h2>
+  <p>
+    Produkty z długim terminem ważności kup w ostatnią niedzielę handlową, {formatPL(lastSunday.date)}, albo w pierwszych dniach tygodnia.
+    Na świeże produkty idź w środę {formatPL(iso(y, 12, 23))} rano, zanim zrobi się tłoczno. Pomyśl od razu o niedzieli 27 grudnia:
+    pieczywo można zamrozić, a mleko czy jogurty wybrać z dłuższym terminem. Jeśli wyjeżdżasz na święta, zatankuj przed Wigilią.
+  </p>
+
+  <h2>Kiedy następne zakupy?</h2>
+  <p>
+    Po świętach sklepy otworzą się w poniedziałek, {formatPL(iso(y, 12, 28))}. Do Sylwestra pracują normalnie, a 31 grudnia
+    zwykle krócej. Szczegóły są w tekście <a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a>.
+    Na kolejną niedzielę z zakupami trzeba będzie poczekać do końca stycznia. Datę zawsze sprawdzisz na stronie
+    {' '}<a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+  </p>
+  <p>
+    Krótko mówiąc: czy 27 grudnia sklepy są otwarte? W {y} roku duże nie, czynne będą tylko stacje, apteki
+    i małe sklepiki właścicieli. Zakupy zrób najpóźniej w środę przed Wigilią.
+  </p>
+</BlogPost>
