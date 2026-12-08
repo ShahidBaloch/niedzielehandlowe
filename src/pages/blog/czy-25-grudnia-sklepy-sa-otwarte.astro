@@ -1,0 +1,92 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { iso, weekday, formatLongPL, formatPL, todayInPoland, hasYear, monthUrl, yearOwnerUrl, dayStatus, addDays } from '../../lib/trading';
+
+const today = todayInPoland();
+const yNow = Number(today.slice(0, 4));
+const focus = today <= iso(yNow, 12, 25) ? yNow : hasYear(yNow + 1) ? yNow + 1 : yNow;
+const years = [focus, focus + 1].filter(hasYear);
+const IN_DAY = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const reopen = (yr: number) => {
+  let d = iso(yr, 12, 27);
+  let guard = 0;
+  while (guard++ < 8) {
+    const st = dayStatus(d);
+    if (st.kind !== 'holiday' && st.kind !== 'non-trading-sunday') return d;
+    d = addDays(d, 1);
+  }
+  return d;
+};
+const rows = years.map((yr) => ({
+  yr,
+  first: iso(yr, 12, 25),
+  second: iso(yr, 12, 26),
+  back: reopen(yr),
+}));
+const main = rows[0];
+const faq = [
+  { q: 'Czy 25 grudnia sklepy są otwarte?', a: `Nie. ${formatLongPL(main.first)} to pierwszy dzień Bożego Narodzenia, dzień wolny od pracy. Duże sklepy są zamknięte przez cały dzień.` },
+  { q: 'Czy 26 grudnia sklepy są otwarte?', a: `Nie. Drugi dzień świąt, ${formatLongPL(main.second)}, też jest dniem wolnym od pracy. Zakaz handlu obowiązuje tak samo jak 25 grudnia.` },
+  { q: 'Kiedy sklepy otworzą się po świętach?', a: `W ${main.yr} r. duże sklepy wracają ${formatLongPL(main.back)}. Wcześniej czynne są stacje paliw, apteki i małe sklepy, w których sprzedaje sam właściciel.` },
+];
+---
+<BlogPost slug="czy-25-grudnia-sklepy-sa-otwarte" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele i święta: przepisy i wyjątki' }}>
+  <p class="lead">
+    <strong>Nie. Czy 25 grudnia sklepy są otwarte? Nie.</strong> Pierwszy dzień Bożego Narodzenia jest dniem ustawowo wolnym od pracy,
+    więc zakaz handlu obowiązuje przez cały dzień. W {main.yr} roku 25 grudnia wypada {IN_DAY[weekday(main.first)]}.
+    Drugi dzień świąt, {formatPL(main.second)}, też jest wolny i duże sklepy również są zamknięte.
+  </p>
+
+  <h2>25 i 26 grudnia</h2>
+  <p>
+    Ludzie mylą trzy różne dni. 24 grudnia to Wigilia. Od 2025 roku też jest wolna od pracy, ale to osobne pytanie:
+    {' '}<a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>. 25 grudnia to pierwszy dzień świąt, 26 grudnia drugi.
+    Oba są wolne od handlu co roku, niezależnie od tego, na jaki dzień tygodnia wypadną. Nie ma godziny 14:00 ani „tylko rano”.
+    Biedronka, Lidl, Dino i galerie są zamknięte od rana do wieczora.
+  </p>
+  <table class="tbl">
+    <caption class="sr">Boże Narodzenie: data i status sklepów</caption>
+    <thead><tr><th scope="col">Dzień</th><th scope="col">Data w {main.yr}</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Wigilia</th><td>{formatLongPL(iso(main.yr, 12, 24))}</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">pierwszy dzień świąt</th><td>{formatLongPL(main.first)}</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">drugi dzień świąt</th><td>{formatLongPL(main.second)}</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">sklepy wracają</th><td>{formatLongPL(main.back)}</td><td><span class="tag yes">otwarte</span></td></tr>
+    </tbody>
+  </table>
+  {rows[1] && (
+    <p>
+      W {rows[1].yr} roku 25 grudnia wypada {IN_DAY[weekday(rows[1].first)]}, a 26 grudnia {IN_DAY[weekday(rows[1].second)]}.
+      Sklepy i wtedy są zamknięte. Wracają {formatLongPL(rows[1].back)}.
+    </p>
+  )}
+
+  <h2>Co mimo to jest czynne</h2>
+  <p>
+    Czy 25 grudnia sklepy są otwarte na stacji albo w aptece? Tak, te miejsca są objęte wyjątkiem. Zatankujesz i kupisz drobiazg na stacji,
+    a lek w aptece dyżurnej. Może być otwarty mały sklep, w którym za ladą stoi sam właściciel, oraz piekarnia lub kwiaciarnia, jeśli taki towar
+    daje jej co najmniej 40% przychodu. Restauracje i kina mogą działać, bo zakaz dotyczy handlu, a nie usług. Wiele lokali ma jednak świąteczną przerwę,
+    więc lepiej sprawdzić je wcześniej. Sieci z wyjątkami zebraliśmy na stronie <a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
+  </p>
+  <p>
+    Dużej sieci tego dnia nie zastąpisz. Jeśli 25 grudnia rano zabraknie pieczywa albo mleka, zostaje stacja, sklep właścicielski albo to, co kupiłeś wcześniej.
+  </p>
+
+  <h2>Kiedy zrobić zakupy i kiedy sklepy wracają</h2>
+  <p>
+    Ostatni dzień z normalnie otwartymi sklepami przed tą przerwą to {formatLongPL(iso(main.yr, 12, 23))}.
+    Wcześniej, jeśli wypada w niedzielę z zakupami, pomoże też <a href="/blog/czy-20-grudnia-sklepy-sa-otwarte">20 grudnia</a>.
+    W {main.yr} roku duże sklepy otwierają się z powrotem {formatLongPL(main.back)}.
+    {weekday(iso(main.yr, 12, 27)) === 0 && <> 27 grudnia to niedziela bez zakupów. Odpowiedź: <a href="/blog/czy-27-grudnia-sklepy-sa-otwarte">czy 27 grudnia sklepy są otwarte</a>.</>}
+  </p>
+  <p>
+    Po świętach sklepy pracują do Sylwestra, zwykle 31 grudnia krócej niż w zwykły dzień. O tym piszemy w tekście
+    {' '}<a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a>.
+    Grudzień jako całość jest na stronie <a href={monthUrl(main.yr, 12)}>niedziela handlowa grudzień {main.yr}</a>,
+    a lista roku w zestawieniu <a href={yearOwnerUrl(main.yr)}>niedziele handlowe {main.yr}</a>.
+  </p>
+  <p>
+    Krótko: czy 25 grudnia sklepy są otwarte? Nie. 26 grudnia też nie. Zakupy zrób najpóźniej {formatPL(iso(main.yr, 12, 23), false)},
+    a do dużego sklepu wróć {formatPL(main.back, false)}.
+  </p>
+</BlogPost>

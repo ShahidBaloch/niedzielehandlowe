@@ -44,7 +44,7 @@ const faq = [
   </p>
   <p>
     W tym roku układ dni jest wyjątkowo niewygodny. Od 2025 roku Wigilia jest dniem wolnym od pracy, więc sklepy są zamknięte już
-    24 grudnia (więcej w tekście <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>). Potem są dwa dni świąt, a zaraz po nich
+    24 grudnia (więcej w tekście <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>). Potem są dwa dni świąt (<a href="/blog/czy-25-grudnia-sklepy-sa-otwarte">czy 25 grudnia sklepy są otwarte</a>), a zaraz po nich
     niedziela. Razem daje to cztery dni bez zakupów w dużych sklepach.
   </p>
 
@@ -69,13 +69,13 @@ const faq = [
 
   <h2>Kiedy następne zakupy?</h2>
   <p>
-    Po świętach sklepy otworzą się w poniedziałek, {formatPL(iso(y, 12, 28))}. Do Sylwestra pracują normalnie, a 31 grudnia
+    Czy 27 grudnia sklepy są otwarte? Nie. Po świętach pierwsze zakupy wypadają w poniedziałek, {formatPL(iso(y, 12, 28))}. Do Sylwestra pracują normalnie, a 31 grudnia
     zwykle krócej. Szczegóły są w tekście <a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a>.
-    Na kolejną niedzielę z zakupami trzeba będzie poczekać do końca stycznia. Datę zawsze sprawdzisz na stronie
+    Na kolejną niedzielę z zakupami trzeba będzie poczekać do {formatLongPL(tradingSundays(y + 1)[0].date)}. Wcześniej sklepy są zamknięte także 6 stycznia – zobacz, <a href="/blog/czy-6-stycznia-sklepy-sa-otwarte">czy 6 stycznia sklepy są otwarte</a>. Datę zawsze sprawdzisz na stronie
     {' '}<a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
   </p>
   <p>
-    Krótko mówiąc: czy 27 grudnia sklepy są otwarte? W {y} roku duże nie, czynne będą tylko stacje, apteki
+    Krótko mówiąc: czy 27 grudnia sklepy są otwarte? W {y} roku duże sklepy nie. Czynne będą tylko stacje, apteki
     i małe sklepiki właścicieli. Zakupy zrób najpóźniej w środę przed Wigilią.
   </p>
 </BlogPost>

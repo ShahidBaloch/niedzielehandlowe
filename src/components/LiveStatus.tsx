@@ -78,24 +78,22 @@ export default function LiveStatus({ mode, buildDate }: Props) {
       next={nxtLine} nextHref="/najblizsza-niedziela-handlowa" />;
   }
 
-  // weekday / short day: answer the real question – "is the coming Sunday a trading one?"
+  // Not a Sunday: the person wants to know if shops are open today or tomorrow (Friday and weekdays).
+  // The coming Sunday stays on the card, because that is the other half of the same question.
   const sun = upcomingSunday(target);
   const t = isTradingSunday(sun);
   const Day = label === 'dziś' ? 'Dziś' : 'Jutro';
-  // Today's status is the headline; the big TAK/NIE below is clearly labelled as the coming Sunday.
-  const dayNote: [string, string] = [
-    `${Day}: ${WEEKDAYS[weekday(target)]}, ${formatPL(target)}.`,
-    st.kind === 'short-day' ? `${st.name}.` : 'To nie niedziela – sklepy działają normalnie.',
-  ];
-  const toSun = daysBetween(today, sun);
+  const sunLine = `Najbliższa niedziela handlowa: ${formatPL(sun, false)} – ${t ? `tak, ${t.reason}, sklepy będą otwarte` : 'nie, większość sklepów będzie zamknięta'} (${inDays(daysBetween(today, sun))}).`;
+  if (st.kind === 'short-day') {
+    return (
+      <Card tone="info" q={`Czy ${label} sklepy są otwarte?`} verdict="DO 14:00"
+        detail={`${Day} (${formatLongPL(target)}) to ${st.name}. Po 14:00 handel jest zakazany.`}
+        next={sunLine} nextHref="/najblizsza-niedziela-handlowa" />
+    );
+  }
   return (
-    <Card tone={t ? 'yes' : 'no'}
-      day={dayNote}
-      q={`Najbliższa niedziela (${formatPL(sun, false)}) – czy handlowa?`}
-      verdict={t ? 'TAK' : 'NIE'}
-      detail={t
-        ? `Niedziela ${formatPL(sun)} (${inDays(toSun)}) jest handlowa – ${t.reason}. Duże sklepy będą otwarte.`
-        : `Niedziela ${formatPL(sun)} (${inDays(toSun)}) jest niehandlowa – większość sklepów będzie zamknięta.`}
-      next={t ? undefined : nxtLine} nextHref="/najblizsza-niedziela-handlowa" />
+    <Card tone="yes" q={`Czy ${label} sklepy są otwarte?`} verdict="TAK"
+      detail={`${Day}, ${formatPL(target)}, to ${WEEKDAYS[weekday(target)]}. Nie jest to niedziela handlowa, więc sklepy działają normalnie.`}
+      next={sunLine} nextHref="/najblizsza-niedziela-handlowa" />
   );
 }

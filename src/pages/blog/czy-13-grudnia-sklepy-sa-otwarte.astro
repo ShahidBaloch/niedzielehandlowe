@@ -1,0 +1,89 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { iso, weekday, formatLongPL, formatPL, todayInPoland, tradingSundays, hasYear, monthUrl, yearOwnerUrl, dayStatus, joinPL, type DayStatus } from '../../lib/trading';
+
+const today = todayInPoland();
+const yNow = Number(today.slice(0, 4));
+const focus = today <= iso(yNow, 12, 13) ? yNow : hasYear(yNow + 1) ? yNow + 1 : yNow;
+const years = [focus, focus + 1].filter(hasYear);
+const IN_DAY = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const openKind = (st: DayStatus) => st.kind === 'trading-sunday' || st.kind === 'weekday' || st.kind === 'short-day';
+const rows = years.map((yr) => {
+  const date = iso(yr, 12, 13);
+  const st = dayStatus(date);
+  return { yr, date, st, open: openKind(st), wd: weekday(date) };
+});
+const main = rows[0];
+const why = (st: DayStatus) => st.kind === 'trading-sunday' ? st.reason : st.kind === 'holiday' ? st.name : st.kind === 'non-trading-sunday' ? 'niedziela niehandlowa' : 'zwykły dzień';
+const dec = tradingSundays(main.yr).filter((t) => t.date.slice(5, 7) === '12');
+const faq = [
+  { q: 'Czy 13 grudnia sklepy są otwarte?', a: main.open
+    ? `Tak. W ${main.yr} r. 13 grudnia wypada ${IN_DAY[main.wd]} (${why(main.st)}) i duże sklepy są otwarte.`
+    : `Nie. W ${main.yr} r. 13 grudnia duże sklepy są zamknięte.` },
+  { q: 'Co kupić 13 grudnia, a co zostawić?', a: '13 grudnia kup prezenty, napoje, słodycze i chemię. Pieczywo, ryba i nabiał nie dotrwają w dobrym stanie do Wigilii, więc te zakupy zostaw na 22 albo 23 grudnia.' },
+  { q: 'Do której godziny są otwarte sklepy 13 grudnia?', a: 'Ustawa nie podaje godziny. Sieć ustala ją sama i zwykle ogłasza ją w aplikacji oraz na drzwiach. Jedyny dzień z limitem do 14:00 to Wielka Sobota.' },
+];
+---
+<BlogPost slug="czy-13-grudnia-sklepy-sa-otwarte" faq={faq} pillar={{ url: monthUrl(main.yr, 12), text: `niedziele handlowe w grudniu ${main.yr}` }}>
+  <p class="lead">
+    <strong>{main.open ? 'Tak.' : 'Nie.'} Czy 13 grudnia sklepy są otwarte? {main.open ? 'Tak.' : 'Nie.'}</strong>
+    {main.st.kind === 'trading-sunday' && <> W {main.yr} roku 13 grudnia to niedziela z zakupami przed świętami, więc Biedronka, Lidl, galerie i markety budowlane są otwarte. Świeże jedzenie na stół wigilijny i tak zostaw na dni tuż przed 24 grudnia.</>}
+    {main.st.kind === 'weekday' && <> W {main.yr} roku 13 grudnia wypada {IN_DAY[main.wd]}. To zwykły dzień, nie niedziela, więc sklepy działają normalnie.</>}
+    {main.st.kind === 'non-trading-sunday' && <> W {main.yr} roku 13 grudnia to niedziela bez zakupów. Duże sklepy są zamknięte.</>}
+    {main.st.kind === 'holiday' && <> W {main.yr} roku 13 grudnia wypada {main.st.name}. Duże sklepy są zamknięte.</>}
+  </p>
+
+  <h2>13 grudnia w {years.length > 1 ? `${years[0]} i ${years[1]}` : main.yr} roku</h2>
+  <table class="tbl">
+    <caption class="sr">13 grudnia: rok, dzień tygodnia i status sklepów</caption>
+    <thead><tr><th scope="col">Rok</th><th scope="col">Data</th><th scope="col">Sklepy</th><th scope="col">Dlaczego</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr>
+          <th scope="row">{r.yr}</th>
+          <td>{formatLongPL(r.date)}</td>
+          <td>{r.open ? <span class="tag yes">otwarte</span> : <span class="tag no">zamknięte</span>}</td>
+          <td>{why(r.st)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>
+    Data nie jest co roku tą samą niedzielą. W {main.yr} roku sklepy {main.open ? 'są otwarte' : 'są zamknięte'},
+    bo 13 grudnia wypada {IN_DAY[main.wd]}.
+    {rows[1] && <> W {rows[1].yr} roku ten sam dzień wypada {IN_DAY[rows[1].wd]} i sklepy {rows[1].open ? 'też są otwarte' : 'są zamknięte'}.</>}
+    {' '}Lista wszystkich grudniowych niedziel jest na stronie <a href={monthUrl(main.yr, 12)}>niedziela handlowa grudzień {main.yr}</a>.
+  </p>
+
+  <h2>Co kupić 13 grudnia</h2>
+  {main.st.kind === 'trading-sunday' ? (
+    <p>
+      Czy 13 grudnia sklepy są otwarte na tyle wcześnie, żeby załatwić całe święta? Na prezenty, napoje, słodycze, chemię i inne rzeczy z długim terminem tak.
+      Do Wigilii zostaje jeszcze ponad tydzień, więc pieczywo, ryba, wędliny i sałatki kupione tego dnia nie będą już świeże 24 grudnia.
+      Te zakupy zostaw na 22 albo 23 grudnia. Następna niedziela z otwartymi sklepami to
+      {' '}<a href="/blog/czy-20-grudnia-sklepy-sa-otwarte">20 grudnia</a>, a od Wigilii duże sklepy są zamknięte.
+    </p>
+  ) : (
+    <p>
+      Tego dnia nie planuj wielkich zakupów „na zapas tylko dlatego, że jest niedziela”, bo {IN_DAY[main.wd]} sklepy i tak pracują.
+      Niedziele z zakupami w {main.yr} roku wypadają {dec.map((t) => formatPL(t.date, false)).join(', ')}.
+    </p>
+  )}
+  <p>
+    W grudniu przy kasach jest tłoczno już od południa. Jeśli możesz, idź rano. Godziny każda sieć ustala sama. Ustawa nie wyznacza pory zamknięcia
+    w zwykłą niedzielę z zakupami. Limit do 14:00 dotyczy tylko <a href="/blog/sklepy-w-wielka-sobote">Wielkiej Soboty</a>.
+    Czy 13 grudnia sklepy są otwarte do wieczora, sprawdzisz w aplikacji konkretnej sieci, bo dwa sklepy tej samej firmy w jednym mieście potrafią mieć różne godziny.
+  </p>
+
+  <h2>Co jest dalej w grudniu</h2>
+  <p>
+    W {main.yr} roku niedziele z otwartymi sklepami to {joinPL(dec.map((t) => formatPL(t.date, false)))}.
+    Po ostatniej z nich zostają już tylko dni robocze. Ostatni taki dzień przed przerwą świąteczną to {formatLongPL(iso(main.yr, 12, 23))}.
+    Od 24 grudnia duże sklepy są zamknięte. O Wigilii piszemy w tekście <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>,
+    a o pierwszym dniu świąt w tekście <a href="/blog/czy-25-grudnia-sklepy-sa-otwarte">czy 25 grudnia sklepy są otwarte</a>.
+  </p>
+  <p>
+    Krótko: czy 13 grudnia sklepy są otwarte? {main.open ? 'Tak.' : 'Nie.'} Prezenty i zapasy możesz kupić tego dnia,
+    a rzeczy świeże bliżej 24 grudnia. Cały rok jest w zestawieniu <a href={yearOwnerUrl(main.yr)}>niedziele handlowe {main.yr}</a>.
+  </p>
+</BlogPost>

@@ -24,8 +24,11 @@ const fmtList = list.map((t) => formatPL(t.date, false)).join(', ');
 // Keyword plan: this page owns "niedziele handlowe {year}" (exact phrase first in title and H1); the current year also
 // answers "kiedy są niedziele handlowe w {year} roku".
 const isCurrent = year === siteYear(today);
+// Next date in the title: "niedziele handlowe {year}" sits around position 10 with impressions and no clicks.
+const near = upcoming ?? nxt;
+const nearLabel = formatPL(near.date, !near.date.startsWith(String(year)));
 const title = isCurrent
-  ? `Niedziele handlowe ${year} – lista wszystkich terminów i kalendarz`
+  ? `Niedziele handlowe ${year} – ${list.length} dat, najbliższa ${nearLabel}`
   : `Niedziele handlowe ${year} – wszystkie ${list.length} dat i lista świąt`;
 const h1 = isCurrent ? `Niedziele handlowe ${year} – kiedy sklepy są otwarte?` : `Niedziele handlowe ${year} – lista wszystkich terminów`;
 const description = isCurrent
@@ -34,6 +37,7 @@ const description = isCurrent
 
 const faq = [
   { q: `Kiedy są niedziele handlowe w ${year} roku?`, a: `Sklepy są otwarte w niedziele: ${fmtList}.` },
+  { q: `Kiedy są pracujące niedziele w ${year} roku?`, a: `Pracujące niedziele to inna nazwa niedziel handlowych. W ${year} r. wypadają: ${fmtList}.` },
   { q: `Ile niedziel handlowych jest w ${year} roku?`, a: `W ${year} roku sklepy są otwarte w ${list.length} niedziel.` },
   { q: `Kiedy jest Niedziela Palmowa ${year} – czy jest handlowa?`,
     a: `Wielkanoc ${year} przypada ${formatPL(easter(year))}, więc przedświąteczne zakupy w niedzielę zrobisz ${formatPL(list.find((t) => t.reason.includes('Wielkanoc'))!.date)}.` },

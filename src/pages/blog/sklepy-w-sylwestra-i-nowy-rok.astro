@@ -1,14 +1,19 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
-import { tradingSundays, formatPL, formatLongPL, iso, siteYear, hasYear, monthUrl } from '../../lib/trading';
+import { tradingSundays, formatPL, formatLongPL, iso, siteYear, hasYear, monthUrl, weekday, WEEKDAYS } from '../../lib/trading';
 
 const y = siteYear();
 const next = y + 1;
 const firstNext = hasYear(next) ? tradingSundays(next)[0] : undefined;
+const jan2 = iso(next, 1, 2);
+const jan2name = WEEKDAYS[weekday(jan2)];
+const jan2open = weekday(jan2) !== 0;
 const faq = [
-  { q: `Do której są otwarte sklepy w Sylwestra ${y}?`, a: 'Przepisy nie ograniczają handlu 31 grudnia. Sieci zwykle same zamykają sklepy wcześniej niż w zwykły dzień, a dokładne godziny ogłaszają w drugiej połowie grudnia.' },
+  { q: `Do której godziny są otwarte sklepy w Sylwestra ${y}?`, a: 'Ustawa nie wyznacza godziny. Sklepy w Sylwestra mogą działać jak w zwykły dzień, ale sieci zwykle same zamykają je wcześniej. Dokładną godzinę ogłaszają w drugiej połowie grudnia w aplikacji i na drzwiach.' },
   { q: 'Czy 1 stycznia sklepy są otwarte?', a: 'Nie. Nowy Rok to dzień wolny od pracy i obowiązuje zakaz handlu. Czynne mogą być tylko miejsca objęte wyjątkami, np. stacje paliw i apteki.' },
-  { q: 'Czy 2 stycznia sklepy są otwarte?', a: 'Tak, o ile nie wypada w niedzielę. 2 stycznia to zwykły dzień i sklepy pracują normalnie.' },
+  { q: 'Czy 2 stycznia sklepy są otwarte?', a: jan2open
+    ? `Tak. W ${next} r. 2 stycznia to ${jan2name}, zwykły dzień handlu. Zamknięte są sklepy dzień wcześniej, w Nowy Rok.`
+    : `Nie. W ${next} r. 2 stycznia to niedziela i nie jest handlowa, więc duże sklepy są zamknięte.` },
 ];
 ---
 <BlogPost slug="sklepy-w-sylwestra-i-nowy-rok" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele i święta: co wolno, a czego nie' }}>
@@ -25,15 +30,16 @@ const faq = [
     <tbody>
       <tr><th scope="row">Sylwester</th><td>{formatLongPL(iso(y, 12, 31))}</td><td><span class="tag yes">otwarte</span> zwykle krócej</td></tr>
       <tr><th scope="row">Nowy Rok</th><td>{formatLongPL(iso(next, 1, 1))}</td><td><span class="tag no">zamknięte</span></td></tr>
+      <tr><th scope="row">2 stycznia</th><td>{formatLongPL(jan2)}</td><td>{jan2open ? <span class="tag yes">otwarte</span> : <span class="tag no">zamknięte</span>}</td></tr>
       <tr><th scope="row">Trzech Króli</th><td>{formatLongPL(iso(next, 1, 6))}</td><td><span class="tag no">zamknięte</span></td></tr>
     </tbody>
   </table>
 
-  <h2>Do której są otwarte sklepy w Sylwestra?</h2>
+  <h2>Do której godziny są otwarte sklepy w Sylwestra?</h2>
   <p>
-    Ustawa o ograniczeniu handlu w ogóle nie wspomina o 31 grudnia. To nie jest święto ani dzień, w którym prawo każe skrócić handel.
-    Taki limit, do 14:00, obowiązuje tylko w <a href="/blog/sklepy-w-wielka-sobote">Wielką Sobotę</a>. Z punktu widzenia przepisów
-    sklepy w Sylwestra mogą więc działać tak samo długo jak w każdy inny dzień roboczy.
+    Nie ma jednej godziny. Ustawa o ograniczeniu handlu w ogóle nie wspomina o 31 grudnia. To nie jest święto ani dzień, w którym
+    prawo każe skrócić handel. Taki limit, do 14:00, obowiązuje tylko w <a href="/blog/sklepy-w-wielka-sobote">Wielką Sobotę</a>.
+    Sklepy w Sylwestra mogą więc działać tak samo długo jak w każdy inny dzień roboczy, a konkretną godzinę zamknięcia ustala sieć.
   </p>
   <p>
     W praktyce prawie każda sieć skraca ten dzień, żeby pracownicy zdążyli na swoją zabawę. Nie ma jednej godziny dla wszystkich.
@@ -48,8 +54,9 @@ const faq = [
     placówki, wymieniamy na stronie <a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
   </p>
   <p>
-    Kilka dni później jest kolejne święto. 6 stycznia, w Trzech Króli, sklepy również są zamknięte. Wszystkie takie dni w roku
-    zebraliśmy w tekście <a href="/blog/dni-wolne-od-handlu">dni wolne od handlu</a>.
+    Następnego dnia po Nowym Roku sklepy {jan2open ? 'już działają' : 'nadal są zamknięte'}: {formatPL(jan2)} to {jan2name}.
+    Kilka dni później jest kolejne święto. 6 stycznia, w święto Trzech Króli, sklepy są zamknięte. Szczegóły:
+    {' '}<a href="/blog/czy-6-stycznia-sklepy-sa-otwarte">czy 6 stycznia sklepy są otwarte</a>.
   </p>
 
   <h2>Jak to sobie poukładać</h2>

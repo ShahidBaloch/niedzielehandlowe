@@ -1,0 +1,96 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { iso, weekday, WEEKDAYS, formatLongPL, formatPL, todayInPoland, tradingSundays, hasYear, monthUrl, yearOwnerUrl, dayStatus, type DayStatus } from '../../lib/trading';
+
+const today = todayInPoland();
+const yNow = Number(today.slice(0, 4));
+const focus = today <= iso(yNow, 12, 20) ? yNow : hasYear(yNow + 1) ? yNow + 1 : yNow;
+const years = [focus, focus + 1].filter(hasYear);
+const IN_DAY = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const openKind = (st: DayStatus) => st.kind === 'trading-sunday' || st.kind === 'weekday' || st.kind === 'short-day';
+const rows = years.map((yr) => {
+  const date = iso(yr, 12, 20);
+  const st = dayStatus(date);
+  const last = tradingSundays(yr).filter((t) => t.date.slice(5, 7) === '12').at(-1)!;
+  return { yr, date, st, open: openKind(st), wd: weekday(date), last };
+});
+const main = rows[0];
+const why = (st: DayStatus) => st.kind === 'trading-sunday' ? st.reason : st.kind === 'holiday' ? st.name : st.kind === 'non-trading-sunday' ? 'niedziela niehandlowa' : 'zwykły dzień';
+const before = today < iso(main.yr, 12, 13);
+const after = [21, 22, 23, 24].map((d) => {
+  const date = iso(main.yr, 12, d);
+  const st = dayStatus(date);
+  const open = st.kind === 'weekday' || st.kind === 'trading-sunday' || st.kind === 'short-day';
+  const label = d === 24 ? 'Wigilia' : d === 23 ? 'ostatni dzień przed przerwą' : why(st);
+  return { date, open, label };
+});
+const faq = [
+  { q: 'Czy 20 grudnia sklepy są otwarte?', a: main.open
+    ? `Tak. W ${main.yr} r. 20 grudnia wypada ${IN_DAY[main.wd]} (${why(main.st)}) i duże sklepy są otwarte.`
+    : `Nie. W ${main.yr} r. 20 grudnia duże sklepy są zamknięte.` },
+  { q: `Czy 20 grudnia ${main.yr} to ostatnia niedziela z zakupami?`, a: main.st.kind === 'trading-sunday' && main.last.date === main.date
+    ? `Tak. Po ${formatPL(main.date, false)} w ${main.yr} r. nie ma już niedzieli z otwartymi sklepami. Zostają dni robocze do ${formatPL(iso(main.yr, 12, 23), false)}.`
+    : `Nie. Ostatnia niedziela z zakupami w grudniu ${main.yr} to ${formatLongPL(main.last.date)}.` },
+  { q: 'Co kupić 20 grudnia?', a: 'Prezenty, napoje i produkty z dłuższym terminem. Pieczywa i ryby na Wigilię nie kupuj z tygodniowym zapasem. Na to jest 22 i 23 grudnia.' },
+];
+---
+<BlogPost slug="czy-20-grudnia-sklepy-sa-otwarte" faq={faq} pillar={{ url: monthUrl(main.yr, 12), text: `niedziele handlowe w grudniu ${main.yr}` }}>
+  <p class="lead">
+    <strong>{main.open ? 'Tak.' : 'Nie.'} Czy 20 grudnia sklepy są otwarte? {main.open ? 'Tak.' : 'Nie.'}</strong>
+    {main.st.kind === 'trading-sunday' && main.last.date === main.date && <> W {main.yr} roku to ostatnia niedziela, w którą duże sklepy są otwarte przed Wigilią. Po niej zostają jeszcze {formatPL(iso(main.yr, 12, 21), false)}, {formatPL(iso(main.yr, 12, 22), false)} i {formatPL(iso(main.yr, 12, 23), false)}. Od 24 grudnia kasy stoją.</>}
+    {main.st.kind === 'trading-sunday' && main.last.date !== main.date && <> W {main.yr} roku 20 grudnia sklepy są otwarte. Ostatnia niedziela z zakupami wypada jednak {formatLongPL(main.last.date)}.</>}
+    {main.st.kind === 'weekday' && <> W {main.yr} roku 20 grudnia wypada {IN_DAY[main.wd]}, więc sklepy działają jak w każdy inny dzień roboczy. Ostatnia niedziela z zakupami to {formatLongPL(main.last.date)}.</>}
+    {main.st.kind === 'non-trading-sunday' && <> W {main.yr} roku 20 grudnia to niedziela bez zakupów. Duże sklepy są zamknięte. Ostatnia niedziela z otwartymi sklepami to {formatLongPL(main.last.date)}.</>}
+    {main.st.kind === 'holiday' && <> W {main.yr} roku 20 grudnia wypada {main.st.name} i duże sklepy są zamknięte.</>}
+  </p>
+
+  <h2>20 grudnia dzień po dniu do świąt</h2>
+  <table class="tbl">
+    <caption class="sr">Od 20 do 24 grudnia: data i status sklepów</caption>
+    <thead><tr><th scope="col">Data</th><th scope="col">Co to za dzień</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">{formatLongPL(main.date)}</th><td>{why(main.st)}</td><td>{main.open ? <span class="tag yes">otwarte</span> : <span class="tag no">zamknięte</span>}</td></tr>
+      {after.map((r) => (
+        <tr><th scope="row">{formatLongPL(r.date)}</th><td>{r.label}</td><td>{r.open ? <span class="tag yes">otwarte</span> : <span class="tag no">zamknięte</span>}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <p>
+    W {main.yr} roku {formatPL(iso(main.yr, 12, 23))} to {WEEKDAYS[weekday(iso(main.yr, 12, 23))]}.
+    {dayStatus(iso(main.yr, 12, 23)).kind === 'weekday' ? ' Sklepy tego dnia są otwarte.' : ' Duże sklepy tego dnia są zamknięte.'}
+    Od Wigilii zaczyna się przerwa. Szczegóły: <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>.
+  </p>
+
+  <h2>Ostatnia niedziela nie znaczy ostatnie zakupy</h2>
+  <p>
+    Czy 20 grudnia sklepy są otwarte na ryby i chleb pod Wigilię? Są, ale to za wcześnie na rzeczy, które mają leżeć do 24 grudnia.
+    Tego dnia kup prezenty, wino, słodycze i to, co stoi w szafce. Pieczywo, rybę i wędliny kup 23 grudnia rano, zanim zrobi się tłoczno.
+    Kto może iść do sklepu tylko w niedzielę, niech 20 grudnia weźmie mniej produktów świeżych i więcej takich, które wytrzymają kilka dni.
+  </p>
+  <p>
+    {before && <>Wcześniej w tym samym miesiącu sklepy są otwarte także 13 grudnia. Odpowiedź: <a href="/blog/czy-13-grudnia-sklepy-sa-otwarte">czy 13 grudnia sklepy są otwarte</a>. </>}
+    Godziny 20 grudnia ustala sieć, nie ustawa. W grudniu wiele sklepów kończy pracę wcześniej niż w zwykły dzień, ale nie ma jednej godziny dla całego kraju.
+    Sprawdź ją w aplikacji. Po 23 grudnia najbliższe duże zakupy są dopiero po świętach.
+    O niedzieli tuż po Bożym Narodzeniu piszemy w tekście <a href="/blog/czy-27-grudnia-sklepy-sa-otwarte">czy 27 grudnia sklepy są otwarte</a>.
+  </p>
+
+  <h2>Czy w innych latach 20 grudnia też jest niedzielą z zakupami?</h2>
+  <table class="tbl">
+    <caption class="sr">20 grudnia w kolejnych latach</caption>
+    <thead><tr><th scope="col">Rok</th><th scope="col">Data</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr><th scope="row">{r.yr}</th><td>{formatLongPL(r.date)}</td><td>{r.open ? <span class="tag yes">otwarte</span> : <span class="tag no">zamknięte</span>}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <p>
+    {rows[1] && <>W {rows[1].yr} roku 20 grudnia wypada {IN_DAY[rows[1].wd]}. Ostatnia niedziela z zakupami to wtedy {formatLongPL(rows[1].last.date)}.</>}
+    {' '}Pełny miesiąc jest na stronie <a href={monthUrl(main.yr, 12)}>niedziela handlowa grudzień {main.yr}</a>,
+    a rok w zestawieniu <a href={yearOwnerUrl(main.yr)}>niedziele handlowe {main.yr}</a>.
+  </p>
+  <p>
+    Krótko: czy 20 grudnia sklepy są otwarte? {main.open ? 'Tak.' : 'Nie.'}
+    {main.st.kind === 'trading-sunday' && main.last.date === main.date && <> To ostatnia taka niedziela przed Wigilią. Świeże zakupy zostaw na {formatPL(iso(main.yr, 12, 23), false)}.</>}
+  </p>
+</BlogPost>

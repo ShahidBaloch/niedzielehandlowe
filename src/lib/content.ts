@@ -37,7 +37,7 @@ export function monthContext(y: number, m: number): string[] {
   switch (m) {
     case 1:
       p.push('Styczeń to czas poświątecznych wyprzedaży, zwrotów prezentów i noworocznych postanowień. Ostatnia niedziela stycznia jest jednym z ustawowych terminów z otwartymi sklepami, dlatego wiele osób wykorzystuje ją na zakupy w obniżonych cenach – zwłaszcza odzieży zimowej i elektroniki.');
-      p.push('Po świętach pierwsza okazja do niedzielnych zakupów w dużych sklepach pojawia się dopiero pod koniec miesiąca. Jeśli na początku stycznia czegoś zabraknie, w niedzielę pomogą sklepy prowadzone przez właściciela, stacje paliw i piekarnie.');
+      p.push('Po świętach pierwsza okazja do niedzielnych zakupów w dużych sklepach pojawia się dopiero pod koniec miesiąca. W święto Trzech Króli sklepy są zamknięte: <a href="/blog/czy-6-stycznia-sklepy-sa-otwarte">czy 6 stycznia sklepy są otwarte</a>. Jeśli na początku stycznia czegoś zabraknie, w niedzielę pomogą sklepy prowadzone przez właściciela, stacje paliw i piekarnie.');
       break;
     case 2:
       p.push('W lutym sklepy nigdy nie są otwarte w niedzielę – ustawa nie przewiduje w tym miesiącu żadnej daty, a Wielkanoc wypada najwcześniej 22 marca. Wszystkie lutowe niedziele są więc niehandlowe.');
