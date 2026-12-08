@@ -35,7 +35,7 @@ const decLeft = tradingSundays(yNow).filter((t) => t.date >= today && t.date.sli
 ---
 <BlogPost slug="czy-6-stycznia-sklepy-sa-otwarte" faq={faq} pillar={{ url: '/zakaz-handlu-w-niedziele', text: 'zakaz handlu w niedziele i święta: przepisy i wyjątki' }}>
   <p class="lead">
-    <strong>Nie. Czy 6 stycznia sklepy są otwarte? Nie.</strong> Trzech Króli to dzień ustawowo wolny od pracy,
+    <strong>Czy 6 stycznia sklepy są otwarte? Nie.</strong> Trzech Króli to dzień ustawowo wolny od pracy,
     więc zakaz handlu obowiązuje przez cały dzień, tak samo jak w niedzielę niehandlową. W {main.yr} roku
     {' '}<strong>6 stycznia</strong> wypada {IN_DAY[main.kings.wd]}.
     Duże sieci są zamknięte. Na zakupy idź {formatPL(shop.date)}.
@@ -66,7 +66,7 @@ const decLeft = tradingSundays(yNow).filter((t) => t.date >= today && t.date.sli
   <h2>Jeden dzień przerwy, nie długi weekend</h2>
   <p>
     W {main.yr} roku Nowy Rok wypada {IN_DAY[newYear.wd]} i sklepy są zamknięte.
-    {' '}{formatPL(main.second.date)} to {main.second.name}{main.second.wd === 0 ? ', niedziela niehandlowa, więc duże sklepy nadal stoją' : ', zwykły dzień, więc sklepy są otwarte'}.
+    {' '}{formatPL(main.second.date)} to {main.second.name}{main.second.wd === 0 ? ', niedziela niehandlowa, więc duże sklepy nadal są zamknięte' : ', zwykły dzień, więc sklepy są otwarte'}.
     {' '}{formatPL(jan3.date)} {jan3.wd === 0 ? 'to niedziela i nie jest handlowa' : `to ${jan3.name}, więc sklepy działają`}.
     Potem zostaje zwykły tydzień z jedną przerwą. Czy 6 stycznia sklepy są otwarte? Nie. Zamknięte są tylko tego dnia.
     To nie jest czterodniowa przerwa jak po Wigilii.
@@ -102,7 +102,7 @@ const decLeft = tradingSundays(yNow).filter((t) => t.date >= today && t.date.sli
   <p>
     Cały miesiąc jest na stronie <a href={monthUrl(main.yr, 1)}>niedziela handlowa styczeń {main.yr}</a>, a lista roku
     w zestawieniu <a href={yearOwnerUrl(main.yr)}>niedziele handlowe {main.yr}</a>.
-    Krótko: czy 6 stycznia sklepy są otwarte? Nie. Na zakupy idź {formatPL(shop.date)}, a na niedzielę z otwartymi sklepami poczekaj do {formatPL(main.firstSun.date)}.
+    Czy 6 stycznia sklepy są otwarte? Nie – na zakupy idź {formatPL(shop.date)}, a na niedzielę z otwartymi sklepami poczekaj do {formatPL(main.firstSun.date)}.
   </p>
   {decLeft.length > 0 && (
     <p>

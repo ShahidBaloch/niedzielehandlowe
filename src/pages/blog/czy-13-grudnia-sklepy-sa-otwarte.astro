@@ -26,7 +26,7 @@ const faq = [
 ---
 <BlogPost slug="czy-13-grudnia-sklepy-sa-otwarte" faq={faq} pillar={{ url: monthUrl(main.yr, 12), text: `niedziele handlowe w grudniu ${main.yr}` }}>
   <p class="lead">
-    <strong>{main.open ? 'Tak.' : 'Nie.'} Czy 13 grudnia sklepy są otwarte? {main.open ? 'Tak.' : 'Nie.'}</strong>
+    <strong>Czy 13 grudnia sklepy są otwarte? {main.open ? 'Tak' : 'Nie'}.</strong>
     {main.st.kind === 'trading-sunday' && <> W {main.yr} roku 13 grudnia to niedziela z zakupami przed świętami, więc Biedronka, Lidl, galerie i markety budowlane są otwarte. Świeże jedzenie na stół wigilijny i tak zostaw na dni tuż przed 24 grudnia.</>}
     {main.st.kind === 'weekday' && <> W {main.yr} roku 13 grudnia wypada {IN_DAY[main.wd]}. To zwykły dzień, nie niedziela, więc sklepy działają normalnie.</>}
     {main.st.kind === 'non-trading-sunday' && <> W {main.yr} roku 13 grudnia to niedziela bez zakupów. Duże sklepy są zamknięte.</>}
@@ -83,7 +83,7 @@ const faq = [
     a o pierwszym dniu świąt w tekście <a href="/blog/czy-25-grudnia-sklepy-sa-otwarte">czy 25 grudnia sklepy są otwarte</a>.
   </p>
   <p>
-    Krótko: czy 13 grudnia sklepy są otwarte? {main.open ? 'Tak.' : 'Nie.'} Prezenty i zapasy możesz kupić tego dnia,
-    a rzeczy świeże bliżej 24 grudnia. Cały rok jest w zestawieniu <a href={yearOwnerUrl(main.yr)}>niedziele handlowe {main.yr}</a>.
+    Czy 13 grudnia sklepy są otwarte? {main.open ? 'Tak' : 'Nie'} – prezenty i zapasy możesz kupić tego dnia,
+    a rzeczy świeże zostaw bliżej 24 grudnia. Cały rok masz w zestawieniu <a href={yearOwnerUrl(main.yr)}>niedziele handlowe {main.yr}</a>.
   </p>
 </BlogPost>
