@@ -27,13 +27,17 @@ const isCurrent = year === siteYear(today);
 // Next date in the title: "niedziele handlowe {year}" sits around position 10 with impressions and no clicks.
 const near = upcoming ?? nxt;
 const nearLabel = formatPL(near.date, !near.date.startsWith(String(year)));
+// The full date list lives on the page, not in the snippet: listing all dates in the meta description answered the
+// query in the SERP (2,448 impressions, 1 click). Title/description now promise what a snippet can't give (.ics, graphic).
 const title = isCurrent
   ? `Niedziele handlowe ${year} – ${list.length} dat, najbliższa ${nearLabel}`
-  : `Niedziele handlowe ${year} – wszystkie ${list.length} dat i lista świąt`;
+  : `Niedziele handlowe ${year} – ${list.length} dat + kalendarz .ics`;
 const h1 = isCurrent ? `Niedziele handlowe ${year} – kiedy sklepy są otwarte?` : `Niedziele handlowe ${year} – lista wszystkich terminów`;
 const description = isCurrent
-  ? `Niedziele handlowe ${year}: ${fmtList}. Kalendarz i święta.`
-  : `Niedziele handlowe ${year}: ${fmtList}. Pełna lista z kalendarzem.`;
+  ? `Niedziele handlowe ${year}: ${list.length} terminów, najbliższa ${nearLabel}. Dodaj wszystkie do kalendarza (.ics), pobierz grafikę i sprawdź sklepy.`
+  : past
+    ? `Niedziele handlowe ${year}: ${list.length} terminów, od ${formatPL(list[0].date, false)} do ${formatPL(list[list.length - 1].date, false)}. Pełna lista z kalendarzem miesięcy i grafiką do pobrania.`
+    : `Niedziele handlowe ${year}: ${list.length} terminów, pierwsza ${formatPL(list[0].date, false)}. Dodaj wszystkie do kalendarza (.ics), pobierz grafikę i sprawdź sklepy.`;
 
 const faq = [
   { q: `Kiedy są niedziele handlowe w ${year} roku?`, a: `Sklepy są otwarte w niedziele: ${fmtList}.` },

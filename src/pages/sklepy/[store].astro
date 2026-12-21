@@ -27,7 +27,8 @@ const title = s.slug === 'lotto' ? 'Czy kolektury Lotto są czynne w niedzielę?
     ? 'Czy IKEA jest otwarta w niedzielę? Tylko handlowa'
     // No year here: "niedziela handlowa 2026" belongs to the year page (avoid cannibalization).
     // Answer + hours: those are the queries already on page 1 (Sinsay, Action, Rossmann, Pepco…).
-    : `${kw} – otwarte w handlową, godziny`;
+    // Plural "sklepy" keeps it grammatical for every chain without per-store gender; longest (Bricomarche) = 64 chars.
+    : `${kw} – czy sklepy są otwarte? Godziny`;
 let sun = today; while (weekday(sun) !== 0) sun = addDays(sun, 1);
 const sunTrading = isTradingSunday(sun);
 const sunHol = holidayOn(sun);
@@ -49,8 +50,10 @@ const faq = [
 ---
 <Base
   title={title}
-  description={`${kw}: otwarte w niedzielę handlową, zwykle krócej niż w tygodniu. W niehandlową – ${nonTradingBit}. Sprawdź, czy godziny się zgadzają.`}
-  liveDesc={`${kw}: otwarte w niedzielę handlową, zwykle krócej. W niehandlową – ${nonTradingBit}. Najbliższa: {next}.`}
+  description={s.sundayHours
+    ? `${question ? `${question} W` : `${kw}: w`} handlową niedzielę zwykle ${s.sundayHours.short}. W niehandlową – ${nonTradingBit}. Daty i najbliższa niedziela.`
+    : `${question ? `${question} W` : `${kw}: w`} handlową niedzielę otwarte, zwykle krócej niż w tygodniu. W niehandlową – ${nonTradingBit}. Daty i najbliższa niedziela.`}
+  liveDesc={`${question ? `${question} W` : `${kw}: w`} handlową niedzielę ${s.sundayHours ? `zwykle ${s.sundayHours.short}` : 'otwarte, zwykle krócej'}. W niehandlową – ${nonTradingBit}. Najbliższa: {next}.`}
   crumbs={[{ name: 'Sklepy otwarte w niedzielę', url: '/sklepy-otwarte-w-niedziele' }, { name: s.name, url: `/sklepy/${s.slug}` }]}
   faq={faq}
 >
@@ -98,6 +101,12 @@ const faq = [
   <UpcomingSundays count={6} from={today} />
 
   <h2>Godziny otwarcia w niedzielę</h2>
+  {s.sundayHours && (
+    <p class="note">
+      <strong>Typowe godziny w handlową niedzielę:</strong> {s.sundayHours.detail}
+      <span class="small muted"> (sprawdzono {formatPL(s.sundayHours.checked)}; pojedyncze sklepy mogą mieć inne godziny)</span>
+    </p>
+  )}
   <p>
     {s.openNonTrading === 'nie'
       ? `W dzień z zakazem handlu ${pl} są zamknięte, więc „do której” ma sens tylko wtedy, gdy niedziela jest handlowa. Tego dnia nie ma jednej godziny dla całej sieci: zwykle jest krócej niż w tygodniu, od rana do wczesnego wieczora.`

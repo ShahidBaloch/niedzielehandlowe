@@ -15,6 +15,12 @@ export interface Store {
   pluralGen?: string;
   /** Replaces the generic tips from storeTips() when they do not fit (e.g. Lotto is not a shop). */
   tips?: string[];
+  /**
+   * Typical trading-Sunday hours, ONLY from the chain's own store finder / official announcement (never guessed).
+   * short: fits the meta description (e.g. 'w godz. 10:00–20:00'); detail: shown on the page; checked: ISO date.
+   * Unset = the page keeps the generic "check the store finder" text.
+   */
+  sundayHours?: { short: string; detail: string; checked: string };
   /** Extra page-specific Q&A (real facts only). */
   faqExtra?: { q: string; a: string }[];
 }
