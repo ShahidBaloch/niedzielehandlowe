@@ -8,6 +8,7 @@ import {
   todayInPoland, nextTradingSunday, formatPL, formatLongPL, daysBetween, siteYear, yearUrl, monthUrl, hasYear,
   isTradingSunday, holidayOn, holidays, shortDays, addDays, weekday, tradingSundays, inMonthPL, iso, type ISODate,
 } from '../lib/trading';
+import { shopsOn, shopsCardHtml } from '../lib/today';
 
 declare global { interface Window { __NH_TODAY__?: string } }
 
@@ -203,6 +204,12 @@ export function render(today: ISODate) {
       + `<div class="verdict"><span aria-hidden="true">${t ? '✓' : '✕'}</span>${t ? 'TAK' : 'NIE'}</div>`
       + `<p class="detail">${esc(detail)}</p>`
       + (t ? '' : `<p class="next">Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa">${formatLongPL(nxt.date)}</a></p>`);
+  });
+
+  // ---- /jakie-sklepy-sa-otwarte-dzisiaj: today's card (same builder as the build) ------------------------------------
+  all('[data-live="today-shops"]').forEach((card) => {
+    card.className = `answer ${shopsOn(today).cls}`;
+    card.innerHTML = shopsCardHtml(today);
   });
 
   // ---- title / meta description templates (pages whose snippet names the next date) -----------------------------

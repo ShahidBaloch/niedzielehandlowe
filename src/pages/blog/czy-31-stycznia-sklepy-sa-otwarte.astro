@@ -1,0 +1,118 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { iso, weekday, WEEKDAYS, formatPL, formatLongPL, todayInPoland, tradingSundays, sundaysOfMonth, hasYear, monthUrl, yearOwnerUrl } from '../../lib/trading';
+
+// The post follows the calendar: until 31 January it is about this year, afterwards about next year.
+// 31 January 2027 is the last Sunday of January, the first trading Sunday of the year. In 2028 it is a Monday.
+const today = todayInPoland();
+const yNow = Number(today.slice(0, 4));
+const y = today <= iso(yNow, 1, 31) ? yNow : hasYear(yNow + 1) ? yNow + 1 : yNow;
+const d31 = iso(y, 1, 31);
+const wd = weekday(d31);
+const IN_DAY = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const list = tradingSundays(y);
+const janSun = list[0];
+const trading = janSun.date === d31;
+const second = list[1];
+const secondWhy = second.reason.replace(/\s*\((.*)\)/, ' – $1');
+const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
+const sundays = sundaysOfMonth(y, 1);
+const prevYr = y - 1;
+const prev = y > yNow && hasYear(prevYr) && today > iso(prevYr, 1, 31) && today <= iso(prevYr, 3, 1)
+  ? { yr: prevYr, trading: tradingSundays(prevYr)[0].date === iso(prevYr, 1, 31) } : undefined;
+const CHAINS = [
+  ['biedronka', 'Biedronka'], ['lidl', 'Lidl'], ['kaufland', 'Kaufland'], ['auchan', 'Auchan'], ['rossmann', 'Rossmann'], ['pepco', 'Pepco'],
+] as const;
+
+const title = trading ? `Czy 31 stycznia sklepy są otwarte? Tak, niedziela handlowa` : `Czy 31 stycznia sklepy są otwarte? Tak, to ${WEEKDAYS[wd]}`;
+const h1 = `Czy 31 stycznia sklepy są otwarte w ${y} roku?`;
+const description = trading
+  ? `Czy 31 stycznia sklepy są otwarte? Tak – w ${y} r. to pierwsza niedziela handlowa roku. Sprawdź, które sieci działają i kiedy następna niedziela z zakupami.`
+  : `Czy 31 stycznia sklepy są otwarte? Tak – w ${y} r. to ${WEEKDAYS[wd]}, zwykły dzień. Niedziela handlowa w styczniu ${y} wypada ${formatPL(janSun.date, false)}.`;
+
+const faq = [
+  { q: `Czy 31 stycznia ${y} to niedziela handlowa?`, a: trading
+    ? `Tak. ${cap(formatLongPL(d31))} to ostatnia niedziela stycznia, a ustawa pozwala wtedy otworzyć sklepy. To pierwsza niedziela handlowa w ${y} roku.`
+    : `Nie, bo 31 stycznia ${y} to ${WEEKDAYS[wd]}. Sklepy pracują normalnie. Niedziela handlowa w styczniu ${y} to ${formatLongPL(janSun.date)}.` },
+  { q: 'Dlaczego ostatnia niedziela stycznia jest handlowa?', a: 'Tak stanowi ustawa o ograniczeniu handlu w niedziele. Ten termin przypada w czasie zimowych wyprzedaży, gdy wiele osób robi większe zakupy.' },
+  { q: `Kiedy następna niedziela handlowa po styczniu ${y}?`, a: `${cap(formatLongPL(second.date))} (${secondWhy}). W lutym niedziel handlowych nie ma.` },
+  { q: 'Do której sklepy są otwarte w niedzielę handlową?', a: 'Godziny ustala każda sieć. Zwykle sklepy pracują krócej niż w dni robocze, więc godziny konkretnego sklepu najlepiej sprawdzić w wyszukiwarce sklepów na stronie sieci.' },
+];
+---
+<BlogPost slug="czy-31-stycznia-sklepy-sa-otwarte" h1={h1} title={title} description={description} faq={faq} pillar={{ url: monthUrl(y, 1), text: `niedziela handlowa styczeń ${y}` }}>
+  {prev && (
+    <p class="note">
+      31 stycznia {prev.yr} r. już minął ({prev.trading ? 'niedziela handlowa – sklepy były otwarte' : 'zwykły dzień – sklepy były otwarte'}).
+      Poniżej odpowiedź na {y} rok. Najbliższe niedzielne zakupy sprawdzisz na stronie <a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+    </p>
+  )}
+  <p class="lead">
+    {trading ? (
+      <><strong>Czy 31 stycznia sklepy są otwarte? Tak.</strong> W {y} roku 31 stycznia to niedziela handlowa, pierwsza w tym roku.
+      Otwarte są Biedronka, Lidl, Kaufland, drogerie i galerie handlowe. Większość sklepów pracuje krócej niż w tygodniu.</>
+    ) : (
+      <><strong>Czy 31 stycznia sklepy są otwarte? Tak.</strong> W {y} roku 31 stycznia wypada {IN_DAY[wd]}, więc to zwykły dzień handlu.
+      Niedziela handlowa w styczniu {y} to <strong>{formatLongPL(janSun.date)}</strong>.</>
+    )}
+  </p>
+
+  <h2>Niedziela handlowa 31 stycznia {y}{trading ? '' : '?'}</h2>
+  <p>
+    Ustawa o ograniczeniu handlu w niedziele pozwala otworzyć sklepy w ostatnią niedzielę stycznia. Ten termin przypada w czasie zimowych wyprzedaży.
+    {trading
+      ? <> W {y} roku ostatnia niedziela stycznia to właśnie 31 stycznia. Wcześniej, od Nowego Roku, każda niedziela jest niehandlowa.</>
+      : <> W {y} roku 31 stycznia nie jest niedzielą, więc niedziela handlowa wypada wcześniej: {formatLongPL(janSun.date)}.</>}
+    {' '}Zasady opisujemy w tekście <a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele</a>, a oficjalne wyjaśnienia publikuje
+    {' '}<a href="https://www.gov.pl/web/rodzina/zakaz-handlu-w-niedziele" rel="noopener">Ministerstwo Rodziny, Pracy i Polityki Społecznej</a>.
+  </p>
+
+  <h2>Niedziele w styczniu {y}</h2>
+  <table class="tbl">
+    <caption class="sr">Wszystkie niedziele stycznia {y}: data i czy sklepy są otwarte</caption>
+    <thead><tr><th scope="col">Niedziela</th><th scope="col">Rodzaj</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      {sundays.map((s) => (
+        <tr><th scope="row">{formatLongPL(s.date)}</th><td>{s.trading ? 'niedziela handlowa' : s.reason.startsWith('niedziela niehandlowa') ? 'niedziela niehandlowa' : s.reason}</td><td>{s.trading ? <span class="tag yes">otwarte</span> : <span class="tag no">zamknięte</span>}</td></tr>
+      ))}
+    </tbody>
+  </table>
+  <p>
+    Cały miesiąc z kalendarzem jest na stronie <a href={monthUrl(y, 1)}>niedziela handlowa styczeń {y}</a>.
+  </p>
+
+  <h2>Które sklepy są otwarte {trading ? 'w niedzielę 31 stycznia' : `w niedzielę ${formatPL(janSun.date, false)}`}?</h2>
+  <p>
+    W niedzielę handlową mogą działać wszystkie sklepy: dyskonty, hipermarkety, drogerie, sklepy z odzieżą, markety budowlane i galerie handlowe.
+    Decyzję o otwarciu podejmuje sieć, a w praktyce otwiera się zdecydowana większość. Pytając, czy 31 stycznia sklepy są otwarte, zwykle myślimy o konkretnej sieci. Godziny i uwagi dla popularnych sieci znajdziesz tutaj:
+  </p>
+  <ul>
+    {CHAINS.map(([slug, name]) => <li><a href={`/sklepy/${slug}`}>{name} w niedzielę</a></li>)}
+  </ul>
+  <p>
+    Zestawienie wszystkich sieci, także tych otwartych w zwykłe niedziele, jest na stronie <a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
+  </p>
+
+  <h2>Do której sklepy są otwarte?</h2>
+  <p>
+    Ustawa nie określa godzin w niedzielę handlową. Każda sieć ustala je sama, a często też każdy sklep osobno. Zwykle sklepy otwierają się później
+    i zamykają wcześniej niż w dni robocze. Przed wyjściem sprawdź godziny swojego sklepu w wyszukiwarce placówek na stronie sieci.
+    W galeriach handlowych godziny podaje galeria, ale pojedyncze sklepy mogą pracować krócej.
+  </p>
+
+  <h2>Kiedy następna niedziela handlowa?</h2>
+  <p>
+    Po styczniu na kolejną niedzielę z zakupami trzeba poczekać. W {y} roku to <strong>{formatLongPL(second.date)}</strong> ({secondWhy}).
+    W lutym nie ma żadnej niedzieli handlowej. Pełna lista dat jest w zestawieniu <a href={yearOwnerUrl(y)}>niedziele handlowe {y}</a>,
+    a najbliższy termin zawsze pokazujemy na stronie <a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+  </p>
+  <p>
+    Na początku stycznia sklepy są zamknięte także w Nowy Rok i w święto Trzech Króli. Zobacz,
+    {' '}<a href="/blog/czy-6-stycznia-sklepy-sa-otwarte">czy 6 stycznia sklepy są otwarte</a> i
+    {' '}<a href="/blog/czy-3-stycznia-sklepy-sa-otwarte">czy 3 stycznia sklepy są otwarte</a>.
+  </p>
+  <p>
+    Krótko mówiąc: czy 31 stycznia sklepy są otwarte? Tak. {trading
+      ? <>W {y} roku to niedziela handlowa i duże sieci działają, zwykle w krótszych godzinach.</>
+      : <>W {y} roku to {WEEKDAYS[wd]} i sklepy pracują normalnie. Niedzielne zakupy zrobisz {formatPL(janSun.date, false)}.</>}
+  </p>
+</BlogPost>

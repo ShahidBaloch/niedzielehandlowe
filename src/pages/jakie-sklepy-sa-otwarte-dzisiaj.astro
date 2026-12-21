@@ -1,0 +1,83 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../lib/seo';
+import UpcomingSundays from '../components/UpcomingSundays.astro';
+import Faq from '../components/Faq.astro';
+import { shopsOn, shopsCardHtml } from '../lib/today';
+import { todayInPoland, nextTradingSunday, formatPL, formatLongPL, holidays, shortDays } from '../lib/trading';
+
+const today = todayInPoland();
+const year = Number(today.slice(0, 4));
+const now = shopsOn(today);
+const nxt = nextTradingSunday(today);
+const upcomingDays = [...holidays(year), ...holidays(year + 1), ...shortDays(year), ...shortDays(year + 1)]
+  .filter((h) => h.date > today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+const faq = [
+  { q: 'Jakie sklepy są otwarte dzisiaj?', live: true, a: 'To zależy od dnia. W dzień roboczy i w niedzielę handlową otwarte są wszystkie sklepy. W niedzielę niehandlową i w święto duże sieci są zamknięte, a działają głównie stacje paliw, apteki i sklepy prowadzone przez właściciela, np. większość Żabek. Odpowiedź na dziś jest na górze strony.' },
+  { q: 'Czy dziś Biedronka i Lidl są otwarte?', a: 'Tak, jeśli dziś jest dzień roboczy albo niedziela handlowa. W niedzielę niehandlową i w święto Biedronka, Lidl i inne duże sieci są zamknięte.' },
+  { q: 'Czy Żabka jest dziś otwarta?', a: 'W dni robocze tak. W niedzielę niehandlową większość Żabek też działa, bo za ladą stoi franczyzobiorca. W święta część sklepów jest zamknięta, więc warto sprawdzić konkretny sklep. <a href="/sklepy/zabka">Więcej o Żabce w niedzielę</a>.' },
+  { q: 'Gdzie zrobić zakupy, gdy sklepy są zamknięte?', a: 'Na stacji paliw, w sklepie na dworcu lub lotnisku i w sklepie, w którym sprzedaje sam właściciel. Leki kupisz w aptece dyżurnej. Zamówienie przez internet złożysz o każdej porze.' },
+];
+---
+<Base
+  daily
+  title="Jakie sklepy są otwarte dzisiaj? Sprawdź na żywo"
+  description="Jakie sklepy są otwarte dzisiaj? Odpowiedź na żywo dla Biedronki, Lidla, galerii, Żabki, stacji paliw i aptek – w dzień roboczy, w niedzielę i w święto."
+  crumbs={[{ name: 'Jakie sklepy są otwarte dzisiaj?', url: '/jakie-sklepy-sa-otwarte-dzisiaj' }]}
+  faq={faq}
+>
+  <h1>Jakie sklepy są otwarte dzisiaj?</h1>
+  <div class={`answer ${now.cls}`} data-live="today-shops" set:html={shopsCardHtml(today)} />
+  <p class="small muted updated">Dane aktualne na dzień <time data-live="today" datetime={SITE.buildDate}>{formatPL(SITE.buildDate)}</time> – odpowiedź odświeża się o północy czasu polskiego.</p>
+
+  <p class="lead">
+    Jakie sklepy są otwarte dzisiaj, zależy od rodzaju dnia. W <strong>dzień roboczy</strong> i w <strong>niedzielę handlową</strong> działają wszystkie sklepy.
+    W <strong>niedzielę niehandlową</strong> i w <strong>święto</strong> duże sieci są zamknięte. Otwarte zostają stacje paliw, apteki i sklepy prowadzone przez właściciela.
+  </p>
+
+  <h2>Jakie sklepy są otwarte dzisiaj w niedzielę niehandlową?</h2>
+  <p>
+    Zakaz handlu dotyczy sklepów, w których sprzedają zatrudnieni pracownicy. Ustawa przewiduje jednak wyjątki. W niedzielę bez handlu zakupy zrobisz:
+  </p>
+  <ul>
+    <li>w większości sklepów <a href="/sklepy/zabka">Żabka</a> i w sklepach osiedlowych, gdzie za ladą stoi właściciel,</li>
+    <li>na stacjach paliw, gdzie jest pieczywo, nabiał i napoje,</li>
+    <li>w aptekach, piekarniach, cukierniach i kwiaciarniach,</li>
+    <li>w sklepach na dworcach i lotniskach.</li>
+  </ul>
+  <p>
+    Biedronka, Lidl, Kaufland, Rossmann i sklepy w galeriach są wtedy zamknięte. Pełną tabelę sieci znajdziesz na stronie
+    {' '}<a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>, a zasady w tekście <a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele</a>.
+    Oficjalne wyjaśnienia publikuje <a href="https://www.gov.pl/web/rodzina/zakaz-handlu-w-niedziele" rel="noopener">Ministerstwo Rodziny, Pracy i Polityki Społecznej</a>.
+  </p>
+
+  <h2>Dziś święto – co jest otwarte?</h2>
+  <p>
+    W święto ustawowo wolne od pracy obowiązuje ten sam zakaz co w niedzielę niehandlową, nawet w środku tygodnia. W praktyce w święta pracuje mniej
+    małych sklepów, bo właściciele też mają wolne. Najpewniej zakupy zrobisz na stacji paliw, a leki kupisz w aptece dyżurnej.
+    Najbliższe dni z zakazem handlu:
+  </p>
+  <ul data-live="closed-days" data-count="5">
+    {upcomingDays.map((h) => <li><strong>{formatLongPL(h.date)}</strong> – {h.name}</li>)}
+  </ul>
+  <p>Wszystkie święta są w tekście <a href="/blog/dni-wolne-od-handlu">dni wolne od handlu</a>.</p>
+
+  <h2>Do której są dziś otwarte sklepy?</h2>
+  <p>
+    Godziny ustala każda sieć, a często każdy sklep osobno. W niedzielę handlową sklepy zwykle pracują krócej niż w tygodniu. Przed świętami sieci
+    często wydłużają godziny. W Wielką Sobotę duże sklepy muszą zamknąć się najpóźniej o 14:00. Godziny konkretnego sklepu sprawdzisz w wyszukiwarce placówek
+    na stronie sieci. Uwagi o popularnych sieciach są na stronach: <a href="/sklepy/biedronka">Biedronka</a>, <a href="/sklepy/lidl">Lidl</a>,
+    {' '}<a href="/sklepy/kaufland">Kaufland</a> i <a href="/sklepy/rossmann">Rossmann</a>.
+  </p>
+
+  <h2>Kiedy następne niedzielne zakupy?</h2>
+  <p>
+    Najbliższa niedziela handlowa to <strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong>. Kolejne niedziele i ich status:
+  </p>
+  <UpcomingSundays count={4} from={today} />
+  <p>
+    Zakupy na jutro? Sprawdź, <a href="/czy-jutro-jest-niedziela-handlowa">czy jutro jest niedziela handlowa</a>. Datę najbliższej niedzieli z otwartymi sklepami
+    zawsze znajdziesz na stronie <a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+  </p>
+  <Faq items={faq} />
+</Base>

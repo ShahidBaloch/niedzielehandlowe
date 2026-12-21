@@ -20,7 +20,8 @@ def keyword(url):
     fixed = {'/': 'niedziela handlowa', '/najblizsza-niedziela-handlowa': 'kiedy jest niedziela handlowa',
              '/sklepy/zabka': 'czy żabka jest otwarta w niedzielę', '/sklepy/ikea': 'czy ikea jest otwarta w niedzielę', '/sklepy/lotto': 'czy kolektury lotto są czynne w niedzielę',
              '/czy-jutro-jest-niedziela-handlowa': 'czy jutro jest niedziela handlowa', '/sklepy-otwarte-w-niedziele': 'sklepy otwarte w niedzielę',
-             '/zakaz-handlu-w-niedziele': 'zakaz handlu w niedziele', '/kalendarz': 'kalendarz niedziel handlowych'}
+             '/zakaz-handlu-w-niedziele': 'zakaz handlu w niedziele', '/kalendarz': 'kalendarz niedziel handlowych',
+             '/jakie-sklepy-sa-otwarte-dzisiaj': 'jakie sklepy są otwarte dzisiaj'}
     if url in fixed: return fixed[url]
     if url in POSTS: return POSTS[url]
     m = re.match(r'^/niedziele-handlowe-(\d{4})$', url)

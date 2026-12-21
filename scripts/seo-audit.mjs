@@ -30,6 +30,7 @@ function primaryKeyword(url) {
     '/sklepy-otwarte-w-niedziele': 'sklepy otwarte w niedzielę',
     '/zakaz-handlu-w-niedziele': 'zakaz handlu w niedziele',
     '/kalendarz': 'kalendarz niedziel handlowych',
+    '/jakie-sklepy-sa-otwarte-dzisiaj': 'jakie sklepy są otwarte dzisiaj',
   };
   if (fixed[url]) return fixed[url];
   const post = POSTS.find((p) => url === `/blog/${p.slug}`);

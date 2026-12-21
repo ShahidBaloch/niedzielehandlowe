@@ -1,0 +1,151 @@
+---
+import BlogPost from '../../layouts/BlogPost.astro';
+import { iso, weekday, WEEKDAYS, addDays, formatPL, formatLongPL, todayInPoland, tradingSundays, hasYear, monthUrl, yearOwnerUrl, dayStatus, type ISODate } from '../../lib/trading';
+
+// The post follows the calendar: until 3 January it is about this year, afterwards about next year.
+// 3 January 2027 is a Sunday without trading (two days after New Year); in 2028 it is a Monday.
+const today = todayInPoland();
+const yNow = Number(today.slice(0, 4));
+const y = today <= iso(yNow, 1, 3) ? yNow : hasYear(yNow + 1) ? yNow + 1 : yNow;
+const d3 = iso(y, 1, 3);
+const wd = weekday(d3);
+const st = dayStatus(d3);
+const closed = st.kind === 'non-trading-sunday' || st.kind === 'holiday';
+const IN_DAY = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const isOpen = (d: ISODate) => ['weekday', 'trading-sunday', 'short-day'].includes(dayStatus(d).kind);
+const label = (d: ISODate) => {
+  const s = dayStatus(d);
+  if (s.kind === 'holiday') return s.name;
+  if (s.kind === 'non-trading-sunday') return 'niedziela niehandlowa';
+  if (s.kind === 'trading-sunday') return 'niedziela handlowa';
+  return d.slice(5) === '12-31' ? 'Sylwester, zwykle krócej' : 'zwykły dzień';
+};
+// 31 December of the year before up to Three Kings: the stretch people plan their shopping around.
+const days: ISODate[] = [];
+for (let d = iso(y - 1, 12, 31); d <= iso(y, 1, 6); d = addDays(d, 1)) days.push(d);
+// Last open day before 3 January (2 January is a Saturday in 2027) and the first open day after it.
+let before = addDays(d3, -1);
+while (!isOpen(before)) before = addDays(before, -1);
+let after = addDays(d3, 1);
+while (!isOpen(after)) after = addDays(after, 1);
+let firstAfterNY = iso(y, 1, 2);
+while (!isOpen(firstAfterNY)) firstAfterNY = addDays(firstAfterNY, 1);
+const firstSun = tradingSundays(y)[0];
+const kingsWd = weekday(iso(y, 1, 6));
+// Shown only in the month after last year's date, for visitors who arrive late.
+const prevYr = y - 1;
+const prev = y > yNow && hasYear(prevYr) && today > iso(prevYr, 1, 3) && today <= iso(prevYr, 2, 3)
+  ? { yr: prevYr, closed: ['non-trading-sunday', 'holiday'].includes(dayStatus(iso(prevYr, 1, 3)).kind) } : undefined;
+
+const title = closed ? `Czy 3 stycznia sklepy są otwarte? Nie, zakaz handlu ${y}` : `Czy 3 stycznia sklepy są otwarte? Tak, to ${WEEKDAYS[wd]}`;
+const h1 = `Czy 3 stycznia sklepy są otwarte w ${y} roku?`;
+const description = closed
+  ? `Czy 3 stycznia sklepy są otwarte? Nie – w ${y} r. to niedziela niehandlowa. Zakupy zrób ${formatPL(before, false)}, a pierwsza niedziela handlowa to ${formatPL(firstSun.date, false)}.`
+  : `Czy 3 stycznia sklepy są otwarte? Tak – w ${y} r. to ${WEEKDAYS[wd]} i sklepy działają normalnie. Zamknięte są 1 i 6 stycznia. Sprawdź cały początek roku.`;
+
+const faq = [
+  { q: `Czy 3 stycznia ${y} to niedziela handlowa?`, a: wd === 0
+    ? `Nie. 3 stycznia ${y} to niedziela, ale nie ma jej w kalendarzu niedziel handlowych. Pierwsza niedziela z zakupami w ${y} roku to ${formatLongPL(firstSun.date)}.`
+    : `3 stycznia ${y} to ${WEEKDAYS[wd]}, a nie niedziela. Sklepy pracują tego dnia normalnie.` },
+  { q: `Kiedy zrobić zakupy po Nowym Roku ${y}?`, a: `Nowy Rok (${formatLongPL(iso(y, 1, 1))}) to dzień wolny i sklepy są zamknięte. Pierwszy dzień zakupów po nim to ${formatLongPL(firstAfterNY)}.` },
+  { q: `Co jest otwarte 3 stycznia ${y}?`, a: closed
+    ? 'Stacje paliw, apteki, sklepy na dworcach i lotniskach oraz małe sklepy, w których sprzedaje sam właściciel. Duże sieci są zamknięte.'
+    : 'Wszystkie sklepy, w tym duże sieci i galerie handlowe. To zwykły dzień handlu.' },
+  { q: 'Kiedy pierwsza niedziela handlowa w styczniu?', a: `W ${y} roku to ${formatLongPL(firstSun.date)} (${firstSun.reason}). Wcześniejsze niedziele stycznia są niehandlowe.` },
+];
+---
+<BlogPost slug="czy-3-stycznia-sklepy-sa-otwarte" h1={h1} title={title} description={description} faq={faq} pillar={{ url: monthUrl(y, 1), text: `niedziela handlowa styczeń ${y}` }}>
+  {prev && (
+    <p class="note">
+      3 stycznia {prev.yr} r. już minął ({prev.closed ? 'duże sklepy były zamknięte' : 'sklepy były otwarte'}).
+      Poniżej odpowiedź na {y} rok. Najbliższe niedzielne zakupy sprawdzisz na stronie <a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+    </p>
+  )}
+  <p class="lead">
+    {closed ? (
+      <><strong>Czy 3 stycznia sklepy są otwarte? Nie.</strong> W {y} roku 3 stycznia wypada {IN_DAY[wd]} i jest to niedziela niehandlowa.
+      Duże sklepy są zamknięte. Zakupy zrobisz {IN_DAY[weekday(before)]}, <strong>{formatPL(before)}</strong>, albo {IN_DAY[weekday(after)]}, {formatPL(after)}.</>
+    ) : (
+      <><strong>Czy 3 stycznia sklepy są otwarte? Tak.</strong> W {y} roku 3 stycznia wypada {IN_DAY[wd]}, więc sklepy pracują normalnie.
+      Zamknięte są tylko w Nowy Rok i w święto Trzech Króli, 6 stycznia.</>
+    )}
+  </p>
+
+  <h2>Początek {y} roku dzień po dniu</h2>
+  <p>
+    Po Sylwestrze dni wolne i dni handlowe przeplatają się. Zamknięte są święta i zwykłe niedziele. W pozostałe dni sklepy działają normalnie.
+    Tabela pokazuje, czy 3 stycznia sklepy są otwarte i jak wyglądają dni obok.
+  </p>
+  <table class="tbl">
+    <caption class="sr">Od 31 grudnia {y - 1} do 6 stycznia {y}: data, rodzaj dnia i status sklepów</caption>
+    <thead><tr><th scope="col">Data</th><th scope="col">Co to za dzień</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      {days.map((d) => (
+        <tr><th scope="row">{formatLongPL(d)}</th><td>{label(d)}</td><td>{isOpen(d) ? <span class="tag yes">otwarte</span> : <span class="tag no">zamknięte</span>}</td></tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>Czy 3 stycznia {y} to niedziela handlowa?</h2>
+  <p>
+    {wd === 0
+      ? <>Nie. 3 stycznia {y} to niedziela, ale nie ma jej na liście niedziel handlowych. Ustawa pozwala na zakupy tylko w ostatnią niedzielę stycznia.
+        W {y} roku jest to <strong>{formatLongPL(firstSun.date)}</strong>. Każda wcześniejsza niedziela stycznia jest niehandlowa.</>
+      : <>Nie, bo 3 stycznia {y} to {WEEKDAYS[wd]}, a nie niedziela. Zakaz handlu go nie dotyczy. W styczniu ustawa pozwala na zakupy tylko w ostatnią niedzielę miesiąca.
+        W {y} roku jest to <strong>{formatLongPL(firstSun.date)}</strong>.</>}
+    {' '}Pełne zasady opisujemy w tekście <a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele</a>, a oficjalne wyjaśnienia publikuje
+    {' '}<a href="https://www.gov.pl/web/rodzina/zakaz-handlu-w-niedziele" rel="noopener">Ministerstwo Rodziny, Pracy i Polityki Społecznej</a>.
+  </p>
+
+  {closed ? (
+    <>
+      <h2>Co jest otwarte 3 stycznia?</h2>
+      <p>
+        Zakaz dotyczy sklepów, w których sprzedają zatrudnieni pracownicy. W niedzielę 3 stycznia otwarte mogą być tylko miejsca objęte wyjątkami.
+      </p>
+      <ul>
+        <li>stacje paliw, gdzie kupisz pieczywo, napoje i drobne zakupy,</li>
+        <li>apteki, w tym apteki dyżurne,</li>
+        <li>sklepy na dworcach i lotniskach,</li>
+        <li>małe sklepy, w których za ladą stoi sam właściciel, także część sklepów franczyzowych.</li>
+      </ul>
+      <p>
+        Biedronka, Lidl, Kaufland i galerie handlowe są zamknięte. Sieci, które mają punkty czynne w niedzielę niehandlową, zebraliśmy na stronie
+        {' '}<a href="/sklepy-otwarte-w-niedziele">sklepy otwarte w niedzielę</a>.
+      </p>
+    </>
+  ) : (
+    <>
+      <h2>Zakupy 3 stycznia</h2>
+      <p>
+        W {y} roku 3 stycznia to zwykły dzień roboczy. Duże sieci, dyskonty i galerie handlowe są otwarte w swoich zwykłych godzinach.
+        Ustawa nie ogranicza godzin pracy sklepów w dni powszednie, więc ustala je każda sieć.
+      </p>
+    </>
+  )}
+
+  <h2>Jak zaplanować zakupy po Nowym Roku</h2>
+  <p>
+    Nowy Rok zamyka sklepy na cały dzień. O tym, do której sklepy działają 31 grudnia, piszemy w tekście
+    {' '}<a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a>.
+    {closed
+      ? <> W {y} roku zostaje potem tylko {formatPL(before, false)} ({WEEKDAYS[weekday(before)]}). Następnego dnia jest niedziela bez zakupów. Pieczywo i świeże produkty kup więc {formatPL(before, false)}, najlepiej rano.</>
+      : <> W {y} roku po Nowym Roku sklepy działają normalnie aż do święta Trzech Króli.</>}
+  </p>
+  <p>
+    Kolejna przerwa to <strong>6 stycznia</strong>. W {y} roku Trzech Króli wypada {IN_DAY[kingsWd]} i duże sklepy znów są zamknięte.
+    Szczegóły są w tekście <a href="/blog/czy-6-stycznia-sklepy-sa-otwarte">czy 6 stycznia sklepy są otwarte</a>.
+  </p>
+
+  <h2>Kiedy następna niedziela z zakupami?</h2>
+  <p>
+    Pierwsza niedziela handlowa w {y} roku to <strong>{formatLongPL(firstSun.date)}</strong>. Do tego dnia każda niedziela jest niehandlowa.
+    Cały miesiąc jest na stronie <a href={monthUrl(y, 1)}>niedziela handlowa styczeń {y}</a>, a pełna lista dat w zestawieniu
+    {' '}<a href={yearOwnerUrl(y)}>niedziele handlowe {y}</a>.
+  </p>
+  <p>
+    Krótko mówiąc: czy 3 stycznia sklepy są otwarte? {closed
+      ? <>W {y} roku duże sklepy nie. Zakupy zrób {formatPL(before, false)}, a na niedzielę z otwartymi sklepami poczekaj do {formatPL(firstSun.date, false)}.</>
+      : <>W {y} roku tak, to zwykły dzień. Zamknięte są tylko 1 i 6 stycznia.</>}
+  </p>
+</BlogPost>
