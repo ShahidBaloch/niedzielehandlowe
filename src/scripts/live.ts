@@ -197,8 +197,8 @@ export function render(today: ISODate) {
     const when = sun === today ? 'dziś' : `w niedzielę ${formatPL(sun, false)}`;
     card.className = `answer ${t ? 'yes' : 'no'}`;
     const detail = t
-      ? `Niedziela ${formatPL(sun)} jest handlowa (${t.reason}). Otwarte są wszystkie sieci: Biedronka, Lidl, Kaufland, Auchan, Rossmann, Pepco, Action, Castorama i inne – zwykle krócej niż w tygodniu.`
-      : `Niedziela ${formatPL(sun)} jest niehandlowa${h ? ` (${h.name})` : ''}. Duże sieci są zamknięte. ${h ? 'W święto także wiele mniejszych sklepów nie pracuje – najpewniej zakupy zrobisz na stacji paliw, a leki kupisz w aptece dyżurnej.' : 'Otwarte są głównie Żabki i sklepy prowadzone przez właściciela, stacje paliw, apteki, piekarnie i sklepy na dworcach.'}`;
+      ? `Niedziela ${formatPL(sun)} jest handlowa (${t.reason}). Otwarte są wszystkie sieci, m.in. Biedronka, Lidl, Kaufland, Rossmann i Pepco. Zwykle pracują krócej niż w tygodniu.`
+      : `Niedziela ${formatPL(sun)} jest niehandlowa${h ? ` (${h.name})` : ''}. Duże sieci są zamknięte. ${h ? 'W święto wiele mniejszych sklepów też nie pracuje. Najpewniej zakupy zrobisz na stacji paliw, a leki kupisz w aptece dyżurnej.' : 'Otwarte są głównie Żabki, sklepy prowadzone przez właściciela, stacje paliw i apteki.'}`;
     card.innerHTML = `<p class="q">Czy ${esc(when)} sklepy są otwarte?</p>`
       + `<div class="verdict"><span aria-hidden="true">${t ? '✓' : '✕'}</span>${t ? 'TAK' : 'NIE'}</div>`
       + `<p class="detail">${esc(detail)}</p>`

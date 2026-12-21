@@ -3,10 +3,12 @@ import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
 import UpcomingSundays from '../components/UpcomingSundays.astro';
 import { STORES } from '../lib/stores';
-import { todayInPoland, nextTradingSunday, formatLongPL, formatPL, isTradingSunday, holidayOn, addDays, weekday } from '../lib/trading';
+import { todayInPoland, nextTradingSunday, formatLongPL, formatPL, isTradingSunday, holidayOn, addDays, weekday, tradingSundays, yearUrl } from '../lib/trading';
 
 const today = todayInPoland();
 const nxt = nextTradingSunday(today);
+// Year of the next trading Sunday: the "which Sundays this year" FAQ always points at a year we have dates for.
+const ny = Number(nxt.date.slice(0, 4));
 // The coming Sunday (today when it is Sunday): the answer people want before anything else.
 let sun = today; while (weekday(sun) !== 0) sun = addDays(sun, 1);
 const sunT = isTradingSunday(sun);
@@ -35,15 +37,16 @@ const hoursCell = (s: (typeof STORES)[number]) =>
   : `zwykle krócej niż w tygodniu${s.site ? `; sprawdź sklep na ${s.site}` : ''}`;
 
 const faq = [
-  { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?', a: 'Przede wszystkim sklepy, w których handel prowadzi osobiście właściciel (np. większość sklepów Żabka i wiele małych sklepów osiedlowych), a także stacje paliw, apteki, kwiaciarnie, piekarnie i cukiernie, sklepy na dworcach i lotniskach oraz placówki w hotelach i szpitalach.' },
-  { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny zamknięcia. Duże sieci zwykle pracują w takie niedziele krócej niż w dni robocze – najczęściej od rana do wczesnego wieczora. Dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
-  { q: 'Czy w niedzielę niehandlową można robić zakupy przez internet?', a: 'Tak. Zakaz handlu nie obejmuje sprzedaży internetowej – zamówienie złożysz o każdej porze, choć dostawa zwykle nastąpi w kolejnym dniu roboczym.' },
-  { q: 'Czy galerie handlowe są otwarte w niedzielę niehandlową?', a: 'Galerie są dostępne, ale większość sklepów w środku jest zamknięta. Działać mogą restauracje, kawiarnie, kina, siłownie i punkty usługowe, bo zakaz dotyczy handlu, a nie usług.' },
-  { q: 'Czy sklepy meblowe są otwarte w niedzielę handlową?', a: 'Tak. W niedzielę handlową otwarte są także sklepy meblowe, np. IKEA i JYSK, oraz markety budowlane. W niedzielę niehandlową są zamknięte, ale zamówienie złożysz w ich sklepach internetowych.' },
+  { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?', a: 'Przede wszystkim sklepy, w których za ladą stoi sam właściciel. To większość Żabek i wiele sklepów osiedlowych. Otwarte mogą być też stacje paliw, apteki, piekarnie, cukiernie i kwiaciarnie. Do tego sklepy na dworcach, lotniskach, w szpitalach i hotelach.' },
+  { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny zamknięcia. Duże sieci pracują wtedy zwykle krócej niż w dni robocze, najczęściej od rana do wczesnego wieczora. Dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
+  { q: `Kiedy sklepy są otwarte w niedziele w ${ny} roku?`, a: `W ${ny} roku jest ${tradingSundays(ny).length} niedziel handlowych. Pełną listę dat znajdziesz na stronie <a href="${yearUrl(ny)}">niedziele handlowe ${ny}</a>. Najbliższe zakupy zrobisz ${formatPL(nxt.date)}.` },
+  { q: 'Czy w niedzielę niehandlową można robić zakupy przez internet?', a: 'Tak. Zakaz handlu nie obejmuje sprzedaży przez internet. Zamówienie złożysz o każdej porze, a dostawa przyjdzie zwykle w kolejny dzień roboczy.' },
+  { q: 'Czy galerie handlowe są otwarte w niedzielę niehandlową?', a: 'Galerie są dostępne, ale większość sklepów w środku jest zamknięta. Działają restauracje, kawiarnie, kina, siłownie i punkty usługowe. Zakaz dotyczy bowiem handlu, a nie usług.' },
+  { q: 'Czy sklepy meblowe są otwarte w niedzielę handlową?', a: 'Tak. W niedzielę handlową otwarte są też sklepy meblowe, np. IKEA i JYSK, oraz markety budowlane. W niedzielę niehandlową są zamknięte, ale zamówisz w ich sklepach internetowych.' },
 ];
 ---
 <Base
-  title="Sklepy otwarte w niedzielę – jakie sieci działają i do której?"
+  title="Sklepy otwarte w niedzielę – jakie sieci i do której?"
   description={`Jakie sklepy są otwarte w niedzielę? Tabela ${STORES.length} sieci, m.in. Biedronka, Lidl, Rossmann i Pepco, w niedzielę handlową i niehandlową. Najbliższy termin zakupów.`}
   liveDesc={`Jakie sklepy są otwarte w niedzielę? Tabela ${STORES.length} sieci w niedzielę handlową i niehandlową. Najbliższa handlowa: {next}.`}
   crumbs={[{ name: 'Sklepy otwarte w niedzielę', url: '/sklepy-otwarte-w-niedziele' }]}
@@ -56,14 +59,14 @@ const faq = [
     <div class="verdict"><span aria-hidden="true">{sunT ? '✓' : '✕'}</span>{sunT ? 'TAK' : 'NIE'}</div>
     <p class="detail">
       {sunT
-        ? `Niedziela ${formatPL(sun)} jest handlowa (${sunT.reason}). Otwarte są wszystkie sieci: Biedronka, Lidl, Kaufland, Auchan, Rossmann, Pepco, Action, Castorama i inne – zwykle krócej niż w tygodniu.`
-        : `Niedziela ${formatPL(sun)} jest niehandlowa${sunH ? ` (${sunH.name})` : ''}. Duże sieci są zamknięte. ${sunH ? 'W święto także wiele mniejszych sklepów nie pracuje – najpewniej zakupy zrobisz na stacji paliw, a leki kupisz w aptece dyżurnej.' : 'Otwarte są głównie Żabki i sklepy prowadzone przez właściciela, stacje paliw, apteki, piekarnie i sklepy na dworcach.'}`}
+        ? `Niedziela ${formatPL(sun)} jest handlowa (${sunT.reason}). Otwarte są wszystkie sieci, m.in. Biedronka, Lidl, Kaufland, Rossmann i Pepco. Zwykle pracują krócej niż w tygodniu.`
+        : `Niedziela ${formatPL(sun)} jest niehandlowa${sunH ? ` (${sunH.name})` : ''}. Duże sieci są zamknięte. ${sunH ? 'W święto wiele mniejszych sklepów też nie pracuje. Najpewniej zakupy zrobisz na stacji paliw, a leki kupisz w aptece dyżurnej.' : 'Otwarte są głównie Żabki, sklepy prowadzone przez właściciela, stacje paliw i apteki.'}`}
     </p>
     {!sunT && <p class="next">Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa">{formatLongPL(nxt.date)}</a></p>}
   </div>
 
   <p class="lead">
-    Krótko: w <strong>niedzielę handlową</strong> otwarte są praktycznie wszystkie sklepy, a w <strong>niedzielę niehandlową</strong> tylko placówki
+    Krótko: w <strong>niedzielę handlową</strong> otwarte są praktycznie wszystkie sklepy. W <strong>niedzielę niehandlową</strong> działają tylko placówki
     objęte wyjątkami z ustawy, np. Żabki prowadzone przez franczyzobiorców, stacje paliw i apteki. Poniżej znajdziesz sklepy otwarte w niedzielę sieć po sieci.
   </p>
 
@@ -95,7 +98,7 @@ const faq = [
   <h2>Sklepy otwarte w niedzielę handlową – do której?</h2>
   <p>
     Ustawa nie określa godzin otwarcia, więc każda sieć ustala je sama. W handlowe niedziele duże sklepy zwykle otwierają się
-    później i zamykają wcześniej niż w dni robocze – najczęściej pracują od rana do wczesnego wieczora. Sklepy w galeriach
+    później i zamykają wcześniej niż w dni robocze. Najczęściej pracują od rana do wczesnego wieczora. Sklepy w galeriach
     handlowych działają zazwyczaj w godzinach pracy galerii.
   </p>
   {withHours.length > 0 && (
@@ -120,19 +123,34 @@ const faq = [
   </ul>
   <p>
     Pełną listę wyjątków, zasady dla pracowników i kary opisujemy na stronie <a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele i święta</a>.
-    W święta (np. Boże Narodzenie czy Wielkanoc) zakaz jest szerszy – zamknięta jest też większość sklepów, które działają w zwykłą niedzielę niehandlową.
+    Oficjalne wyjaśnienia przepisów publikuje <a href="https://www.gov.pl/web/rodzina/zakaz-handlu-w-niedziele" rel="noopener">Ministerstwo Rodziny, Pracy i Polityki Społecznej</a>.
+    W święta (np. Boże Narodzenie czy Wielkanoc) obowiązują te same wyjątki. Wiele małych sklepów i tak jest wtedy zamkniętych, bo decyzję podejmuje właściciel.
   </p>
+
+  <h2>Sklepy franczyzowe i osiedlowe w niedzielę niehandlową</h2>
+  <p>
+    Poza Żabką w niedzielę niehandlową mogą działać także inne sklepy prowadzone przez właściciela. Dotyczy to sieci franczyzowych,
+    np. Delikatesy Centrum, Carrefour Express, Lewiatan, ABC czy Groszek. Nie każdy taki sklep jest jednak otwarty.
+    Decyduje właściciel, a warunkiem jest to, że sam stoi za ladą albo pomaga mu rodzina.
+  </p>
+  <p>
+    Niektóre sieci publikują listy takich placówek. Przykładem jest <a href="https://www.delikatesy.pl/sklepywniedziele" rel="noopener">lista sklepów Delikatesy Centrum otwartych w niedziele</a>.
+  </p>
+
+  <h2>Jak znaleźć sklep otwarty w niedzielę w okolicy?</h2>
+  <ol>
+    <li>Najpierw sprawdź, czy niedziela jest handlowa. Jeśli tak, otwarte będą też duże sieci.</li>
+    <li>W Mapach Google wpisz „sklep spożywczy” i włącz filtr <strong>Otwarte teraz</strong>. Godziny dodają same sklepy, więc nie zawsze są aktualne.</li>
+    <li>Sprawdź wyszukiwarkę sklepów sieci. Adresy stron podajemy w tabeli powyżej.</li>
+    <li>Wieczorem najpewniejsze są stacje paliw przy głównych drogach i apteki całodobowe.</li>
+  </ol>
 
   <h2>Galerie handlowe i duże miasta</h2>
   <p>
-    Zasady są takie same w całej Polsce: Warszawa, Kraków, Wrocław, Poznań, Gdańsk czy Łódź nie mają własnych wyjątków. W niedzielę
-    niehandlową galerie handlowe są zwykle dostępne, ale sklepy w środku są zamknięte – działają restauracje, kina i usługi.
-    W dużym mieście łatwiej za to znaleźć otwarty sklep na dworcu, na lotnisku, przy stacji paliw albo całodobową aptekę.
+    Zasady są takie same w całej Polsce. Warszawa, Kraków, Wrocław, Poznań, Łódź, Gdańsk czy Białystok nie mają własnych wyjątków.
+    W niedzielę niehandlową galerie handlowe są zwykle dostępne, ale sklepy w środku są zamknięte. Działają restauracje, kina i usługi.
+    W dużym mieście łatwiej za to znaleźć otwarty sklep na dworcu, na lotnisku albo przy stacji paliw.
   </p>
-
-  <h2>Sprawdź swój sklep</h2>
-  <p>Daty, odpowiedź na najbliższą niedzielę i wskazówki dla konkretnej sieci:</p>
-  <ul class="inline">{STORES.map((x) => <li><a href={`/sklepy/${x.slug}`}>{x.name} w niedzielę</a></li>)}</ul>
 
   <Faq items={faq} />
 </Base>
