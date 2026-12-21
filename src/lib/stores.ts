@@ -33,7 +33,7 @@ const STD_TRADING =
 
 export const STORES: Store[] = [
   { slug: 'biedronka', name: 'Biedronka', type: 'dyskont spożywczy', openNonTrading: 'nie', nonTradingNote: STD_CLOSED, tradingNote: STD_TRADING,
-    extra: 'Biedronka to największa sieć dyskontów w Polsce, dlatego w handlowe niedziele – szczególnie te grudniowe – w sklepach bywa bardzo tłoczno. Najspokojniej jest zwykle tuż po otwarciu.', site: 'biedronka.pl',
+    extra: 'Biedronka to największa sieć dyskontów w Polsce, dlatego w handlowe niedziele – szczególnie te grudniowe – w sklepach bywa bardzo tłoczno. Najspokojniej jest zwykle tuż po otwarciu. W wyszukiwarce sklepów na biedronka.pl można zaznaczyć filtry „Sklepy czynne w niedzielę”, „Sklep 24h” i „Sklep franczyzowy”. Sieć zaznacza, że godziny podane na stronie są orientacyjne, a aktualne godziny podaje każdy sklep (stan z 21 grudnia 2026 r.).', site: 'biedronka.pl',
     faqExtra: [{ q: 'Od kiedy Biedronka jest zamknięta w niedziele?', a: 'Od 1 marca 2018 r., kiedy weszła w życie ustawa o ograniczeniu handlu w niedziele. Najpierw sklepy były otwarte w dwie niedziele miesięcznie, w 2019 r. w jedną, a od 2020 r. tylko w kilka niedziel w roku wskazanych w ustawie. Te zasady dotyczą wszystkich sieci, nie tylko Biedronki. Kolejne etapy opisuje <a href="/blog/historia-zakazu-handlu">historia zakazu handlu w Polsce</a>.' }] },
   { slug: 'lidl', site: 'lidl.pl', name: 'Lidl', type: 'dyskont spożywczy', openNonTrading: 'nie', nonTradingNote: STD_CLOSED, tradingNote: STD_TRADING ,
     extra: 'Lidl to jedna z największych sieci dyskontów w Polsce. W handlowe niedziele sklepy często przygotowują dodatkowe promocje, dlatego największy ruch jest przed południem.' },
