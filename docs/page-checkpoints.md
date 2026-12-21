@@ -85,7 +85,7 @@ General checklist (same as ca-apalavras/docs/page-checkpoints.md), with this sit
 ## 5b. Thin and low-value content
 
 - [ ] The page answers one real, searched question and has its own value (answer, tool, data, table, comparison), not only a keyword swapped into a template.
-- [ ] On templated pages, at least about half of the main text is specific to this page (compare with two sibling pages).
+- [ ] On templated pages, at least about half of the main text is specific to this page (compare with two indexable sibling pages; leave out `noindex` ones).
 - [ ] Main text under about 300 words: check by hand that the question is fully answered.
 - [ ] No other page on the site answers the same question; if one does, merge (301) instead of publishing both.
 - [ ] Past or expired content is updated, merged into an archive, or `noindex`.

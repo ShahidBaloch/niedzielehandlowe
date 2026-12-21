@@ -9,9 +9,12 @@ interface Props {
   faq?: QA[];
   /** The main (pillar) page this post supports – linked with descriptive anchor text. */
   pillar: { url: string; text: string };
+  /** Date posts that follow the calendar year compute their own title/description, so the snippet matches the page. */
+  title?: string;
+  description?: string;
 }
 const { slug, faq = [], pillar } = Astro.props;
-const post = postBySlug(slug);
+const post = { ...postBySlug(slug), ...(Astro.props.title && { title: Astro.props.title }), ...(Astro.props.description && { description: Astro.props.description }) };
 const url = postUrl(slug);
 const others = POSTS.filter((p) => p.slug !== slug);
 ---

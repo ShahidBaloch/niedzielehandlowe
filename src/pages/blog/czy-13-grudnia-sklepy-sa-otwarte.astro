@@ -1,6 +1,6 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
-import { iso, weekday, formatLongPL, formatPL, todayInPoland, tradingSundays, hasYear, monthUrl, yearOwnerUrl, dayStatus, joinPL, type DayStatus } from '../../lib/trading';
+import { iso, weekday, WEEKDAYS, formatLongPL, formatPL, todayInPoland, tradingSundays, hasYear, monthUrl, yearOwnerUrl, dayStatus, joinPL, type DayStatus } from '../../lib/trading';
 
 const today = todayInPoland();
 const yNow = Number(today.slice(0, 4));
@@ -16,6 +16,17 @@ const rows = years.map((yr) => {
 const main = rows[0];
 const why = (st: DayStatus) => st.kind === 'trading-sunday' ? st.reason : st.kind === 'holiday' ? st.name : st.kind === 'non-trading-sunday' ? 'niedziela niehandlowa' : 'zwykły dzień';
 const dec = tradingSundays(main.yr).filter((t) => t.date.slice(5, 7) === '12');
+// After 13 December the page moves on to next year; say so, so last year's visitors are not confused.
+const prevYr = main.yr - 1;
+const prev = main.yr > yNow && hasYear(prevYr) && today > iso(prevYr, 12, 13) ? { yr: prevYr, st: dayStatus(iso(prevYr, 12, 13)) } : undefined;
+// Title and description follow the year the page is about (the static ones in blog.json named 2026).
+const decList = joinPL(dec.map((t) => formatPL(t.date, false)));
+const pageTitle = `Czy 13 grudnia sklepy są otwarte? ${main.open ? 'Tak' : 'Nie'}, ${main.st.kind === 'trading-sunday' ? 'przed świętami' : main.open ? `to ${WEEKDAYS[main.wd]}` : 'zakaz handlu'}`;
+const pageDesc = main.st.kind === 'trading-sunday'
+  ? `Czy 13 grudnia sklepy są otwarte? Tak – w ${main.yr} r. to niedziela z zakupami przed świętami. Prezenty kup tego dnia, świeże jedzenie zostaw bliżej Wigilii.`
+  : main.open
+    ? `Czy 13 grudnia sklepy są otwarte? Tak – w ${main.yr} r. to ${WEEKDAYS[main.wd]}, zwykły dzień. Niedziele z zakupami w grudniu ${main.yr}: ${decList}.`
+    : `Czy 13 grudnia sklepy są otwarte? Nie – w ${main.yr} r. obowiązuje wtedy zakaz handlu. Niedziele z zakupami w grudniu ${main.yr}: ${decList}.`;
 const faq = [
   { q: 'Czy 13 grudnia sklepy są otwarte?', a: main.open
     ? `Tak. W ${main.yr} r. 13 grudnia wypada ${IN_DAY[main.wd]} (${why(main.st)}) i duże sklepy są otwarte.`
@@ -24,7 +35,7 @@ const faq = [
   { q: 'Do której godziny są otwarte sklepy 13 grudnia?', a: 'Ustawa nie podaje godziny. Sieć ustala ją sama i zwykle ogłasza ją w aplikacji oraz na drzwiach. Jedyny dzień z limitem do 14:00 to Wielka Sobota.' },
 ];
 ---
-<BlogPost slug="czy-13-grudnia-sklepy-sa-otwarte" faq={faq} pillar={{ url: monthUrl(main.yr, 12), text: `niedziele handlowe w grudniu ${main.yr}` }}>
+<BlogPost slug="czy-13-grudnia-sklepy-sa-otwarte" title={pageTitle} description={pageDesc} faq={faq} pillar={{ url: monthUrl(main.yr, 12), text: `niedziele handlowe w grudniu ${main.yr}` }}>
   <p class="lead">
     <strong>Czy 13 grudnia sklepy są otwarte? {main.open ? 'Tak' : 'Nie'}.</strong>
     {main.st.kind === 'trading-sunday' && <> W {main.yr} roku 13 grudnia to niedziela z zakupami przed świętami, więc Biedronka, Lidl, galerie i markety budowlane są otwarte. Świeże jedzenie na stół wigilijny i tak zostaw na dni tuż przed 24 grudnia.</>}
@@ -32,6 +43,12 @@ const faq = [
     {main.st.kind === 'non-trading-sunday' && <> W {main.yr} roku 13 grudnia to niedziela bez zakupów. Duże sklepy są zamknięte.</>}
     {main.st.kind === 'holiday' && <> W {main.yr} roku 13 grudnia wypada {main.st.name}. Duże sklepy są zamknięte.</>}
   </p>
+  {prev && (
+    <p class="note">
+      13 grudnia {prev.yr} r. już minął ({prev.st.kind === 'trading-sunday' ? 'niedziela handlowa – sklepy były otwarte' : prev.st.kind === 'non-trading-sunday' ? 'niedziela niehandlowa' : `${WEEKDAYS[weekday(iso(prev.yr, 12, 13))]}, zwykły dzień`}).
+      Poniżej odpowiedź na {main.yr} rok. Najbliższe niedzielne zakupy sprawdzisz na stronie <a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+    </p>
+  )}
 
   <h2>13 grudnia w {years.length > 1 ? `${years[0]} i ${years[1]}` : main.yr} roku</h2>
   <table class="tbl">

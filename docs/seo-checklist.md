@@ -107,7 +107,7 @@ Google judges the site as a whole: many thin pages can pull down the good ones.
 
 1. **Own purpose.** Every indexable page answers one real question that people search (Search Console or keyword tool shows demand). No pages made only to catch a keyword variant (doorway pages).
 2. **Own value.** The page has something of its own: an answer, a tool, data, a table, examples or a comparison. Swapping the keyword in a template is not value.
-3. **Template share.** On templated pages (cities, brands, dates, themes…) at least about half of the main text is specific to that page. Measure it: compare the page with two sibling pages; if most sentences are the same, it is thin. *(code if the project can measure it)*
+3. **Template share.** On templated pages (cities, brands, dates, themes…) at least about half of the main text is specific to that page. Measure it: compare the page with two sibling pages that are indexable (leave out `noindex` pages, e.g. past years); if most sentences are the same apart from numbers and names, it is thin. *(code if the project can measure it)*
 4. **Enough content for the question.** Not a word count target: a short page is fine if it fully answers a simple question. But under about 300 words of main text, check it by hand.
 5. **No near duplicates.** Two pages that answer the same question get merged (301 the weaker one to the stronger one). *(code: duplicate titles, descriptions, H1)*
 6. **Out-of-date pages.** Past events, old years and expired offers: update them, merge them into an archive page, or `noindex` them if nobody needs them. Never leave stale facts on an indexable page.
