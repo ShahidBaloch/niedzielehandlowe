@@ -1,23 +1,8 @@
-# Page checkpoints (every new or rewritten page) – niedzielehandlowe.com.pl
+# Page checkpoints (any site, every new or rewritten page)
 
-General checklist (same as ca-apalavras/docs/page-checkpoints.md), with this site's settings filled in:
-
-| Setting | This site (niedzielehandlowe.com.pl) |
-|---|---|
-| Language and spelling | Polish (pl-PL) |
-| Punctuation | En dash "–" is normal Polish punctuation; no em dashes "—" |
-| Search form vs correct spelling | Same form; people also type without diacritics ("niedziela handlowa sklepy otwarte"), which needs no special handling |
-| Target countries | Poland (google.pl) top 20 |
-| Keyword tool and database | Ahrefs, Poland database; Search Console for real queries |
-| Build and check commands | `npm run build`; `npm run audit` (seo-audit.mjs), `python -I scripts/seo-structure.py`, `python -I scripts/link-audit.py`, `python -I scripts/a11y-audit.py`, `npx html-validate "dist/**/*.html"`, `npx astro check` |
-| Keyword map (one URL = one keyword) | `scripts/seo-structure.py` and `scripts/seo-audit.mjs` |
-| Research files | `docs/<page>-serp-research.md`, [SEO-PLAN.md](SEO-PLAN.md), [COMPETITORS.md](COMPETITORS.md) |
-| Trusted external sources | ISAP (law text), gov.pl, PIP, the chains' own websites |
-| Trailing slash style | `/page` (no trailing slash, `trailingSlash: 'never'`) |
-| Length limits | 400–1200 words for pages, 700–2000 for blog posts |
-| Hosting, redirects | Cloudflare Workers static assets (see [DEPLOY.md](DEPLOY.md)) |
-| Lighthouse mobile performance target | 90+ |
-| Site-specific rules | Dates come only from `src/lib/trading.ts`. Store opening hours only from the chain's own store finder or announcement, never guessed. Anything that depends on today's date is also rendered live in `src/scripts/live.ts`. Past-year month pages are noindex on purpose. No Event schema for trading Sundays (they are not events). |
+These checkpoints work for any site and any language. The project's own values (language, punctuation, countries, tools,
+check commands, keyword map, trailing slash, length limits, Lighthouse targets, site rules) are in the one settings table
+at the top of [seo-checklist.md](seo-checklist.md). Read it first.
 
 ## 1. Research
 
@@ -42,7 +27,7 @@ General checklist (same as ca-apalavras/docs/page-checkpoints.md), with this sit
 - [ ] Main keyword density 0.4–0.95% as a house guard against stuffing (density is not a Google ranking factor, so never force it). Secondary keywords also under 0.95%.
 - [ ] Short, lowercase URL slug with the keyword, no accents, words joined by hyphens. Keep a short word when the phrase reads wrong without it. Never change the slug of a page that already ranks; if you must, add a 301.
 - [ ] Canonical URL pointing to the page itself, in the site's trailing slash style. The page returns 200, has no `noindex` and is not blocked in robots.txt.
-- [ ] `hreflang` tags if the site has more than one language or country version.
+- [ ] `hreflang` tags if the site has more than one language or country version (each version lists all versions and itself, plus `x-default`).
 - [ ] 3–10 internal links in the body text with descriptive anchor text (navigation and long lists don't count; hub pages can have more). At least one link to this page from a strong page (home or a hub), not only from the footer or sitemap.
 - [ ] 1–3 external links that cite trusted sources for the facts on the page, each returning status 200. Link where a claim needs proof; links are not a ranking trick.
 - [ ] Every content image has alt text that describes it (decorative images get `alt=""`). Use the keyword in an alt only where it truly describes the image.
@@ -65,7 +50,7 @@ General checklist (same as ca-apalavras/docs/page-checkpoints.md), with this sit
 - [ ] The right type for the page: WebApplication, WebPage, Article / BlogPosting, Product, etc. Mark up only what is visible on the page. HowTo still parses, but Google no longer shows it as a rich result.
 - [ ] BreadcrumbList on every page except the home page.
 - [ ] FAQPage questions and answers exactly match the FAQs shown on the page. Since 2023 Google shows FAQ rich results only for well-known government and health sites, so the markup is for clarity, not for a SERP feature.
-- [ ] Images marked up as ImageObject carry `contentUrl`, plus `creator`, `creditText` and `copyrightNotice`; add `license` and `acquireLicensePage` when the image can be licensed (needed for the "Licensable" badge in Google Images).
+- [ ] Images marked up as ImageObject carry `contentUrl` (required). For the "Licensable" badge in Google Images add `license` (required) and, recommended, `acquireLicensePage`, `creator`, `creditText` and `copyrightNotice`.
 - [ ] `dateModified` matches the page's `updated` date.
 - [ ] Zero errors in Google's Rich Results Test.
 
@@ -80,11 +65,11 @@ General checklist (same as ca-apalavras/docs/page-checkpoints.md), with this sit
 - [ ] Every fact is checked, and nothing contradicts the rest of the page or the site.
 - [ ] Examples and names are original. No famous or trademarked names unless the page is about them. Don't copy competitors' lists or wording.
 - [ ] Not a near copy of another page on the site (no doorway pages). If two pages share a block, keep it in full on one page and summarise + link from the other.
-- [ ] Trust signals: an about page that says who runs the site, sources for facts, a contact page.
+- [ ] Trust signals (Google's "Who, How, Why"): an about page that says who runs the site, a byline where readers expect one, sources for facts, how the facts or the tool work, a contact page.
 
 ## 5b. Thin and low-value content
 
-- [ ] The page answers one real, searched question and has its own value (answer, tool, data, table, comparison), not only a keyword swapped into a template.
+- [ ] The page answers one real, searched question and has its own value (answer, tool, data, table, comparison), not only a keyword swapped into a template (many such pages = "scaled content abuse" in Google's spam policies).
 - [ ] On templated pages, at least about half of the main text is specific to this page (compare with two indexable sibling pages; leave out `noindex` ones).
 - [ ] Main text under about 300 words: check by hand that the question is fully answered.
 - [ ] No other page on the site answers the same question; if one does, merge (301) instead of publishing both.
@@ -98,7 +83,7 @@ General checklist (same as ca-apalavras/docs/page-checkpoints.md), with this sit
 - [ ] Keyword density checked for the main and secondary keywords.
 - [ ] HTML/SEO audit: 0 failures.
 - [ ] No broken internal or external links.
-- [ ] Lighthouse mobile 90+ (performance, accessibility, best practices, SEO) as a lab check. Core Web Vitals are judged on field data (Search Console → Core Web Vitals, PageSpeed Insights field data): LCP under 2.5 s, INP under 200 ms, CLS under 0.1. Lighthouse cannot measure INP.
+- [ ] Lighthouse mobile at the project's targets (performance, accessibility, best practices, SEO) as a lab check. Core Web Vitals are judged on field data (Search Console → Core Web Vitals, PageSpeed Insights field data): LCP under 2.5 s, INP under 200 ms, CLS under 0.1. Lighthouse cannot measure INP.
 - [ ] The page is in the sitemap (only indexable, canonical URLs). `lastmod`, if used, is the real last content change, not the build time; Google ignores a lastmod that is always "now".
 
 ## 7. Review and publish
