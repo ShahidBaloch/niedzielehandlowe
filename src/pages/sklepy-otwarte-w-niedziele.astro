@@ -1,95 +1,137 @@
 ---
 import Base from '../layouts/Base.astro';
 import Faq from '../components/Faq.astro';
+import UpcomingSundays from '../components/UpcomingSundays.astro';
 import { STORES } from '../lib/stores';
-import { todayInPoland, nextTradingSunday, formatLongPL, formatPL } from '../lib/trading';
+import { todayInPoland, nextTradingSunday, formatLongPL, formatPL, isTradingSunday, holidayOn, addDays, weekday } from '../lib/trading';
 
-const nxt = nextTradingSunday(todayInPoland());
+const today = todayInPoland();
+const nxt = nextTradingSunday(today);
+// The coming Sunday (today when it is Sunday): the answer people want before anything else.
+let sun = today; while (weekday(sun) !== 0) sun = addDays(sun, 1);
+const sunT = isTradingSunday(sun);
+const sunH = holidayOn(sun);
+const when = sun === today ? 'dziś' : `w niedzielę ${formatPL(sun, false)}`;
+
+// Grouped so the table reads like the question people ask ("is my kind of shop open?").
+const GROUPS: { name: string; slugs: string[] }[] = [
+  { name: 'Sklepy spożywcze', slugs: ['biedronka', 'lidl', 'dino', 'kaufland', 'auchan', 'aldi', 'stokrotka', 'intermarche', 'zabka'] },
+  { name: 'Drogerie, odzież i artykuły różne', slugs: ['rossmann', 'pepco', 'sinsay', 'action'] },
+  { name: 'Markety budowlane i meblowe', slugs: ['castorama', 'obi', 'bricomarche', 'ikea', 'jysk'] },
+  { name: 'Inne', slugs: ['lotto'] },
+];
+const bySlug = new Map(STORES.map((s) => [s.slug, s]));
+const grouped = GROUPS.map((g) => ({ name: g.name, stores: g.slugs.map((x) => bySlug.get(x)).filter((s) => s !== undefined) }));
+// A chain added to STORES but not to GROUPS still shows up (under "Inne") instead of silently vanishing.
+const listed = new Set(GROUPS.flatMap((g) => g.slugs));
+grouped[grouped.length - 1].stores.push(...STORES.filter((s) => !listed.has(s.slug)));
+const nonTradingTag = (o: string) => (o === 'tak' ? ['yes', 'zwykle otwarte'] : o === 'nie' ? ['no', 'zamknięte'] : ['part', 'częściowo']);
+const withHours = STORES.filter((s) => s.sundayHours);
+// Trading-Sunday hours cell: verified hours when we have them; Żabka and Lotto do not follow the "shorter hours" rule.
+const hoursCell = (s: (typeof STORES)[number]) =>
+  s.sundayHours ? s.sundayHours.detail
+  : s.slug === 'zabka' ? 'jak w zwykły dzień – zależnie od sklepu'
+  : s.slug === 'lotto' ? 'w godzinach pracy miejsca, w którym działa kolektura'
+  : `zwykle krócej niż w tygodniu${s.site ? `; sprawdź sklep na ${s.site}` : ''}`;
+
 const faq = [
   { q: 'Jakie sklepy są otwarte w niedzielę niehandlową?', a: 'Przede wszystkim sklepy, w których handel prowadzi osobiście właściciel (np. większość sklepów Żabka i wiele małych sklepów osiedlowych), a także stacje paliw, apteki, kwiaciarnie, piekarnie i cukiernie, sklepy na dworcach i lotniskach oraz placówki w hotelach i szpitalach.' },
   { q: 'Do której są otwarte sklepy w niedzielę handlową?', a: 'Nie ma jednej ustawowej godziny zamknięcia. Duże sieci zwykle pracują w takie niedziele krócej niż w dni robocze – najczęściej od rana do wczesnego wieczora. Dokładne godziny sprawdzisz w wyszukiwarce sklepów danej sieci.' },
   { q: 'Czy w niedzielę niehandlową można robić zakupy przez internet?', a: 'Tak. Zakaz handlu nie obejmuje sprzedaży internetowej – zamówienie złożysz o każdej porze, choć dostawa zwykle nastąpi w kolejnym dniu roboczym.' },
   { q: 'Czy galerie handlowe są otwarte w niedzielę niehandlową?', a: 'Galerie są dostępne, ale większość sklepów w środku jest zamknięta. Działać mogą restauracje, kawiarnie, kina, siłownie i punkty usługowe, bo zakaz dotyczy handlu, a nie usług.' },
+  { q: 'Czy sklepy meblowe są otwarte w niedzielę handlową?', a: 'Tak. W niedzielę handlową otwarte są także sklepy meblowe, np. IKEA i JYSK, oraz markety budowlane. W niedzielę niehandlową są zamknięte, ale zamówienie złożysz w ich sklepach internetowych.' },
 ];
 ---
 <Base
-  title="Sklepy otwarte w niedzielę handlową – jakie sieci działają?"
-  description="Jakie sklepy są otwarte w niedzielę? Biedronka, Lidl, Dino, Żabka i inne sieci w niedzielę handlową i niehandlową oraz wyjątki od zakazu: stacje, apteki."
-  liveDesc="Sklepy otwarte w niedzielę: Żabka, stacje paliw, apteki i inne wyjątki. Biedronka, Lidl, Dino w niedzielę. Najbliższa handlowa: {next}."
+  title="Sklepy otwarte w niedzielę – jakie sieci działają i do której?"
+  description={`Jakie sklepy są otwarte w niedzielę? Tabela ${STORES.length} sieci, m.in. Biedronka, Lidl, Rossmann i Pepco, w niedzielę handlową i niehandlową. Najbliższy termin zakupów.`}
+  liveDesc={`Jakie sklepy są otwarte w niedzielę? Tabela ${STORES.length} sieci w niedzielę handlową i niehandlową. Najbliższa handlowa: {next}.`}
   crumbs={[{ name: 'Sklepy otwarte w niedzielę', url: '/sklepy-otwarte-w-niedziele' }]}
   faq={faq}
 >
-  <h1>Sklepy otwarte w niedzielę handlową i niehandlową</h1>
+  <h1>Sklepy otwarte w niedzielę – jakie sieci działają?</h1>
+
+  <div class={`answer ${sunT ? 'yes' : 'no'}`} data-live="hub-card">
+    <p class="q">Czy {when} sklepy są otwarte?</p>
+    <div class="verdict"><span aria-hidden="true">{sunT ? '✓' : '✕'}</span>{sunT ? 'TAK' : 'NIE'}</div>
+    <p class="detail">
+      {sunT
+        ? `Niedziela ${formatPL(sun)} jest handlowa (${sunT.reason}). Otwarte są wszystkie sieci: Biedronka, Lidl, Kaufland, Auchan, Rossmann, Pepco, Action, Castorama i inne – zwykle krócej niż w tygodniu.`
+        : `Niedziela ${formatPL(sun)} jest niehandlowa${sunH ? ` (${sunH.name})` : ''}. Duże sieci są zamknięte. ${sunH ? 'W święto także wiele mniejszych sklepów nie pracuje – najpewniej zakupy zrobisz na stacji paliw, a leki kupisz w aptece dyżurnej.' : 'Otwarte są głównie Żabki i sklepy prowadzone przez właściciela, stacje paliw, apteki, piekarnie i sklepy na dworcach.'}`}
+    </p>
+    {!sunT && <p class="next">Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa">{formatLongPL(nxt.date)}</a></p>}
+  </div>
+
   <p class="lead">
-    W <strong>niedzielę handlową</strong> otwarte są praktycznie wszystkie sklepy. W <strong>niedzielę niehandlową</strong> działają tylko placówki
-    objęte wyjątkami ustawowymi. Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa"><strong data-live="next" data-f="long">{formatLongPL(nxt.date)}</strong></a>.
+    Krótko: w <strong>niedzielę handlową</strong> otwarte są praktycznie wszystkie sklepy, a w <strong>niedzielę niehandlową</strong> tylko placówki
+    objęte wyjątkami z ustawy, np. Żabki prowadzone przez franczyzobiorców, stacje paliw i apteki. Poniżej znajdziesz sklepy otwarte w niedzielę sieć po sieci.
   </p>
 
-  <h2>Popularne sieci w niedzielę niehandlową</h2>
-  <p>W dni z dozwolonym handlem wszystkie poniższe sieci są otwarte. Różnice dotyczą tylko niedziel niehandlowych:</p>
+  <h2>Sklepy otwarte w niedzielę – tabela sieci</h2>
   <div class="tbl-scroll">
   <table class="tbl">
-    <caption class="sr">Popularne sieci handlowe – czy są otwarte w niedzielę niehandlową</caption>
-    <thead><tr><th scope="col">Sklep</th><th scope="col">Rodzaj</th><th scope="col">Niedziela niehandlowa</th></tr></thead>
-    <tbody>
-      {STORES.map((s) => (
-        <tr>
-          <th scope="row"><a href={`/sklepy/${s.slug}`}><strong>{s.name}</strong></a></th>
-          <td>{s.type}</td>
-          <td><span class={`tag ${s.openNonTrading === 'nie' ? 'no' : s.openNonTrading === 'tak' ? 'yes' : 'part'}`}>{s.openNonTrading === 'tak' ? 'zwykle otwarte' : s.openNonTrading === 'nie' ? 'zamknięte' : 'częściowo'}</span></td>
-        </tr>
-      ))}
-    </tbody>
+    <caption class="sr">Popularne sieci handlowe w niedzielę handlową i niehandlową</caption>
+    <thead><tr><th scope="col">Sklep</th><th scope="col">Niedziela handlowa</th><th scope="col">Niedziela niehandlowa</th><th scope="col">Godziny w niedzielę handlową</th></tr></thead>
+    {grouped.map((g) => (
+      <tbody>
+        <tr><th scope="rowgroup" colspan="4" class="small muted">{g.name}</th></tr>
+        {g.stores.map((s) => {
+          const [cls, label] = nonTradingTag(s.openNonTrading);
+          return (
+            <tr>
+              <th scope="row"><a href={`/sklepy/${s.slug}`}><strong>{s.name}</strong></a><br /><span class="small muted">{s.type}</span></th>
+              <td><span class="tag yes">otwarte</span></td>
+              <td><span class={`tag ${cls}`}>{label}</span></td>
+              <td class="small">{hoursCell(s)}</td>
+            </tr>
+          );
+        })}
+      </tbody>
+    ))}
   </table>
   </div>
-  <p class="small muted">Informacje mają charakter ogólny. Godziny otwarcia konkretnych sklepów ustalają sieci – sprawdź je w oficjalnej wyszukiwarce sklepów.</p>
+  <p class="small muted">Informacje ogólne dla całej sieci. Godziny konkretnego sklepu ustala sieć lub galeria – sprawdź je w oficjalnej wyszukiwarce sklepów.</p>
 
-  <h2>Sklepy otwarte w niedzielę handlową</h2>
+  <h2>Sklepy otwarte w niedzielę handlową – do której?</h2>
   <p>
-    W niedzielę z dozwolonym handlem obowiązują takie same zasady jak w dzień roboczy. Otwarte są dyskonty, supermarkety,
-    hipermarkety, galerie handlowe, drogerie, sklepy odzieżowe, markety budowlane i meblowe. Duże sieci zwykle skracają jednak
-    godziny pracy – sklepy otwierają się nieco później i zamykają wcześniej niż w tygodniu. Godziny konkretnej placówki najlepiej
-    sprawdzić w wyszukiwarce sklepów danej sieci.
+    Ustawa nie określa godzin otwarcia, więc każda sieć ustala je sama. W handlowe niedziele duże sklepy zwykle otwierają się
+    później i zamykają wcześniej niż w dni robocze – najczęściej pracują od rana do wczesnego wieczora. Sklepy w galeriach
+    handlowych działają zazwyczaj w godzinach pracy galerii.
   </p>
+  {withHours.length > 0 && (
+    <ul>{withHours.map((s) => <li><a href={`/sklepy/${s.slug}`}>{s.name}</a>: {s.sundayHours!.detail}</li>)}</ul>
+  )}
+  <p>Przed wyjściem sprawdź godziny wybranego sklepu na stronie sieci (adres podajemy w tabeli powyżej) albo w Mapach Google.</p>
+
+  <h2>Najbliższe niedziele handlowe</h2>
+  <p>W te dni otwarte są wszystkie sieci z tabeli:</p>
+  <UpcomingSundays count={4} from={today} />
 
   <h2>Sklepy otwarte w niedzielę niehandlową</h2>
-  <p>Ustawa przewiduje kilkadziesiąt wyjątków od zakazu. Najważniejsze z punktu widzenia klientów to:</p>
-  <div class="grid">
-    <div class="card"><h3>Sklepy prowadzone przez właściciela</h3><p>Handel jest dozwolony, gdy za ladą stoi osobiście przedsiębiorca (osoba fizyczna) lub członkowie jego rodziny. Dlatego otwarta jest większość Żabek i wiele małych sklepów osiedlowych.</p></div>
-    <div class="card"><h3>Stacje paliw</h3><p>Mogą sprzedawać paliwo i towary w sklepach przy stacji – często to jedyne miejsce z pieczywem i nabiałem w niedzielę wieczorem.</p></div>
-    <div class="card"><h3>Apteki</h3><p>Apteki i punkty apteczne mogą być otwarte. W wielu miejscowościach działa też apteka dyżurna – harmonogram ustala powiat.</p></div>
-    <div class="card"><h3>Piekarnie, cukiernie, lodziarnie</h3><p>Placówki, w których sprzedaż wyrobów piekarniczych i cukierniczych daje co najmniej 40% przychodu.</p></div>
-    <div class="card"><h3>Kwiaciarnie, kioski z prasą</h3><p>Placówki, w których sprzedaż kwiatów albo prasy, biletów komunikacji miejskiej i wyrobów tytoniowych daje co najmniej 40% przychodu. W wielu takich kioskach działa też <a href="/sklepy/lotto">kolektura Lotto</a>.</p></div>
-    <div class="card"><h3>Dworce, lotniska, szpitale, hotele</h3><p>Sklepy na lotniskach, w strefach wolnocłowych, zakładach leczniczych i hotelach, a na dworcach i w portach – w zakresie obsługi podróżnych.</p></div>
-  </div>
-
-  <h2>Apteki czynne w niedzielę</h2>
   <p>
-    Apteki nie podlegają zakazowi, ale to właściciel decyduje, czy otworzy aptekę w niedzielę. W większych miastach zwykle kilka
-    aptek pracuje w weekend, często całodobowo. W mniejszych miejscowościach działa apteka dyżurna: jej harmonogram ustala
-    zarząd powiatu w uchwale, a listę publikuje starostwo lub urząd miasta na swojej stronie. Informację o dyżurze znajdziesz
-    też zwykle na drzwiach aptek w okolicy.
-  </p>
-
-  <h2>Zakupy w niedzielę w dużych miastach</h2>
-  <p>
-    Zasady są takie same w całej Polsce: Warszawa, Kraków, Wrocław, Poznań, Gdańsk, Łódź, Szczecin czy Lublin nie mają własnych
-    wyjątków od ustawy. W niedzielę niehandlową w dużym mieście łatwiej jednak znaleźć otwarty punkt, bo jest tam więcej:
+    W niedzielę niehandlową zakupy zrobisz tylko tam, gdzie pozwala na to któryś z wyjątków od zakazu. Najczęściej będą to:
   </p>
   <ul>
-    <li><strong>sklepów na dworcach</strong> – w budynkach dworców głównych działają punkty obsługujące podróżnych (żywność, prasa, napoje);</li>
-    <li><strong>sklepów na lotniskach</strong> – np. na Lotnisku Chopina w Warszawie czy w porcie lotniczym Kraków-Balice;</li>
-    <li><strong>stacji paliw i całodobowych aptek</strong> – przy głównych wylotówkach i w centrach miast;</li>
-    <li><strong>sklepów convenience prowadzonych przez właściciela</strong> – na każdym osiedlu (np. Żabka).</li>
+    <li><strong>sklepy prowadzone osobiście przez właściciela</strong> – większość <a href="/sklepy/zabka">Żabek</a> i wiele sklepów osiedlowych;</li>
+    <li><strong>stacje paliw</strong> – razem ze sklepem przy stacji;</li>
+    <li><strong>apteki</strong> – część aptek oraz apteki dyżurne wyznaczone przez powiat;</li>
+    <li><strong>piekarnie, cukiernie, kwiaciarnie i kioski z prasą</strong> – oraz działające w nich <a href="/sklepy/lotto">kolektury Lotto</a>;</li>
+    <li><strong>sklepy na dworcach, lotniskach, w szpitalach i hotelach</strong>.</li>
   </ul>
   <p>
-    Galerie handlowe w miastach są w niedzielę niehandlową zwykle dostępne, ale sklepy w środku są zamknięte – działają restauracje,
-    kina i usługi. Adres i godziny najbliższego sklepu danej sieci w Twoim mieście najszybciej sprawdzisz w jej oficjalnej
-    wyszukiwarce sklepów albo w Mapach Google. Najpierw upewnij się tylko, czy niedziela jest handlowa.
+    Pełną listę wyjątków, zasady dla pracowników i kary opisujemy na stronie <a href="/zakaz-handlu-w-niedziele">zakaz handlu w niedziele i święta</a>.
+    W święta (np. Boże Narodzenie czy Wielkanoc) zakaz jest szerszy – zamknięta jest też większość sklepów, które działają w zwykłą niedzielę niehandlową.
+  </p>
+
+  <h2>Galerie handlowe i duże miasta</h2>
+  <p>
+    Zasady są takie same w całej Polsce: Warszawa, Kraków, Wrocław, Poznań, Gdańsk czy Łódź nie mają własnych wyjątków. W niedzielę
+    niehandlową galerie handlowe są zwykle dostępne, ale sklepy w środku są zamknięte – działają restauracje, kina i usługi.
+    W dużym mieście łatwiej za to znaleźć otwarty sklep na dworcu, na lotnisku, przy stacji paliw albo całodobową aptekę.
   </p>
 
   <h2>Sprawdź swój sklep</h2>
-  <p>Szczegóły, daty i wskazówki dla konkretnej sieci:</p>
+  <p>Daty, odpowiedź na najbliższą niedzielę i wskazówki dla konkretnej sieci:</p>
   <ul class="inline">{STORES.map((x) => <li><a href={`/sklepy/${x.slug}`}>{x.name} w niedzielę</a></li>)}</ul>
 
   <Faq items={faq} />

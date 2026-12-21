@@ -189,6 +189,22 @@ export function render(today: ISODate) {
       + (t ? '' : `<p class="next">Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa">${formatLongPL(nxt.date)}</a></p>`);
   });
 
+  // ---- /sklepy-otwarte-w-niedziele: "are shops open this Sunday" card (same wording as the build-time card) -------
+  all('[data-live="hub-card"]').forEach((card) => {
+    const sun = nextSunday(today);
+    const t = isTradingSunday(sun);
+    const h = holidayOn(sun);
+    const when = sun === today ? 'dziś' : `w niedzielę ${formatPL(sun, false)}`;
+    card.className = `answer ${t ? 'yes' : 'no'}`;
+    const detail = t
+      ? `Niedziela ${formatPL(sun)} jest handlowa (${t.reason}). Otwarte są wszystkie sieci: Biedronka, Lidl, Kaufland, Auchan, Rossmann, Pepco, Action, Castorama i inne – zwykle krócej niż w tygodniu.`
+      : `Niedziela ${formatPL(sun)} jest niehandlowa${h ? ` (${h.name})` : ''}. Duże sieci są zamknięte. ${h ? 'W święto także wiele mniejszych sklepów nie pracuje – najpewniej zakupy zrobisz na stacji paliw, a leki kupisz w aptece dyżurnej.' : 'Otwarte są głównie Żabki i sklepy prowadzone przez właściciela, stacje paliw, apteki, piekarnie i sklepy na dworcach.'}`;
+    card.innerHTML = `<p class="q">Czy ${esc(when)} sklepy są otwarte?</p>`
+      + `<div class="verdict"><span aria-hidden="true">${t ? '✓' : '✕'}</span>${t ? 'TAK' : 'NIE'}</div>`
+      + `<p class="detail">${esc(detail)}</p>`
+      + (t ? '' : `<p class="next">Najbliższe niedzielne zakupy: <a href="/najblizsza-niedziela-handlowa">${formatLongPL(nxt.date)}</a></p>`);
+  });
+
   // ---- title / meta description templates (pages whose snippet names the next date) -----------------------------
   const fill = (tpl: string) => tpl.replace(/\{next-long\}/g, nextText.long).replace(/\{next\}/g, nextText.date)
     .replace(/\{year\}/g, String(year)).replace(/\{next-year\}/g, String(year + 1));
