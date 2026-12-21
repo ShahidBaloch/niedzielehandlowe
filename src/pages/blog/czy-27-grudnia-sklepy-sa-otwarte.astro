@@ -1,19 +1,64 @@
 ---
 import BlogPost from '../../layouts/BlogPost.astro';
-import { tradingSundays, formatPL, formatLongPL, iso, monthUrl, yearUrl } from '../../lib/trading';
+import { tradingSundays, nextTradingSunday, formatPL, formatLongPL, iso, monthUrl, yearUrl, todayInPoland, hasYear, weekday, WEEKDAYS, addDays, dayStatus } from '../../lib/trading';
 
-// Written for the turn of 2026: 24–27 December 2026 fall on Thursday–Sunday, four days in a row without shopping.
-const y = 2026;
+// The post follows the calendar: until 27 December it is about this year, afterwards about next year.
+// When 27 December is a Sunday (2026, then 2037) it closes a 4-day break: Wigilia (Thu) – 25, 26 – Sunday.
+// In other years it is an ordinary shopping day right after the holidays.
+const today = todayInPoland();
+const yNow = Number(today.slice(0, 4));
+const y = today <= iso(yNow, 12, 27) ? yNow : hasYear(yNow + 1) ? yNow + 1 : yNow;
+const d27 = iso(y, 12, 27);
+const wd = weekday(d27);
+const sunday = wd === 0;
+const IN_DAY = ['w niedzielę', 'w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę'];
+const isOpen = (d: string) => ['weekday', 'trading-sunday', 'short-day'].includes(dayStatus(d).kind);
 const dec = tradingSundays(y).filter((t) => t.date.slice(5, 7) === '12');
 const lastSunday = dec.at(-1)!;
-const faq = [
-  { q: `Czy 27 grudnia sklepy są otwarte w ${y} roku?`, a: `Nie. ${formatLongPL(iso(y, 12, 27))} to zwykła niedziela niehandlowa, więc obowiązuje zakaz handlu. Czynne są tylko placówki objęte wyjątkami, np. stacje paliw i apteki.` },
-  { q: `Kiedy ostatnie zakupy przed świętami ${y}?`, a: `W środę ${formatPL(iso(y, 12, 23))}. Od Wigilii do niedzieli ${formatPL(iso(y, 12, 27))} duże sklepy są zamknięte przez cztery dni z rzędu.` },
+// The closed stretch around Christmas: from the first closed day before 24 Dec to the last one before shops reopen.
+let firstClosed = iso(y, 12, 24);
+while (!isOpen(addDays(firstClosed, -1))) firstClosed = addDays(firstClosed, -1);
+const lastShop = addDays(firstClosed, -1);
+let reopen = iso(y, 12, 25);
+while (!isOpen(reopen)) reopen = addDays(reopen, 1);
+const closedDays: string[] = [];
+for (let d = firstClosed; d < reopen; d = addDays(d, 1)) closedDays.push(d);
+const nextSunday = nextTradingSunday(d27);
+const prevYr = y - 1;
+const prev = y > yNow && today > iso(prevYr, 12, 27) && hasYear(prevYr) ? { yr: prevYr, sunday: weekday(iso(prevYr, 12, 27)) === 0 } : undefined;
+const NUM = ['zero', 'jeden', 'dwa', 'trzy', 'cztery', 'pięć', 'sześć'];
+const dayLabel = (d: string) => {
+  const st = dayStatus(d);
+  return st.kind === 'holiday' ? st.name : st.kind === 'non-trading-sunday' ? 'niedziela niehandlowa' : st.kind === 'trading-sunday' ? 'niedziela handlowa' : 'zwykły dzień';
+};
+
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const h1 = `Czy 27 grudnia sklepy są otwarte w ${y} roku?`;
+const title = sunday ? `Czy 27 grudnia sklepy są otwarte? Święta ${y} bez zakupów` : `Czy 27 grudnia sklepy są otwarte? Tak, to ${WEEKDAYS[wd]}`;
+const description = sunday
+  ? `Czy 27 grudnia sklepy są otwarte? W ${y} roku nie – to niedziela niehandlowa po świętach, czwarty dzień z rzędu bez zakupów. Sprawdź, co działa.`
+  : `Czy 27 grudnia sklepy są otwarte? Tak – w ${y} r. to ${WEEKDAYS[wd]}, pierwszy dzień zakupów po świętach. Ostatnie zakupy przed świętami: ${formatPL(lastShop, false)}.`;
+
+const faq = sunday ? [
+  { q: `Czy 27 grudnia sklepy są otwarte w ${y} roku?`, a: `Nie. ${cap(formatLongPL(d27))} to zwykła niedziela niehandlowa, więc obowiązuje zakaz handlu. Czynne są tylko placówki objęte wyjątkami, np. stacje paliw i apteki.` },
+  { q: `Kiedy ostatnie zakupy przed świętami ${y}?`, a: `W środę ${formatPL(iso(y, 12, 23))}. Od Wigilii do niedzieli ${formatPL(d27)} duże sklepy są zamknięte przez cztery dni z rzędu.` },
   { q: 'Kiedy sklepy będą znowu otwarte po świętach?', a: `W poniedziałek ${formatPL(iso(y, 12, 28))}. To zwykły dzień roboczy i sklepy pracują normalnie.` },
   { q: `Czy niedziela 27 grudnia może być handlowa?`, a: `W ${y} roku nie. Niedziele handlowe w grudniu ${y} to ${dec.map((t) => formatPL(t.date, false)).join(', ')}. Ostatnia przed świętami wypada ${formatPL(lastSunday.date)}.` },
+] : [
+  { q: `Czy 27 grudnia sklepy są otwarte w ${y} roku?`, a: `Tak. ${cap(formatLongPL(d27))} to zwykły dzień, więc sklepy pracują normalnie. To pierwszy dzień zakupów po świętach.` },
+  { q: `Kiedy ostatnie zakupy przed świętami ${y}?`, a: `${IN_DAY[weekday(lastShop)][0].toUpperCase()}${IN_DAY[weekday(lastShop)].slice(1)}, ${formatPL(lastShop)}. Potem duże sklepy są zamknięte przez ${NUM[closedDays.length] ?? closedDays.length} dni z rzędu, od ${formatPL(closedDays[0], false)} do ${formatPL(closedDays.at(-1)!, false)}.` },
+  { q: 'Kiedy następna niedziela z otwartymi sklepami?', a: `Po świętach najbliższa niedziela handlowa to ${formatLongPL(nextSunday.date)}.` },
 ];
 ---
-<BlogPost slug="czy-27-grudnia-sklepy-sa-otwarte" faq={faq} pillar={{ url: monthUrl(y, 12), text: `niedziele handlowe w grudniu ${y}` }}>
+<BlogPost slug="czy-27-grudnia-sklepy-sa-otwarte" h1={h1} title={title} description={description} faq={faq} pillar={{ url: monthUrl(y, 12), text: `niedziele handlowe w grudniu ${y}` }}>
+  {prev && (
+    <p class="note">
+      27 grudnia {prev.yr} r. już minął ({prev.sunday ? 'niedziela niehandlowa – duże sklepy były zamknięte' : 'zwykły dzień – sklepy były otwarte'}).
+      Poniżej odpowiedź na {y} rok. Najbliższe niedzielne zakupy sprawdzisz na stronie <a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+    </p>
+  )}
+  {sunday ? (
+  <>
   <p class="lead">
     <strong>Czy 27 grudnia sklepy są otwarte? Nie.</strong> W {y} roku to niedziela niehandlowa i ostatni z czterech dni z rzędu bez zakupów:
     od Wigilii w czwartek do niedzieli. Ostatnie duże zakupy przed świętami zrobisz w środę, <strong>{formatPL(iso(y, 12, 23))}</strong>,
@@ -78,4 +123,46 @@ const faq = [
     Krótko mówiąc: czy 27 grudnia sklepy są otwarte? W {y} roku duże sklepy nie. Czynne będą tylko stacje, apteki
     i małe sklepiki właścicieli. Zakupy zrób najpóźniej w środę przed Wigilią.
   </p>
+  </>
+  ) : (
+  <>
+  <p class="lead">
+    <strong>Czy 27 grudnia sklepy są otwarte? Tak.</strong> W {y} roku 27 grudnia wypada {IN_DAY[wd]}. To pierwszy dzień zakupów
+    po świętach, więc sklepy pracują normalnie. Duże sklepy są zamknięte wcześniej: od {formatPL(closedDays[0], false)} do {formatPL(closedDays.at(-1)!, false)}.
+  </p>
+
+  <h2>Święta {y} dzień po dniu</h2>
+  <table class="tbl">
+    <caption class="sr">Od ostatnich zakupów przed świętami do 27 grudnia {y}: data, powód i status sklepów</caption>
+    <thead><tr><th scope="col">Data</th><th scope="col">Co to za dzień</th><th scope="col">Sklepy</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">{formatLongPL(lastShop)}</th><td>ostatni dzień zakupów przed świętami</td><td><span class="tag yes">otwarte</span></td></tr>
+      {closedDays.map((d) => <tr><th scope="row">{formatLongPL(d)}</th><td>{dayLabel(d)}</td><td><span class="tag no">zamknięte</span></td></tr>)}
+      {closedDays.at(-1)! < addDays(d27, -1) && <tr><th scope="row">{formatLongPL(reopen)}</th><td>pierwszy dzień po świętach</td><td><span class="tag yes">otwarte</span></td></tr>}
+      <tr><th scope="row">{formatLongPL(d27)}</th><td>{reopen === d27 ? 'pierwszy dzień po świętach' : 'zwykły dzień'}</td><td><span class="tag yes">otwarte</span></td></tr>
+    </tbody>
+  </table>
+  <p>
+    W {y} roku przerwa w zakupach trwa {NUM[closedDays.length] ?? closedDays.length} dni. Ostatnie duże zakupy przed świętami zrobisz
+    {' '}{IN_DAY[weekday(lastShop)]}, <strong>{formatPL(lastShop)}</strong>. Od 2025 roku Wigilia jest dniem wolnym od pracy, więc sklepy są zamknięte
+    już 24 grudnia (więcej w tekście <a href="/blog/sklepy-w-wigilie">sklepy w Wigilię</a>). Potem są dwa dni świąt:
+    {' '}<a href="/blog/czy-25-grudnia-sklepy-sa-otwarte">czy 25 grudnia sklepy są otwarte</a>.
+  </p>
+
+  <h2>Zakupy 27 grudnia</h2>
+  <p>
+    Po kilku dniach przerwy wiele osób uzupełnia zapasy, dlatego w sklepach bywa tłoczno. Jeśli możesz, idź rano.
+    Godziny otwarcia ustala każda sieć. Ustawa nie ogranicza ich w zwykły dzień roboczy.
+  </p>
+
+  <h2>Kiedy następne zakupy w niedzielę?</h2>
+  <p>
+    Do Sylwestra sklepy pracują normalnie, a 31 grudnia zwykle krócej. Szczegóły są w tekście
+    {' '}<a href="/blog/sklepy-w-sylwestra-i-nowy-rok">sklepy w Sylwestra i Nowy Rok</a>. Sklepy są zamknięte także 1 i 6 stycznia –
+    zobacz, <a href="/blog/czy-6-stycznia-sklepy-sa-otwarte">czy 6 stycznia sklepy są otwarte</a>.
+    Najbliższa niedziela z zakupami to {formatLongPL(nextSunday.date)}. Datę zawsze sprawdzisz na stronie
+    {' '}<a href="/najblizsza-niedziela-handlowa">najbliższa niedziela handlowa</a>.
+  </p>
+  </>
+  )}
 </BlogPost>

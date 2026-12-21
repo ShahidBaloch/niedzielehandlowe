@@ -12,9 +12,10 @@ interface Props {
   /** Date posts that follow the calendar year compute their own title/description, so the snippet matches the page. */
   title?: string;
   description?: string;
+  h1?: string;
 }
 const { slug, faq = [], pillar } = Astro.props;
-const post = { ...postBySlug(slug), ...(Astro.props.title && { title: Astro.props.title }), ...(Astro.props.description && { description: Astro.props.description }) };
+const post = { ...postBySlug(slug), ...(Astro.props.title && { title: Astro.props.title }), ...(Astro.props.description && { description: Astro.props.description }), ...(Astro.props.h1 && { h1: Astro.props.h1 }) };
 const url = postUrl(slug);
 const others = POSTS.filter((p) => p.slug !== slug);
 ---
