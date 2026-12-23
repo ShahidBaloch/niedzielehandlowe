@@ -80,5 +80,42 @@ const fill = (tpl: string) => tpl.replace(/\{next-long\}/g, formatLongPL(nxt.dat
     </section>
   )}
   <p><a href={yearUrl(year)}>Wszystkie terminy w {year} r.</a><span class="sep" aria-hidden="true"> · </span>{hasYear(year + 1) && <><a href={yearUrl(year + 1)}>Terminy na {year + 1}</a><span class="sep" aria-hidden="true"> · </span></>}<a href="/czy-jutro-jest-niedziela-handlowa">Czy jutro sklepy są otwarte?</a></p>
+
+  <h2>Jakie sklepy są otwarte w najbliższą niedzielę handlową?</h2>
+  <p>
+    Gdy nadchodzi termin, o który pytasz sprawdzając <strong>kiedy jest niedziela handlowa</strong>, ograniczenia z ustawy przestają
+    obowiązywać w całym kraju. Tego dnia otwarte są zarówno wielkopowierzchniowe sieci spożywcze, jak i centra handlowe oraz markety
+    specjalistyczne:
+  </p>
+  <ul>
+    <li><strong>Dyskonty i supermarkety</strong> – Biedronka, Lidl, Dino, Aldi, Netto, Kaufland, Auchan, Carrefour, Intermarché oraz Stokrotka.</li>
+    <li><strong>Galerie handlowe, odzież i drogerie</strong> – Rossmann, Pepco, Action, Sinsay, księgarnie, perfumerie, salony obuwnicze i sklepy z elektroniką.</li>
+    <li><strong>Markety budowlane i meblowe</strong> – IKEA, Castorama, OBI, JYSK, Bricomarché oraz sklepy ogrodnicze.</li>
+  </ul>
+  <p>
+    Pamiętaj jedynie, że nawet w niedzielę z otwartymi sklepami wiele placówek pracuje krócej niż od poniedziałku do soboty – najczęściej
+    od 9:00 lub 10:00 do 19:00–20:00 (część dyskontów do 21:00). Przed wyjazdem na zakupy warto zerknąć na stronę konkretnej sieci,
+    np. <a href="/sklepy/biedronka">Biedronka</a>, <a href="/sklepy/lidl">Lidl</a> lub <a href="/sklepy/ikea">IKEA</a>.
+  </p>
+
+  <h2>Jak zaplanować zakupy przed najbliższą niedzielą handlową?</h2>
+  <p>
+    Ponieważ w całym roku wypada zaledwie 8 niedziel handlowych (od 2025 roku, po dodaniu trzeciej niedzieli w grudniu), każda z nich
+    przyciąga wyraźnie większy ruch niż zwykły dzień tygodnia. Największe kolejki tworzą się zwykle między 11:00 a 15:00 – szczególnie
+    przed Wielkanocą, pod koniec sierpnia (wyprawka szkolna) oraz w grudniu.
+  </p>
+  <p>
+    Jeśli chcesz załatwić sprawunki sprawniej, przyjdź do sklepu w pierwszą godzinę po otwarciu albo po 18:00. Warto też sprawdzić,
+    czy wybrany artykuł jest dostępny w sklepie stacjonarnym przez wyszukiwarkę sieci, albo zamówić go wcześniej przez internet z odbiorem
+    osobistym (click &amp; collect) właśnie w niedzielę handlową. Jeśli nie chcesz za każdym razem szukać odpowiedzi na pytanie,
+    <strong>kiedy jest niedziela handlowa</strong>, dodaj nasz plik kalendarza (.ics) ze strony <a href="/kalendarz">kalendarz niedziel handlowych</a>
+    do swojego telefonu.
+  </p>
+
+  <p>
+    Warto również pamiętać, że ustawa przewiduje jeden wyjątek od reguły ostatniej niedzieli miesiąca: jeśli ostatnia niedziela stycznia,
+    kwietnia, czerwca lub sierpnia przypada w święto ustawowo wolne od pracy, handel w tę niedzielę nie jest dozwolony i nie przesuwa się
+    na inny weekend (art. 7 ust. 2 ustawy). Wszystkie daty w naszym serwisie uwzględniają tę zasadę automatycznie dla każdego roku.
+  </p>
   <Faq items={faq} />
 </Base>
