@@ -46,18 +46,38 @@ export default defineConfig({
   security: {
     csp: {
       algorithm: 'SHA-256',
-      // Google Analytics 4 hosts are exactly Google's "Google Analytics (without Ads features)" set:
-      // https://developers.google.com/tag-platform/security/guides/csp
+      // GA4 + AdSense + Google Privacy & messaging (CMP). Google does not publish a frozen AdSense
+      // host list; these are the hosts the tags use today. See docs/DEPLOY.md.
       directives: [
         "default-src 'self'",
-        "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com",
-        "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com",
+        "img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.googlesyndication.com https://*.google.com https://*.google.pl https://*.g.doubleclick.net https://*.googleadservices.com https://*.adtrafficquality.google",
+        "connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com https://*.google.pl https://*.googlesyndication.com https://*.g.doubleclick.net https://*.googleadservices.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google",
+        "frame-src https://googleads.g.doubleclick.net https://tpc.googlesyndication.com https://www.google.com https://fundingchoicesmessages.google.com https://*.googlesyndication.com https://*.adtrafficquality.google",
         "base-uri 'self'",
         "form-action 'self'",
         "object-src 'none'",
         'upgrade-insecure-requests',
       ],
-      scriptDirective: { resources: ["'self'", 'https://www.googletagmanager.com'] },
+      scriptDirective: {
+        resources: [
+          "'self'",
+          "'unsafe-eval'",
+          'https://www.googletagmanager.com',
+          'https://pagead2.googlesyndication.com',
+          'https://*.googlesyndication.com',
+          'https://fundingchoicesmessages.google.com',
+          'https://www.google.com',
+          'https://adservice.google.com',
+          'https://www.googleadservices.com',
+          'https://partner.googleadservices.com',
+          'https://tpc.googlesyndication.com',
+          'https://www.googletagservices.com',
+          'https://ep1.adtrafficquality.google',
+          'https://ep2.adtrafficquality.google',
+        ],
+      },
+      // AdSense and the CMP inject inline styles; hashes would block them.
+      styleDirective: { resources: ["'self'", "'unsafe-inline'"] },
     },
   },
 });

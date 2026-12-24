@@ -16,4 +16,5 @@ npm run deploy     # build + deploy (needs `npx wrangler login` once)
 - `public/_headers`: security and cache headers.
 - `docs/PLAN.md`: the plan, broken down by role (analyst, UX, architect, UI, security, SEO, content, PM, speed).
 - `docs/DEPLOY.md`: step-by-step setup for Cloudflare, Dynadot and Search Console.
-- `public/ga.js` (included from `src/layouts/Base.astro`): Google Analytics 4 (`G-TQX4XGHH2C`), only on the production domain. CSP hosts for GA live in `astro.config.mjs` (Google's GA4 list, no Ads).
+- `public/ga.js` (included from `src/layouts/Base.astro`): Consent Mode v2 defaults, then Google Analytics 4 (`G-TQX4XGHH2C`), only on the production domain.
+- AdSense publisher `ca-pub-1493183147218727`: verification meta + ad script in `Base.astro`, `public/ads.txt` at the site root. CSP hosts live in `astro.config.mjs`.

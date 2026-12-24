@@ -237,6 +237,8 @@ ul.inline li + li { border-left: 1px solid var(--line); margin-left: 10px; paddi
 /* footer legal links wrap on phones: use spacing instead of divider lines (a wrapped row must not start with a divider) */
 ul.legal-links { gap: 2px 18px; }
 ul.legal-links li + li { border-left: 0; margin-left: 0; padding-left: 0; }
+button.linkish { background: none; border: 0; padding: 0; color: var(--accent); font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+button.linkish:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 
 /* very small phones (≤400px): every menu item visible without sideways scrolling, tables never wider than the screen */
 @media (max-width: 400px) {

@@ -11,6 +11,8 @@ export const SITE = {
   operator: 'Muhammad Shahid',
   /** Public contact address – needs Cloudflare Email Routing on the domain (see docs/DEPLOY.md). */
   email: 'kontakt@niedzielehandlowe.com.pl',
+  /** AdSense publisher ID (ca-pub-…). Used for the verification meta tag and the ad script. */
+  adsenseClient: 'ca-pub-1493183147218727',
 };
 
 /** Date the legal pages (regulamin, polityka prywatności, zastrzeżenia) were last changed (also their sitemap lastmod). */

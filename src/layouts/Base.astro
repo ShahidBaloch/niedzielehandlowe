@@ -61,9 +61,12 @@ if (faq?.length) ld.push(faqLd(faq));
     <meta property="og:image:alt" content={ogImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content={`${SITE.url}${ogImage}`} />
+    <meta name="google-adsense-account" content={SITE.adsenseClient} />
     {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
-    {/* Google Analytics 4 – loads only on the live domain (never on localhost, workers.dev or preview URLs). */}
-    <script is:inline src="/ga.js" async></script>
+    {/* Consent defaults + GA4. Same-origin and synchronous so defaults are set before AdSense. Live domain only. */}
+    <script is:inline src="/ga.js"></script>
+    {/* AdSense – Google looks for this snippet in the HTML of the live site. */}
+    <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}`} crossorigin="anonymous"></script>
   </head>
   <body>
     <a class="skip" href="#main">Przejdź do treści</a>
@@ -137,6 +140,7 @@ if (faq?.length) ld.push(faqLd(faq));
             <li><a href="/regulamin">Regulamin</a></li>
             <li><a href="/polityka-prywatnosci">Polityka prywatności</a></li>
             <li><a href="/zastrzezenia">Zastrzeżenia prawne</a></li>
+            <li><button type="button" class="linkish" id="consent-settings">Ustawienia cookies</button></li>
           </ul>
         </nav>
         <p>© <span data-live="real-year">{calYear}</span> {SITE.name}</p>

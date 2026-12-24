@@ -11,22 +11,21 @@ import { formatPL } from '../lib/trading';
   <h1>Polityka prywatności</h1>
   <p class="small muted">Obowiązuje od <time datetime={LEGAL_UPDATED}>{formatPL(LEGAL_UPDATED)}</time>.</p>
   <p class="lead">
-    W skrócie: <strong>serwis korzysta z Google Analytics 4 (statystyki odwiedzin) oraz może wyświetlać reklamy w ramach Google AdSense</strong>,
-    co wiąże się z używaniem plików cookies przez Google i dostawców zewnętrznych. Poza tym przetwarzamy dane tylko w technicznych logach serwera
-    oraz wtedy, gdy wysyłasz do nas wiadomość e-mail.
+    W skrócie: <strong>serwis korzysta z Google Analytics 4 (statystyki odwiedzin) oraz z Google AdSense (reklamy)</strong>,
+    co wiąże się z używaniem plików cookies przez Google i dostawców zewnętrznych. Zgody na cookies analityczne i reklamowe
+    zbieramy banerem. Poza tym przetwarzamy dane tylko w technicznych logach serwera oraz wtedy, gdy wysyłasz do nas wiadomość e-mail.
   </p>
 
   <h2>1. Administrator danych</h2>
   <p>
-    Administratorem danych osobowych jest <strong>{SITE.operator}</strong>, prowadzący serwis {SITE.name}
+    Administratorem danych osobowych jest <strong>{SITE.operator}</strong>, prowadzący serwis {SITE.name}{' '}
     (dalej: „administrator”). W sprawach dotyczących danych osobowych możesz pisać na adres
     {' '}<a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
   </p>
 
   <h2>2. Przeglądanie serwisu</h2>
   <p>
-    Strony serwisu są statyczne. Nie wymagamy zakładania konta i nie udostępniamy formularzy rejestracyjnych. Pliki cookies na stronie pochodzą z narzędzi zewnętrznych opisanych poniżej – obecnie ze statystyk Google Analytics,
-    a po uruchomieniu reklam także z Google AdSense i narzędzia do zarządzania zgodami.
+    Strony serwisu są statyczne. Nie wymagamy zakładania konta i nie udostępniamy formularzy rejestracyjnych. Pliki cookies na stronie pochodzą z narzędzi zewnętrznych opisanych poniżej: Google Analytics, Google AdSense oraz certyfikowanej platformy zarządzania zgodami.
     Odpowiedź „czy dziś jest niedziela handlowa” i sprawdzarka dat działają w całości w Twojej przeglądarce – wybrana data nie jest nigdzie
     wysyłana. Plik kalendarza (.ics) jest zwykłym plikiem do pobrania, który dodajesz do swojego kalendarza samodzielnie.
   </p>
@@ -35,7 +34,7 @@ import { formatPL } from '../lib/trading';
   <p>
     Korzystamy z Google Analytics 4, usługi Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irlandia), aby wiedzieć,
     ile osób odwiedza serwis i które strony są najczęściej czytane. Skrypt Google Analytics działa tylko na domenie
-    niedzielehandlowe.com.pl. Zapisuje w Twojej przeglądarce pliki cookies (<code>_ga</code> i <code>_ga_*</code>, ważne do 2 lat)
+    niedzielehandlowe.com.pl. Po wyrażeniu zgody zapisuje w Twojej przeglądarce pliki cookies (<code>_ga</code> i <code>_ga_*</code>, ważne do 2 lat)
     i przesyła do Google dane techniczne: adres otwieranej strony, stronę, z której przychodzisz, typ urządzenia i przeglądarki,
     przybliżoną lokalizację ustaloną na podstawie adresu IP oraz identyfikator cookie. Google Analytics 4 nie zapisuje pełnych
     adresów IP. Widzimy wyłącznie zbiorcze statystyki – nie ustalamy na ich podstawie tożsamości odwiedzających.
@@ -50,9 +49,9 @@ import { formatPL } from '../lib/trading';
 
   <h2>4. Reklamy (Google AdSense) i cookies reklamowe</h2>
   <p>
-    Aby utrzymać bezpłatny dostęp do serwisu, strona może korzystać z programu reklamowego <strong>Google AdSense</strong>, prowadzonego przez
+    Aby utrzymać bezpłatny dostęp do serwisu, strona korzysta z programu reklamowego <strong>Google AdSense</strong>, prowadzonego przez
     Google Ireland Limited (Gordon House, Barrow Street, Dublin 4, Irlandia), oraz współpracujących z nim certyfikowanych dostawców technologii
-    reklamowych (dostawców zewnętrznych).
+    reklamowych (dostawców zewnętrznych). Identyfikator wydawcy: <code>{SITE.adsenseClient}</code>.
   </p>
   <p>
     Dostawcy zewnętrzni, w tym Google, używają plików cookies (oraz podobnych identyfikatorów przeglądarki) do wyświetlania reklam na podstawie
@@ -63,8 +62,11 @@ import { formatPL } from '../lib/trading';
   </p>
   <p>
     Dla użytkowników z Europejskiego Obszaru Gospodarczego (w tym z Polski), Wielkiej Brytanii i Szwajcarii podstawą prawną przechowywania
-    plików cookies reklamowych oraz wyświetlania reklam spersonalizowanych będzie Twoja dobrowolna zgoda (art. 6 ust. 1 lit. a RODO). Po uruchomieniu reklam będzie ona zbierana
-    za pomocą certyfikowanej przez Google platformy zarządzania zgodami (CMP) – banera zgody, w którym w każdej chwili będzie można zmienić lub wycofać swoje preferencje. Niezależnie od tego plikami cookies możesz zarządzać w ustawieniach przeglądarki, a reklamami spersonalizowanymi w ustawieniach reklam Google. Jeśli dane
+    plików cookies reklamowych i analitycznych oraz wyświetlania reklam spersonalizowanych jest dobrowolna zgoda (art. 6 ust. 1 lit. a RODO).
+    Zgodę zbieramy za pomocą certyfikowanej przez Google platformy zarządzania zgodami (CMP) zgodnej z IAB TCF – banera zgody.
+    W każdej chwili możesz zmienić lub wycofać preferencje przez link <strong>Ustawienia cookies</strong> na dole strony.
+    Do czasu wyboru stosujemy Google Consent Mode v2: tagi Google nie zapisują cookies reklamowych ani analitycznych.
+    Niezależnie od tego plikami cookies możesz zarządzać w ustawieniach przeglądarki, a reklamami spersonalizowanymi w ustawieniach reklam Google. Jeśli dane
     przekazywane są poza EOG (np. do Google LLC w USA), odbywa się to na podstawie decyzji stwierdzającej odpowiedni stopień ochrony
     (EU-US Data Privacy Framework) lub standardowych klauzul umownych.
   </p>
@@ -113,7 +115,7 @@ import { formatPL } from '../lib/trading';
   <p>
     Nie sprzedajemy baz danych osobowych, nie wysyłamy newslettera ani spamu i nie podejmujemy wobec użytkowników zautomatyzowanych decyzji
     wywołujących skutki prawne. Podanie danych w wiadomości e-mail jest dobrowolne, ale bez adresu e-mail nie będziemy mogli odpowiedzieć.
-    Jeśli na stronie będą wyświetlane reklamy, zgoda na pliki cookies reklamowe będzie dobrowolna – bez niej również będzie można korzystać z całego kalendarza i poradników.
+    Zgoda na pliki cookies reklamowe i analityczne jest dobrowolna – bez niej nadal możesz korzystać z całego kalendarza i poradników.
   </p>
 
   <h2>9. Linki do innych stron</h2>

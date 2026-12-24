@@ -97,6 +97,23 @@ The Contact page, privacy policy, terms and Organization schema show `kontakt@ni
 To publish a different address instead, change `SITE.email` (one place) and rebuild. The site operator name is `SITE.operator`;
 the date on the legal pages is `LEGAL_UPDATED` – change it whenever you edit regulamin, polityka prywatności or zastrzeżenia.
 
+## Google AdSense
+
+Publisher ID: `ca-pub-1493183147218727` (`SITE.adsenseClient` in `src/lib/seo.ts`).
+
+After each deploy, these URLs must work:
+
+- `https://niedzielehandlowe.com.pl/ads.txt` → `200`, `text/plain`, line `google.com, pub-1493183147218727, DIRECT, f08c47fec0942fa0`
+- any HTML page → `<meta name="google-adsense-account" content="ca-pub-1493183147218727">` and the `adsbygoogle.js` script
+
+In the AdSense account, before ads serve to visitors in Poland:
+
+1. **Privacy & messaging** → create and publish a **European regulations** message (Google's certified CMP, IAB TCF).
+2. In that message's settings, turn on **Consent mode for advertising purposes** and **Consent mode for analytics purposes**.
+3. Request a site review if AdSense still shows the site as unverified.
+
+`public/ga.js` sets Consent Mode v2 defaults to denied and waits 500 ms for the CMP. The footer link **Ustawienia cookies** reopens the consent message.
+
 ## Live setup (done on 2 December 2026)
 
 - **Worker:** `niedzielehandlowe` in the Cloudflare account (deployed with `npx wrangler deploy`).

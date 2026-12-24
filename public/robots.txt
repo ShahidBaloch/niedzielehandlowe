@@ -27,6 +27,7 @@ User-agent: Google-Extended
 User-agent: AdsBot-Google
 User-agent: AdsBot-Google-Mobile
 User-agent: Mediapartners-Google
+User-agent: Google-Display-Ads-Bot
 User-agent: APIs-Google
 User-agent: FeedFetcher-Google
 User-agent: Google-Site-Verification
